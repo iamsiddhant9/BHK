@@ -46,8 +46,15 @@ export interface HealthStatus {
   redis: string;
 }
 
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || 'http://localhost:8000/api/v1';
+/** Normalize VITE_API_BASE_URL so host-only or scheme-less values still target /api/v1. */
+export function normalizeApiBaseUrl(raw?: string): string {
+  const trimmed = (raw || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return 'http://localhost:8000/api/v1';
+  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  return /\/api\/v1$/i.test(withScheme) ? withScheme : `${withScheme}/api/v1`;
+}
+
+export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 const ACCESS_KEY = 'bhk_access_token';
 const REFRESH_KEY = 'bhk_refresh_token';
