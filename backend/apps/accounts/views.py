@@ -1,0 +1,276 @@
+from django.conf import settings
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.files.base import ContentFile
+from drf_spectacular.utils import extend_schema
+from rest_framework import permissions, status
+from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
+
+from apps.core.permissions import AuthRateThrottle, IsAdminRole
+from apps.core.validators import validate_uploaded_image
+
+from .models import AuthOTP, User, UserProfile
+from .serializers import (
+    AccountAndProfileUpdateSerializer,
+    AvatarUploadSerializer,
+    ChangePasswordSerializer,
+    LoginSerializer,
+    LogoutSerializer,
+    OTPRequestSerializer,
+    OTPVerifySerializer,
+    RegisterSerializer,
+    UserProfileSerializer,
+    UserSerializer,
+)
+from .services import (
+    create_otp_challenge,
+    has_live_otp_provider,
+    issue_jwt_tokens_for_user,
+    normalize_otp_target,
+    verify_otp_challenge,
+)
+
+
+class RegisterView(APIView):
+    """Register a new Flat Seeker or Property Owner account."""
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_classes = [AuthRateThrottle]
+
+    @extend_schema(request=RegisterSerializer, responses={201: UserSerializer})
+    def post(self, request):
+        serializer = RegisterSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        tokens = issue_jwt_tokens_for_user(user)
+        return Response(
+            {
+                "user": UserSerializer(user, context={"request": request}).data,
+                "tokens": tokens,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class LoginView(APIView):
+    """Authenticate with email and password and issue JWT tokens."""
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_classes = [AuthRateThrottle]
+
+    @extend_schema(request=LoginSerializer, responses={200: UserSerializer})
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data["user"]
+        tokens = issue_jwt_tokens_for_user(user)
+        return Response(
+            {
+                "user": UserSerializer(user, context={"request": request}).data,
+                "tokens": tokens,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class LogoutView(APIView):
+    """Blacklist the provided refresh token to log out."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(request=LogoutSerializer, responses={205: None})
+    def post(self, request):
+        serializer = LogoutSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            token = RefreshToken(serializer.validated_data["refresh"])
+            token.blacklist()
+        except TokenError:
+            return Response(
+                {"detail": "Invalid or expired refresh token."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(status=status.HTTP_205_RESET_CONTENT)
+
+
+class ChangePasswordView(APIView):
+    """Update password for the currently authenticated user."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(request=ChangePasswordSerializer, responses={200: dict})
+    def post(self, request):
+        serializer = ChangePasswordSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        request.user.set_password(serializer.validated_data["new_password"])
+        request.user.save(update_fields=["password", "updated_at"])
+        return Response({"detail": "Password updated successfully."}, status=status.HTTP_200_OK)
+
+
+class OTPRequestView(APIView):
+    """OTP challenge request endpoint with email/SMS delivery and dev console logging."""
+
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [AuthRateThrottle]
+
+    @extend_schema(request=OTPRequestSerializer, responses={202: dict})
+    def post(self, request):
+        serializer = OTPRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        target = normalize_otp_target(serializer.validated_data["target"])
+        purpose = serializer.validated_data["purpose"]
+        user = request.user if request.user.is_authenticated else None
+        if not user:
+            if "@" in target:
+                user = User.objects.filter(email__iexact=target, is_active=True).first()
+            else:
+                user = User.objects.filter(phone_number=target, is_active=True).first()
+        otp, raw_code = create_otp_challenge(target=target, purpose=purpose, user=user)
+        payload = {
+            "detail": "OTP challenge accepted.",
+            "challenge_id": str(otp.id),
+            "expires_at": otp.expires_at,
+        }
+        if settings.DEBUG and not has_live_otp_provider(target):
+            payload["dev_code"] = raw_code
+        return Response(payload, status=status.HTTP_202_ACCEPTED)
+
+
+class OTPVerifyView(APIView):
+    """Verify an OTP challenge code, marking phone verified or issuing login JWTs."""
+
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [AuthRateThrottle]
+
+    @extend_schema(request=OTPVerifySerializer, responses={200: dict})
+    def post(self, request):
+        serializer = OTPVerifySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        target = normalize_otp_target(serializer.validated_data["target"])
+        purpose = serializer.validated_data["purpose"]
+        ok, message, otp = verify_otp_challenge(
+            target=target,
+            raw_code=serializer.validated_data["code"],
+            purpose=purpose,
+        )
+        if not ok:
+            return Response({"detail": message}, status=status.HTTP_400_BAD_REQUEST)
+
+        if otp and otp.purpose == AuthOTP.Purpose.PHONE_VERIFY and otp.user:
+            otp.user.phone_verified = True
+            otp.user.save(update_fields=["phone_verified", "updated_at"])
+
+        response_data: dict[str, object] = {"detail": message, "verified": True}
+        if otp and otp.purpose == AuthOTP.Purpose.LOGIN:
+            user = otp.user
+            if not user:
+                user = (
+                    User.objects.filter(email__iexact=target, is_active=True).first()
+                    if "@" in target
+                    else User.objects.filter(phone_number=target, is_active=True).first()
+                )
+            if not user:
+                return Response(
+                    {"detail": "No active account found for this email or phone number."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+            if "@" not in target and not user.phone_verified:
+                user.phone_verified = True
+                user.save(update_fields=["phone_verified", "updated_at"])
+            response_data["user"] = UserSerializer(user, context={"request": request}).data
+            response_data["tokens"] = issue_jwt_tokens_for_user(user)
+
+        return Response(response_data, status=status.HTTP_200_OK)
+
+
+class CurrentUserMeView(APIView):
+    """Retrieve or update the authenticated user's account settings and profile."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(responses={200: UserSerializer})
+    def get(self, request):
+        UserProfile.objects.get_or_create(
+            user=request.user,
+            defaults={"full_name": request.user.email.split("@")[0]},
+        )
+        return Response(UserSerializer(request.user, context={"request": request}).data)
+
+    @extend_schema(request=AccountAndProfileUpdateSerializer, responses={200: UserSerializer})
+    def patch(self, request):
+        profile, _ = UserProfile.objects.get_or_create(
+            user=request.user,
+            defaults={"full_name": request.user.email.split("@")[0]},
+        )
+        payload = (
+            request.data
+            if ("profile" in request.data or "phone_number" in request.data)
+            else {"profile": request.data}
+        )
+
+        if "phone_number" in payload:
+            account_serializer = AccountAndProfileUpdateSerializer(
+                data={"phone_number": payload["phone_number"]},
+                context={"request": request},
+            )
+            account_serializer.is_valid(raise_exception=True)
+            new_phone = account_serializer.validated_data.get("phone_number")
+            if new_phone != request.user.phone_number:
+                request.user.phone_number = new_phone
+                request.user.phone_verified = False
+                request.user.save(update_fields=["phone_number", "phone_verified", "updated_at"])
+
+        if "profile" in payload:
+            profile_serializer = UserProfileSerializer(
+                profile,
+                data=payload["profile"],
+                partial=True,
+                context={"request": request},
+            )
+            profile_serializer.is_valid(raise_exception=True)
+            profile_serializer.save()
+
+        request.user.refresh_from_db()
+        return Response(UserSerializer(request.user, context={"request": request}).data)
+
+
+class AvatarUploadView(APIView):
+    """Upload and validate profile avatar image."""
+
+    permission_classes = [permissions.IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    @extend_schema(request=AvatarUploadSerializer, responses={200: UserProfileSerializer})
+    def post(self, request):
+        serializer = AvatarUploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        uploaded = serializer.validated_data["avatar"]
+
+        try:
+            safe_filename = validate_uploaded_image(uploaded)
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.messages[0]}, status=status.HTTP_400_BAD_REQUEST)
+
+        profile, _ = UserProfile.objects.get_or_create(
+            user=request.user,
+            defaults={"full_name": request.user.email.split("@")[0]},
+        )
+        if profile.avatar:
+            profile.avatar.delete(save=False)
+        uploaded.seek(0)
+        profile.avatar.save(safe_filename, ContentFile(uploaded.read()), save=True)
+        return Response(UserProfileSerializer(profile, context={"request": request}).data)
+
+
+class AdminOnlySampleView(APIView):
+    """Role-protected endpoint verifying admin RBAC checks (expanded in Milestone 7)."""
+
+    permission_classes = [IsAdminRole]
+
+    def get(self, request):
+        return Response({"status": "ok", "role": request.user.role})

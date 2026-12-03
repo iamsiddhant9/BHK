@@ -1,0 +1,41 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+db.sqlite3
+backend/media/
+backend/staticfiles/
+
+# Node / Web / Expo
+node_modules/
+.pnp
+.pnp.js
+web/dist/
+web/dev-dist/
+mobile/.expo/
+mobile/dist/
+mobile/android/
+mobile/ios/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+*.log

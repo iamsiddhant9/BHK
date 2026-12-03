@@ -1,0 +1,18 @@
+export const bhkColors = {
+  canvas: '#FFFFFF',
+  surface: '#FFFFFF',
+  surfaceCard: '#F5F7FA',
+  surfaceMuted: '#EDF1F7',
+  chipWarm: '#FFF0E8',
+  calloutMatch: '#EEF3FA',
+  primary: '#E65A24',
+  primarySoft: '#FFF1EB',
+  onPrimary: '#FFFFFF',
+  textPrimary: '#0F2442',
+  textSecondary: '#4A5B75',
+  border: '#D8E0EC',
+  verifiedBg: '#E6F4EA',
+  verifiedText: '#137333',
+  dangerBg: '#FCE8E6',
+  dangerText: '#B3261E',
+} as const;

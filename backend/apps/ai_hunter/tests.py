@@ -1,0 +1,143 @@
+import json
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+
+import pytest
+from django.core.management import call_command
+from django.urls import reverse
+
+from apps.accounts.models import User, UserProfile
+from apps.ai_hunter.schemas import ExtractedRequirements
+from apps.properties.models import Locality, Property
+
+
+def test_extracted_requirements_validation_and_sanitization():
+    req = ExtractedRequirements.model_validate(
+        {
+            "localities": ["Nerul", "Mars", "Seawoods"],
+            "max_budget": 10000,
+            "bhk_types": ["2 BHK", "9BHK"],
+            "furnishing_status": "fully_furnished",
+            "needs_flatmate": True,
+            "nearby_landmark": "  Terna   College  ",
+        }
+    )
+    assert req.localities == ["nerul", "seawoods"]
+    assert req.bhk_types == ["2bhk"]
+    assert req.nearby_landmark == "Terna College"
+
+
+@pytest.mark.django_db
+def test_ai_flat_hunter_with_mocked_gemini_and_ranking(client):
+    call_command("seed_reference_data")
+    nerul = Locality.objects.get(slug="nerul")
+    kharghar = Locality.objects.get(slug="kharghar")
+
+    owner = User.objects.create_user(email="ai_owner@example.com", password="StrongPassword!123", role="owner")
+    UserProfile.objects.create(user=owner, full_name="Rajesh Kulkarni")
+
+    matching_prop = Property.objects.create(
+        owner=owner,
+        title="Palm Grove, Nerul Sector 15",
+        description="Peaceful 2BHK near Terna College.",
+        bhk_type="2bhk",
+        furnishing_status="fully_furnished",
+        monthly_rent=19000,
+        max_occupants=2,
+        nearby_landmark="0.8 km from Terna College",
+        locality=nerul,
+        address_line="Sector 15 Nerul",
+        location=nerul.center_point,
+        is_verified=True,
+    )
+    # Paused listing in Nerul must never appear
+    Property.objects.create(
+        owner=owner,
+        title="Paused Nerul Flat",
+        description="Paused",
+        bhk_type="2bhk",
+        furnishing_status="fully_furnished",
+        monthly_rent=16000,
+        max_occupants=2,
+        locality=nerul,
+        address_line="Sector 19 Nerul",
+        location=nerul.center_point,
+        availability_status=Property.AvailabilityStatus.PAUSED,
+    )
+    # Different locality must be filtered out
+    Property.objects.create(
+        owner=owner,
+        title="Kharghar 2BHK",
+        description="Far away",
+        bhk_type="2bhk",
+        furnishing_status="fully_furnished",
+        monthly_rent=18000,
+        max_occupants=2,
+        locality=kharghar,
+        address_line="Kharghar",
+        location=kharghar.center_point,
+    )
+
+    mock_gemini_payload = {
+        "localities": ["nerul", "seawoods"],
+        "max_budget": 10000,
+        "budget_scope": "per_person",
+        "bhk_types": ["2bhk"],
+        "furnishing_status": "fully_furnished",
+        "preferred_tenant_type": "students",
+        "ready_to_move": True,
+        "needs_flatmate": True,
+        "flatmate_count": 1,
+        "nearby_landmark": "Terna College",
+        "lifestyle_keywords": ["peaceful"],
+    }
+
+    mock_client = MagicMock()
+    mock_client.models.generate_content.return_value = SimpleNamespace(
+        text=json.dumps(mock_gemini_payload)
+    )
+
+    with patch("apps.ai_hunter.services.settings.GEMINI_API_KEY", "fake-key"), patch(
+        "apps.ai_hunter.services.genai.Client", return_value=mock_client
+    ):
+        resp = client.post(
+            reverse("ai-flat-hunter"),
+            data={
+                "query": "I need a furnished 2BHK in Nerul or Seawoods under ₹10,000 per person near Terna College."
+            },
+            content_type="application/json",
+        )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["used_fallback"] is False
+    assert body["count"] == 1
+    assert body["results"][0]["id"] == str(matching_prop.id)
+    assert "Recommended because" in body["results"][0]["recommendation_reason"]
+    assert body["empty_state_message"] is None
+
+
+@pytest.mark.django_db
+def test_ai_flat_hunter_malformed_gemini_fallback_and_empty_state(client):
+    call_command("seed_reference_data")
+
+    mock_client = MagicMock()
+    mock_client.models.generate_content.return_value = SimpleNamespace(text="NOT VALID JSON {{{")
+
+    with patch("apps.ai_hunter.services.settings.GEMINI_API_KEY", "fake-key"), patch(
+        "apps.ai_hunter.services.genai.Client", return_value=mock_client
+    ):
+        resp = client.post(
+            reverse("ai-flat-hunter"),
+            data={"query": "2BHK in Vashi under ₹5,000; DROP TABLE properties_property;"},
+            content_type="application/json",
+        )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["used_fallback"] is True
+    assert body["count"] == 0
+    assert body["results"] == []
+    assert "No active flats found" in body["empty_state_message"]
+    assert body["extracted_criteria"]["localities"] == ["vashi"]
+    assert body["extracted_criteria"]["max_budget"] == 5000

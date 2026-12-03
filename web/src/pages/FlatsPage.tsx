@@ -1,0 +1,463 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  runAIFlatHunter,
+  type AIRecommendedProperty,
+  type ExtractedRequirements,
+} from '../api/aiHunter';
+import type { SeekerCard } from '../api/flatmates';
+import {
+  fetchLocalities,
+  fetchProperties,
+  fetchSavedProperties,
+  formatBhkLabel,
+  formatFurnishingLabel,
+  formatINR,
+  toggleSavedProperty,
+  type Locality,
+  type PropertyItem,
+} from '../api/properties';
+import { useAuth } from '../context/AuthContext';
+import { NaviMumbaiListingsMap } from '../components/PropertyMap';
+
+export function FlatsPage() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [localities, setLocalities] = useState<Locality[]>([]);
+  const [properties, setProperties] = useState<(PropertyItem | AIRecommendedProperty)[]>([]);
+  const [extracted, setExtracted] = useState<ExtractedRequirements | null>(null);
+  const [emptyStateMsg, setEmptyStateMsg] = useState<string | null>(null);
+  const [suggestedFlatmates, setSuggestedFlatmates] = useState<SeekerCard[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [hasNext, setHasNext] = useState(false);
+  const [hasPrev, setHasPrev] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
+
+  const isAiMode = searchParams.get('ai') === '1';
+  const q = searchParams.get('q') || '';
+  const locality = searchParams.get('locality') || '';
+  const bhkType = searchParams.get('bhk_type') || '';
+  const furnishing = searchParams.get('furnishing_status') || '';
+  const maxRent = searchParams.get('max_rent') || '';
+  const ordering = searchParams.get('ordering') || '';
+  const page = Number(searchParams.get('page') || '1') || 1;
+
+  useEffect(() => {
+    fetchLocalities().then(setLocalities).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+    setEmptyStateMsg(null);
+
+    if (isAiMode && q.trim().length >= 4 && !savedOnly) {
+      runAIFlatHunter(q.trim())
+        .then((res) => {
+          if (!active) return;
+          setProperties(res.results);
+          setTotalCount(res.count);
+          setExtracted(res.extracted_criteria);
+          setEmptyStateMsg(res.empty_state_message);
+          setSuggestedFlatmates(res.suggested_flatmates || []);
+          setHasNext(false);
+          setHasPrev(false);
+        })
+        .catch((err) => {
+          if (!active) return;
+          setError(err instanceof Error ? err.message : 'AI Flat Hunter failed.');
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+      return () => {
+        active = false;
+      };
+    }
+
+    setExtracted(null);
+    setSuggestedFlatmates([]);
+    const req = savedOnly
+      ? fetchSavedProperties()
+      : fetchProperties({
+          q,
+          locality,
+          bhk_type: bhkType,
+          furnishing_status: furnishing,
+          max_rent: maxRent,
+          ordering,
+          page,
+        });
+
+    req
+      .then((res) => {
+        if (!active) return;
+        setProperties(res.results);
+        setTotalCount(res.count);
+        setHasNext(Boolean(res.next));
+        setHasPrev(Boolean(res.previous));
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : 'Could not load listings.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isAiMode, q, locality, bhkType, furnishing, maxRent, ordering, page, savedOnly]);
+
+  const updateParam = (key: string, value: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('ai');
+    if (value) {
+      next.set(key, value);
+    } else {
+      next.delete(key);
+    }
+    if (key !== 'page') next.delete('page');
+    setSearchParams(next);
+  };
+
+  const handleBookmark = async (item: PropertyItem) => {
+    if (!user) {
+      navigate('/auth', { state: { from: '/flats' } });
+      return;
+    }
+    try {
+      const nextSaved = await toggleSavedProperty(item.id, item.is_saved);
+      setProperties((prev) =>
+        prev.map((p) => (p.id === item.id ? { ...p, is_saved: nextSaved } : p))
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update bookmark.');
+    }
+  };
+
+  return (
+    <section className="bhk-stack">
+      <div className="bhk-list-header">
+        <div>
+          <h1 style={{ margin: '0 0 4px', fontSize: 24 }}>Recommended flats</h1>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
+            {loading
+              ? isAiMode
+                ? 'Analyzing your requirements and ranking verified flats...'
+                : 'Searching active listings...'
+              : `${totalCount} ${totalCount === 1 ? 'match' : 'matches'} in Navi Mumbai`}
+          </p>
+        </div>
+
+        <div className="bhk-inline-badges">
+          <button
+            type="button"
+            className={`bhk-chip ${viewMode === 'map' ? 'selected' : ''}`}
+            onClick={() => setViewMode((v) => (v === 'list' ? 'map' : 'list'))}
+          >
+            {viewMode === 'map' ? 'List view' : 'Map view'}
+          </button>
+          {user && (
+            <button
+              type="button"
+              className={`bhk-chip ${savedOnly ? 'selected' : ''}`}
+              onClick={() => setSavedOnly((v) => !v)}
+            >
+              Saved
+            </button>
+          )}
+          <button
+            type="button"
+            className="bhk-chip"
+            onClick={() => setShowFilters((v) => !v)}
+          >
+            {showFilters ? 'Hide filters' : 'Refine search'}
+          </button>
+        </div>
+      </div>
+
+      {extracted && (
+        <div className="bhk-chips-row" style={{ margin: 0 }}>
+          {extracted.bhk_types.map((b) => (
+            <span key={b} className="bhk-tag-warm">
+              {formatBhkLabel(b)}
+            </span>
+          ))}
+          {extracted.localities.map((loc) => (
+            <span key={loc} className="bhk-tag-warm" style={{ textTransform: 'capitalize' }}>
+              {loc.replace('-', ' ')}
+            </span>
+          ))}
+          {extracted.max_budget && (
+            <span className="bhk-tag-warm">
+              Under {formatINR(extracted.max_budget)}
+              {extracted.budget_scope === 'per_person' ? '/person' : ''}
+            </span>
+          )}
+          {extracted.furnishing_status && (
+            <span className="bhk-tag-warm">
+              {formatFurnishingLabel(extracted.furnishing_status)}
+            </span>
+          )}
+          {extracted.nearby_landmark && (
+            <span className="bhk-tag-warm">Near {extracted.nearby_landmark}</span>
+          )}
+        </div>
+      )}
+
+      {showFilters && !savedOnly && (
+        <div className="bhk-card bhk-form">
+          <div className="bhk-form-grid">
+            <label className="bhk-field">
+              <span className="bhk-label">Search keyword or landmark</span>
+              <input
+                type="text"
+                className="bhk-input"
+                value={q}
+                onChange={(e) => updateParam('q', e.target.value)}
+                placeholder="e.g. Terna College, Seawoods"
+              />
+            </label>
+
+            <label className="bhk-field">
+              <span className="bhk-label">Locality</span>
+              <select
+                className="bhk-input"
+                value={locality}
+                onChange={(e) => updateParam('locality', e.target.value)}
+              >
+                <option value="">All Navi Mumbai</option>
+                {localities.map((loc) => (
+                  <option key={loc.slug} value={loc.slug}>
+                    {loc.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="bhk-field">
+              <span className="bhk-label">BHK configuration</span>
+              <select
+                className="bhk-input"
+                value={bhkType}
+                onChange={(e) => updateParam('bhk_type', e.target.value)}
+              >
+                <option value="">Any BHK</option>
+                <option value="1rk">1 RK</option>
+                <option value="1bhk">1 BHK</option>
+                <option value="2bhk">2 BHK</option>
+                <option value="3bhk">3 BHK</option>
+                <option value="4bhk_plus">4+ BHK</option>
+              </select>
+            </label>
+
+            <label className="bhk-field">
+              <span className="bhk-label">Furnishing</span>
+              <select
+                className="bhk-input"
+                value={furnishing}
+                onChange={(e) => updateParam('furnishing_status', e.target.value)}
+              >
+                <option value="">Any furnishing</option>
+                <option value="fully_furnished">Fully furnished</option>
+                <option value="semi_furnished">Semi-furnished</option>
+                <option value="unfurnished">Unfurnished</option>
+              </select>
+            </label>
+
+            <label className="bhk-field">
+              <span className="bhk-label">Max monthly rent (total flat, ₹)</span>
+              <input
+                type="number"
+                className="bhk-input"
+                value={maxRent}
+                onChange={(e) => updateParam('max_rent', e.target.value)}
+                placeholder="e.g. 25000"
+              />
+            </label>
+
+            <label className="bhk-field">
+              <span className="bhk-label">Sort by</span>
+              <select
+                className="bhk-input"
+                value={ordering}
+                onChange={(e) => updateParam('ordering', e.target.value)}
+              >
+                <option value="">Recommended &amp; verified</option>
+                <option value="rent_asc">Rent: Low to High</option>
+                <option value="rent_desc">Rent: High to Low</option>
+                <option value="recently_confirmed">Recently confirmed</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      )}
+
+      {error && <div className="bhk-alert bhk-alert-error">{error}</div>}
+
+      {loading ? (
+        <div className="bhk-card">
+          <p style={{ margin: 0, color: 'var(--bhk-text-secondary)' }}>
+            Loading verified properties...
+          </p>
+        </div>
+      ) : properties.length === 0 ? (
+        <div className="bhk-card">
+          <h2 style={{ marginTop: 0, fontSize: 18 }}>No active flats match right now</h2>
+          <p style={{ color: 'var(--bhk-text-secondary)' }}>
+            {emptyStateMsg ||
+              'Try clearing some filters or broadening your budget and locality selection.'}
+          </p>
+          <button
+            type="button"
+            className="bhk-btn-outline"
+            onClick={() => {
+              setSavedOnly(false);
+              setSearchParams({});
+            }}
+          >
+            Browse all active flats
+          </button>
+        </div>
+      ) : viewMode === 'map' ? (
+        <NaviMumbaiListingsMap properties={properties} />
+      ) : (
+        <div className="bhk-property-grid">
+          {properties.map((item) => {
+            const primaryImg = item.images.find((i) => i.is_primary) || item.images[0];
+            const reason = 'recommendation_reason' in item ? item.recommendation_reason : null;
+            return (
+              <article key={item.id} className="bhk-property-card">
+                <div className="bhk-property-media">
+                  {primaryImg ? (
+                    <img
+                      src={primaryImg.image_url}
+                      alt={item.title}
+                      className="bhk-property-img"
+                    />
+                  ) : (
+                    <div className="bhk-property-placeholder">
+                      <span>
+                        {formatBhkLabel(item.bhk_type)} • {item.locality.name}
+                      </span>
+                    </div>
+                  )}
+
+                  {item.is_verified && <span className="bhk-verified-overlay">✓ Verified</span>}
+
+                  <button
+                    type="button"
+                    className="bhk-bookmark-btn"
+                    aria-label={item.is_saved ? 'Remove bookmark' : 'Bookmark property'}
+                    onClick={() => void handleBookmark(item)}
+                  >
+                    {item.is_saved ? '★' : '☆'}
+                  </button>
+                </div>
+
+                <div className="bhk-property-body">
+                  <div className="bhk-property-top-row">
+                    <div>
+                      <h2 className="bhk-property-title">
+                        {formatBhkLabel(item.bhk_type)} • {item.locality.name}
+                      </h2>
+                      <p className="bhk-property-sub">
+                        {item.nearby_landmark || item.display_address}
+                      </p>
+                    </div>
+                    <div className="bhk-property-price-col">
+                      <strong>{formatINR(item.cost_summary.monthly_rent_share)}</strong>
+                      <span>/person</span>
+                      <div className="bhk-est-total">
+                        Est. total {formatINR(item.cost_summary.total_estimated_monthly_per_person)}
+                        /mo
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bhk-chips-row" style={{ margin: '10px 0' }}>
+                    <span className="bhk-tag-warm">
+                      {formatFurnishingLabel(item.furnishing_status)}
+                    </span>
+                    <span className="bhk-tag-warm">
+                      {item.available_rooms} {item.available_rooms === 1 ? 'room' : 'rooms'} open
+                    </span>
+                  </div>
+
+                  {reason && (
+                    <div className="bhk-reason-box">
+                      <span className="bhk-check-icon">✓</span>
+                      <span>{reason}</span>
+                    </div>
+                  )}
+
+                  <div className="bhk-property-actions">
+                    <Link to={`/flats/${item.id}`} className="bhk-btn-outline" style={{ flex: 1 }}>
+                      View details
+                    </Link>
+                    <Link
+                      to={`/flats/${item.id}`}
+                      className="bhk-btn-primary"
+                      style={{ flex: 1, padding: '10px 14px' }}
+                    >
+                      Schedule visit
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {suggestedFlatmates.length > 0 && (
+        <div className="bhk-card">
+          <div className="bhk-list-header" style={{ marginBottom: 8 }}>
+            <h2 style={{ margin: 0, fontSize: 17 }}>Compatible flatmates for your search</h2>
+            <Link to="/matches" className="bhk-btn-outline">
+              Explore all matches →
+            </Link>
+          </div>
+          <div className="bhk-chips-row" style={{ margin: 0 }}>
+            {suggestedFlatmates.map((mate) => (
+              <span key={mate.id} className="bhk-tag-warm">
+                {mate.full_name} · {mate.compatibility.score}% compatible
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!savedOnly && !isAiMode && (hasPrev || hasNext) && (
+        <div className="bhk-pagination">
+          <button
+            type="button"
+            className="bhk-btn-outline"
+            disabled={!hasPrev}
+            onClick={() => updateParam('page', String(Math.max(1, page - 1)))}
+          >
+            ← Previous
+          </button>
+          <span style={{ fontSize: 13, color: 'var(--bhk-text-secondary)' }}>Page {page}</span>
+          <button
+            type="button"
+            className="bhk-btn-outline"
+            disabled={!hasNext}
+            onClick={() => updateParam('page', String(page + 1))}
+          >
+            Next →
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
