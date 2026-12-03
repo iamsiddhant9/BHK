@@ -410,3 +410,43 @@ def test_android_sms_gateway_webhook_dispatch(client, settings, monkeypatch):
     assert str(captured["auth"]).startswith("Basic ")
     assert captured["payload"]["phoneNumbers"] == ["+919820022001"]
     assert "verification code" in captured["payload"]["textMessage"]["text"]
+
+
+@pytest.mark.django_db
+def test_resend_email_otp_dispatch(client, settings, monkeypatch):
+    import json
+    import urllib.request
+    from io import BytesIO
+
+    settings.DEBUG = True
+    settings.RESEND_API_KEY = "re_test_key"
+    settings.RESEND_FROM_EMAIL = "BHK <onboarding@resend.dev>"
+
+    captured: dict[str, object] = {}
+
+    class FakeResponse(BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def fake_urlopen(req, timeout=8):
+        captured["url"] = req.full_url
+        captured["auth"] = req.get_header("Authorization")
+        captured["payload"] = json.loads(req.data.decode("utf-8"))
+        return FakeResponse(b'{"id":"email-1"}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+
+    req_resp = client.post(
+        reverse("auth-otp-request"),
+        data={"target": "otpresend@example.com", "purpose": AuthOTP.Purpose.LOGIN},
+        content_type="application/json",
+    )
+    assert req_resp.status_code == 202
+    assert "dev_code" not in req_resp.json()
+    assert captured["url"] == "https://api.resend.com/emails"
+    assert captured["auth"] == "Bearer re_test_key"
+    assert captured["payload"]["to"] == ["otpresend@example.com"]
+    assert "verification code" in captured["payload"]["text"]

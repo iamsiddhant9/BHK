@@ -4,6 +4,7 @@ import json
 import logging
 import re
 import secrets
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -47,14 +48,16 @@ def hash_otp_code(target: str, raw_code: str) -> str:
 
 
 def has_live_otp_provider(target: str) -> bool:
-    """Return True if a live SMTP or SMS gateway is configured for this target."""
+    """Return True if a live SMTP, HTTPS email, or SMS gateway is configured."""
     normalized = normalize_otp_target(target)
     if "@" in normalized:
-        return bool(
+        has_resend = bool(getattr(settings, "RESEND_API_KEY", "").strip())
+        has_smtp = bool(
             getattr(settings, "EMAIL_HOST", "").strip()
             and getattr(settings, "EMAIL_HOST_USER", "").strip()
             and getattr(settings, "EMAIL_HOST_PASSWORD", "").strip()
         )
+        return has_resend or has_smtp
     has_twilio = bool(
         getattr(settings, "TWILIO_ACCOUNT_SID", "").strip()
         and getattr(settings, "TWILIO_AUTH_TOKEN", "").strip()
@@ -87,34 +90,82 @@ def create_otp_challenge(
         expires_at=timezone.now() + timedelta(minutes=OTP_TTL_MINUTES),
     )
 
-    # Dispatch email OTP via Django EMAIL_BACKEND (console in dev, SMTP in prod)
     if "@" in normalized_target:
-        try:
-            send_mail(
-                subject="Your BHK verification code",
-                message=(
-                    f"Your BHK verification code is {raw_code}.\n"
-                    f"It expires in {OTP_TTL_MINUTES} minutes."
-                ),
-                from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@bhk.local"),
-                recipient_list=[normalized_target],
-                html_message=(
-                    '<div style="font-family:sans-serif;background:#F7F1EB;padding:24px;border-radius:12px;">'
-                    '<h2 style="color:#6E2A3C;margin:0 0 12px;">bhk. verification code</h2>'
-                    f'<p style="color:#252326;font-size:15px;">Your 6-digit verification code is:</p>'
-                    f'<p style="font-size:28px;font-weight:700;letter-spacing:4px;color:#6E2A3C;margin:12px 0;">{raw_code}</p>'
-                    f'<p style="color:#6F686B;font-size:13px;">This code expires in {OTP_TTL_MINUTES} minutes.</p>'
-                    "</div>"
-                ),
-                fail_silently=False,
-            )
-        except Exception as exc:  # pragma: no cover - external SMTP network failure
-            logger.warning("Email OTP delivery failed for %s: %s", normalized_target, exc)
+        _dispatch_email_otp(normalized_target, raw_code)
     else:
         _dispatch_sms_otp(normalized_target, raw_code)
 
     logger.info("OTP challenge created for target=%s purpose=%s id=%s", normalized_target, purpose, otp.id)
     return otp, raw_code
+
+
+def _dispatch_email_otp(target: str, raw_code: str) -> None:
+    """Dispatch email OTP over HTTPS API (Resend) or Django EMAIL_BACKEND."""
+    subject = "Your BHK verification code"
+    text_body = (
+        f"Your BHK verification code is {raw_code}.\n"
+        f"It expires in {OTP_TTL_MINUTES} minutes."
+    )
+    html_body = (
+        '<div style="font-family:sans-serif;background:#F7F1EB;padding:24px;border-radius:12px;">'
+        '<h2 style="color:#0F2442;margin:0 0 12px;">bhk. verification code</h2>'
+        '<p style="color:#252326;font-size:15px;">Your 6-digit verification code is:</p>'
+        f'<p style="font-size:28px;font-weight:700;letter-spacing:4px;color:#E65A24;margin:12px 0;">{raw_code}</p>'
+        f'<p style="color:#6F686B;font-size:13px;">This code expires in {OTP_TTL_MINUTES} minutes.</p>'
+        "</div>"
+    )
+    from_email = (
+        getattr(settings, "RESEND_FROM_EMAIL", "").strip()
+        or getattr(settings, "DEFAULT_FROM_EMAIL", "").strip()
+        or "BHK <onboarding@resend.dev>"
+    )
+
+    resend_key = getattr(settings, "RESEND_API_KEY", "").strip()
+    if resend_key:
+        try:
+            body = json.dumps(
+                {
+                    "from": from_email,
+                    "to": [target],
+                    "subject": subject,
+                    "html": html_body,
+                    "text": text_body,
+                }
+            ).encode("utf-8")
+            req = urllib.request.Request(
+                "https://api.resend.com/emails",
+                data=body,
+                headers={
+                    "Authorization": f"Bearer {resend_key}",
+                    "Content-Type": "application/json",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=8):
+                return
+        except Exception as exc:  # pragma: no cover - external HTTP API failure
+            logger.warning("Resend email OTP delivery failed for %s: %s", target, exc)
+            return
+
+    def _send_via_django() -> None:
+        try:
+            send_mail(
+                subject=subject,
+                message=text_body,
+                from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@bhk.local"),
+                recipient_list=[target],
+                html_message=html_body,
+                fail_silently=False,
+            )
+        except Exception as exc:  # pragma: no cover - external SMTP network failure
+            logger.warning("Email OTP delivery failed for %s: %s", target, exc)
+
+    # Avoid blocking web workers on platforms (such as Render Free Tier) that block SMTP ports.
+    email_backend = getattr(settings, "EMAIL_BACKEND", "")
+    if email_backend.endswith("smtp.EmailBackend"):
+        threading.Thread(target=_send_via_django, daemon=True).start()
+    else:
+        _send_via_django()
 
 
 def _dispatch_sms_otp(target: str, raw_code: str) -> None:

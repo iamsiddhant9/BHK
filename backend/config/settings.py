@@ -28,6 +28,7 @@ ALLOWED_HOSTS = [
     h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()
 ]
 RENDER_EXTERNAL_HOSTNAME = (os.getenv("RENDER_EXTERNAL_HOSTNAME") or "").strip()
+ON_RENDER = bool(RENDER_EXTERNAL_HOSTNAME or _env_bool("RENDER", False))
 if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
@@ -183,9 +184,10 @@ CORS_ALLOWED_ORIGINS = [
     ).split(",")
     if o.strip()
 ]
+_default_cors_regex = r"^https://.*\.vercel\.app$" if ON_RENDER else ""
 CORS_ALLOWED_ORIGIN_REGEXES = [
     r.strip()
-    for r in os.getenv("CORS_ALLOWED_ORIGIN_REGEXES", "").split(",")
+    for r in os.getenv("CORS_ALLOWED_ORIGIN_REGEXES", _default_cors_regex).split(",")
     if r.strip()
 ]
 CSRF_TRUSTED_ORIGINS = [
@@ -242,7 +244,8 @@ SPECTACULAR_SETTINGS = {
 }
 
 # Redis / Channels / Celery
-REDIS_URL = (os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0") or "").strip()
+_default_redis_url = "" if ON_RENDER else "redis://127.0.0.1:6379/0"
+REDIS_URL = (os.getenv("REDIS_URL", _default_redis_url) or "").strip()
 if REDIS_URL:
     CHANNEL_LAYERS = {
         "default": {
@@ -283,6 +286,9 @@ EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = _env_bool("EMAIL_USE_TLS", True)
+EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "5"))
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
+RESEND_FROM_EMAIL = os.getenv("RESEND_FROM_EMAIL", "")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "") or EMAIL_HOST_USER or "BHK <no-reply@bhk.local>"
 EMAIL_BACKEND = os.getenv(
     "EMAIL_BACKEND",
