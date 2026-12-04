@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import logoHorizontal from '../assets/logo-horizontal.png';
 import { useAuth } from '../context/AuthContext';
+import { usePageAnalytics } from '../hooks/usePageAnalytics';
 
 function TabIcon({ kind }: { kind: string }) {
   switch (kind) {
@@ -45,6 +46,7 @@ function TabIcon({ kind }: { kind: string }) {
 
 export function Layout() {
   const { user } = useAuth();
+  usePageAnalytics();
 
   const navItems = [
     { to: '/', label: 'Home' },

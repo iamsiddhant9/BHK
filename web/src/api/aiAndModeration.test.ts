@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+import { formatDuration } from '../components/AdminCharts';
 import { runAIFlatHunter } from './aiHunter';
-import { fetchCostBreakdown } from './moderation';
+import { fetchCostBreakdown, sendPageTelemetry } from './moderation';
 
 describe('AI Flat Hunter and Rental Cost API clients', () => {
   it('posts natural language query to AI Flat Hunter endpoint', async () => {
@@ -57,6 +58,27 @@ describe('AI Flat Hunter and Rental Cost API clients', () => {
     const breakdown = await fetchCostBreakdown('prop-123', 3);
     expect(breakdown.total_initial_payment_per_person).toBe(46500);
     expect(String(fetchSpy.mock.calls[0][0])).toContain('split_count=3');
+    fetchSpy.mockRestore();
+  });
+
+  it('sends page dwell telemetry and formats durations cleanly', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ visit_id: 'visit-abc', duration_seconds: 45 }),
+    } as Response);
+
+    const res = await sendPageTelemetry({
+      session_id: 'sess-123',
+      path: '/flats',
+      page_name: 'Flats Discovery',
+      device_type: 'desktop',
+      event_type: 'heartbeat',
+      duration_seconds: 45,
+    });
+    expect(res?.visit_id).toBe('visit-abc');
+    expect(String(fetchSpy.mock.calls[0][0])).toContain('/moderation/telemetry/page-visit/');
+    expect(formatDuration(45)).toBe('45s');
+    expect(formatDuration(135)).toBe('2m 15s');
     fetchSpy.mockRestore();
   });
 });

@@ -1,3 +1,4 @@
+from datetime import timedelta
 from pathlib import Path
 
 from django.contrib.gis.geos import Point
@@ -7,11 +8,12 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from apps.accounts.models import User, UserProfile
+from apps.ai_hunter.models import AISearchQuery
 from apps.compatibility.models import LifestylePreference
 from apps.flatmates.models import FlatmateInterest, FlatmateMatch
 from apps.groups.models import FlatGroup, FlatGroupMember
 from apps.messaging.models import Conversation, ConversationParticipant, Message
-from apps.moderation.models import ListingVerification, Report
+from apps.moderation.models import ListingVerification, PageVisitEvent, Report
 from apps.notifications.models import Notification
 from apps.properties.models import (
     Locality,
@@ -995,6 +997,12 @@ class Command(BaseCommand):
             },
         )
 
+        self._seed_demo_analytics(
+            seekers=[aarav, priya, rohan],
+            owners=[owner_vikram, owner_anjali],
+            properties=created_props,
+        )
+
         self.stdout.write(
             self.style.SUCCESS(
                 "Seeded demo data! Demo logins (password: bhkdemo123):\n"
@@ -1069,4 +1077,70 @@ class Command(BaseCommand):
                 caption=prop.title,
                 display_order=idx,
                 is_primary=(idx == 0),
+            )
+
+    def _seed_demo_analytics(
+        self,
+        *,
+        seekers: list[User],
+        owners: list[User],
+        properties: list[Property],
+    ) -> None:
+        now = timezone.now()
+        if not PageVisitEvent.objects.exists():
+            sample_routes = [
+                ("/", "Home", "", "desktop", 68),
+                ("/flats", "Flats Discovery", "/", "desktop", 142),
+                (f"/flats/{properties[0].id}", "Property Detail", "/flats", "mobile", 195),
+                ("/matches", "Flatmate Matches", "/", "mobile", 164),
+                ("/chats", "Chats & Groups", "/matches", "mobile", 210),
+                ("/profile", "Profile & Habits", "/matches", "desktop", 96),
+                (f"/flats/{properties[1].id}", "Property Detail", "/flats", "desktop", 118),
+                ("/owner", "Owner Studio", "/", "desktop", 155),
+            ]
+            events = []
+            for idx, (path, page_name, ref, device, dur) in enumerate(sample_routes):
+                actor = owners[0] if path == "/owner" else seekers[idx % len(seekers)]
+                entered = now - timedelta(days=idx % 6, hours=(idx * 3) + 1)
+                events.append(
+                    PageVisitEvent(
+                        user=actor,
+                        session_id=f"demo-session-{actor.id.hex[:8]}-{idx % 3}",
+                        path=path,
+                        page_name=page_name,
+                        referrer_path=ref,
+                        device_type=device,
+                        duration_seconds=dur,
+                        entered_at=entered,
+                        last_heartbeat_at=entered + timedelta(seconds=dur),
+                        exited_at=entered + timedelta(seconds=dur),
+                    )
+                )
+            PageVisitEvent.objects.bulk_create(events)
+
+        if not AISearchQuery.objects.exists():
+            AISearchQuery.objects.bulk_create(
+                [
+                    AISearchQuery(
+                        user=seekers[0],
+                        raw_query="2BHK near DY Patil Nerul under 18000 with Wi-Fi",
+                        extracted_criteria={"localities": ["nerul"], "bhk_type": "2bhk", "max_rent": 18000},
+                        result_count=3,
+                        used_fallback=False,
+                    ),
+                    AISearchQuery(
+                        user=seekers[1],
+                        raw_query="Furnished flat near Seawoods Grand Central under 16000",
+                        extracted_criteria={"localities": ["seawoods"], "max_rent": 16000},
+                        result_count=2,
+                        used_fallback=False,
+                    ),
+                    AISearchQuery(
+                        user=seekers[2],
+                        raw_query="Budget 1BHK near Kharghar metro under 12000",
+                        extracted_criteria={"localities": ["kharghar"], "bhk_type": "1bhk", "max_rent": 12000},
+                        result_count=0,
+                        used_fallback=False,
+                    ),
+                ]
             )

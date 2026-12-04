@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from apps.core.models import UUIDTimeStampedModel
 
@@ -88,3 +89,40 @@ class Report(UUIDTimeStampedModel):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class PageVisitEvent(UUIDTimeStampedModel):
+    """Per-page dwell time and navigation event for user journey & BI analytics."""
+
+    class DeviceType(models.TextChoices):
+        DESKTOP = "desktop", "Desktop"
+        MOBILE = "mobile", "Mobile"
+        TABLET = "tablet", "Tablet"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="page_visits",
+    )
+    session_id = models.CharField(max_length=64, db_index=True)
+    path = models.CharField(max_length=255, db_index=True)
+    page_name = models.CharField(max_length=80, db_index=True)
+    referrer_path = models.CharField(max_length=255, blank=True)
+    device_type = models.CharField(
+        max_length=24, choices=DeviceType.choices, default=DeviceType.DESKTOP
+    )
+    duration_seconds = models.PositiveIntegerField(default=0)
+    entered_at = models.DateTimeField(default=timezone.now, db_index=True)
+    last_heartbeat_at = models.DateTimeField(default=timezone.now, db_index=True)
+    exited_at = models.DateTimeField(null=True, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["-entered_at"]
+        indexes = [
+            models.Index(fields=["path", "entered_at"]),
+            models.Index(fields=["user", "last_heartbeat_at"]),
+            models.Index(fields=["session_id", "entered_at"]),
+        ]

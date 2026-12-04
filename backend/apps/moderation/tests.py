@@ -177,3 +177,128 @@ def test_notifications_and_device_token_registration(client):
     read_all = client.post(reverse("notifications-read-all"), HTTP_AUTHORIZATION=_auth(user))
     assert read_all.status_code == 200
     assert read_all.json()["marked_read"] == 1
+
+
+@pytest.mark.django_db
+def test_page_visit_telemetry_and_admin_bi_dashboard(client):
+    call_command("seed_reference_data")
+    nerul = Locality.objects.get(slug="nerul")
+    owner = User.objects.create_user(email="bi_owner@example.com", password="StrongPassword!123", role="owner")
+    seeker = User.objects.create_user(email="bi_seeker@example.com", password="StrongPassword!123", role="seeker")
+    admin = User.objects.create_user(email="bi_admin@example.com", password="StrongPassword!123", role="admin")
+
+    prop = Property.objects.create(
+        owner=owner,
+        title="BI Test Nerul 2BHK",
+        description="Close to station",
+        bhk_type="2bhk",
+        furnishing_status="semi_furnished",
+        monthly_rent=19000,
+        locality=nerul,
+        address_line="Sector 15 Nerul",
+        location=nerul.center_point,
+    )
+
+    # 1. Track anonymous visit then authenticated heartbeat/exit duration growth
+    enter_resp = client.post(
+        reverse("telemetry-page-visit"),
+        data={
+            "session_id": "sess-bi-001",
+            "path": "/flats",
+            "page_name": "Flats Discovery",
+            "referrer_path": "/",
+            "device_type": "desktop",
+            "event_type": "enter",
+            "duration_seconds": 0,
+        },
+        content_type="application/json",
+    )
+    assert enter_resp.status_code == 201
+    visit_id = enter_resp.json()["visit_id"]
+
+    hb_resp = client.post(
+        reverse("telemetry-page-visit"),
+        data={
+            "visit_id": visit_id,
+            "session_id": "sess-bi-001",
+            "path": "/flats",
+            "page_name": "Flats Discovery",
+            "device_type": "desktop",
+            "event_type": "exit",
+            "duration_seconds": 95,
+        },
+        content_type="application/json",
+        HTTP_AUTHORIZATION=_auth(seeker),
+    )
+    assert hb_resp.status_code == 200
+    assert hb_resp.json()["duration_seconds"] == 95
+
+    # Non-admin blocked from BI overview and admin management routes
+    assert (
+        client.get(reverse("moderation-admin-overview"), HTTP_AUTHORIZATION=_auth(seeker)).status_code
+        == 403
+    )
+
+    # 2. Admin fetches complete BI overview
+    overview = client.get(
+        reverse("moderation-admin-overview"),
+        {"days": 14},
+        HTTP_AUTHORIZATION=_auth(admin),
+    )
+    assert overview.status_code == 200
+    data = overview.json()
+    assert data["summary"]["total_page_views"] >= 1
+    assert len(data["trends"]) == 14
+    assert any(p["page_name"] == "Flats Discovery" and p["avg_seconds"] == 95 for p in data["page_stats"])
+    assert any(j["email"] == "bi_seeker@example.com" and j["total_stay_seconds"] == 95 for j in data["user_journeys"])
+    assert "strengths" in data["swot"]
+    assert "weaknesses" in data["swot"]
+    assert len(data["funnel"]) == 6
+
+    # 3. Admin user & property CRUD controls
+    users_resp = client.get(
+        reverse("moderation-admin-users"),
+        {"q": "bi_seeker"},
+        HTTP_AUTHORIZATION=_auth(admin),
+    )
+    assert users_resp.status_code == 200
+    assert len(users_resp.json()["results"]) == 1
+
+    user_patch = client.patch(
+        reverse("moderation-admin-user-manage", kwargs={"user_id": seeker.id}),
+        data={"is_active": False, "role": "owner"},
+        content_type="application/json",
+        HTTP_AUTHORIZATION=_auth(admin),
+    )
+    assert user_patch.status_code == 200
+    seeker.refresh_from_db()
+    assert seeker.is_active is False
+    assert seeker.role == "owner"
+
+    # Admin cannot suspend self
+    self_suspend = client.patch(
+        reverse("moderation-admin-user-manage", kwargs={"user_id": admin.id}),
+        data={"is_active": False},
+        content_type="application/json",
+        HTTP_AUTHORIZATION=_auth(admin),
+    )
+    assert self_suspend.status_code == 400
+
+    # Admin verifies and reconfirms property directly
+    prop_list = client.get(reverse("moderation-admin-properties"), HTTP_AUTHORIZATION=_auth(admin))
+    assert prop_list.status_code == 200
+    assert any(item["id"] == str(prop.id) for item in prop_list.json()["results"])
+
+    prop_patch = client.patch(
+        reverse("moderation-admin-property-manage", kwargs={"property_id": prop.id}),
+        data={"is_verified": True, "reconfirm": True},
+        content_type="application/json",
+        HTTP_AUTHORIZATION=_auth(admin),
+    )
+    assert prop_patch.status_code == 200
+    prop.refresh_from_db()
+    assert prop.is_verified is True
+
+    feed = client.get(reverse("moderation-admin-operations-feed"), HTTP_AUTHORIZATION=_auth(admin))
+    assert feed.status_code == 200
+    assert set(feed.json().keys()) == {"enquiries", "groups", "matches", "ai_queries"}

@@ -1497,3 +1497,261 @@ textarea {
   font-weight: 700;
   cursor: pointer;
 }
+
+/* Admin BI & Management Command Center */
+.bhk-admin-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.bhk-admin-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bhk-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #16a34a;
+  display: inline-block;
+  margin-right: 6px;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+}
+
+.bhk-admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bhk-admin-kpi-card {
+  background-color: var(--bhk-surface);
+  border: 1px solid var(--bhk-border);
+  border-radius: var(--bhk-radius-lg);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bhk-admin-kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bhk-text-secondary);
+}
+
+.bhk-admin-kpi-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--bhk-text-primary);
+  line-height: 1.2;
+}
+
+.bhk-admin-kpi-sub {
+  font-size: 12px;
+  color: var(--bhk-text-muted);
+}
+
+.bhk-admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--bhk-border);
+  padding-bottom: 10px;
+}
+
+.bhk-admin-tab {
+  border: 1px solid var(--bhk-border);
+  background-color: var(--bhk-surface-card);
+  color: var(--bhk-text-secondary);
+  border-radius: var(--bhk-radius-pill);
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bhk-admin-tab.active {
+  background-color: var(--bhk-text-primary);
+  color: #ffffff;
+  border-color: var(--bhk-text-primary);
+}
+
+.bhk-swot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.bhk-swot-box {
+  background-color: var(--bhk-surface);
+  border: 1px solid var(--bhk-border);
+  border-radius: var(--bhk-radius-lg);
+  padding: 16px;
+}
+
+.bhk-swot-box.strength {
+  border-top: 4px solid #137333;
+}
+
+.bhk-swot-box.weakness {
+  border-top: 4px solid #e65a24;
+}
+
+.bhk-swot-box.opportunity {
+  border-top: 4px solid #0f2442;
+}
+
+.bhk-swot-box.risk {
+  border-top: 4px solid #b3261e;
+}
+
+.bhk-swot-item {
+  border-top: 1px solid var(--bhk-border-subtle);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+
+.bhk-swot-item:first-of-type {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 6px;
+}
+
+.bhk-chip-btn {
+  border: 1px solid var(--bhk-border);
+  background-color: var(--bhk-surface);
+  color: var(--bhk-text-secondary);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bhk-chip-btn.active {
+  background-color: var(--bhk-primary-soft);
+  border-color: var(--bhk-primary);
+  color: var(--bhk-primary);
+}
+
+.bhk-admin-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.bhk-admin-chart-summary {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--bhk-text-secondary);
+}
+
+.bhk-trend-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.bhk-funnel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bhk-funnel-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bhk-funnel-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--bhk-text-primary);
+}
+
+.bhk-funnel-track {
+  width: 100%;
+  height: 10px;
+  background-color: var(--bhk-surface-muted);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bhk-funnel-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0f2442 0%, #e65a24 100%);
+  border-radius: 999px;
+}
+
+.bhk-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.bhk-admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.bhk-admin-table th {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 2px solid var(--bhk-border);
+  color: var(--bhk-text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.bhk-admin-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--bhk-border-subtle);
+  vertical-align: middle;
+}
+
+.bhk-admin-table tr.clickable-row {
+  cursor: pointer;
+}
+
+.bhk-admin-table tr.clickable-row:hover {
+  background-color: var(--bhk-surface-card);
+}
+
+.bhk-admin-table tr.selected-row {
+  background-color: var(--bhk-primary-soft);
+}
+
+.bhk-admin-filter-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 900px) {
+  .bhk-admin-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bhk-swot-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .bhk-admin-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -4,7 +4,7 @@ from apps.accounts.models import User
 from apps.messaging.models import Message
 from apps.properties.models import Property
 
-from .models import ListingVerification, Report
+from .models import ListingVerification, PageVisitEvent, Report
 
 
 class ListingVerificationSerializer(serializers.ModelSerializer):
@@ -105,3 +105,32 @@ class ReportResolveSerializer(serializers.Serializer):
     resolution_notes = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
     remove_property = serializers.BooleanField(required=False, default=False)
     deactivate_user = serializers.BooleanField(required=False, default=False)
+
+
+class PageVisitTelemetrySerializer(serializers.Serializer):
+    visit_id = serializers.UUIDField(required=False, allow_null=True)
+    session_id = serializers.CharField(max_length=64)
+    path = serializers.CharField(max_length=255)
+    page_name = serializers.CharField(max_length=80, required=False, allow_blank=True, default="")
+    referrer_path = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+    device_type = serializers.ChoiceField(
+        choices=PageVisitEvent.DeviceType.choices,
+        default=PageVisitEvent.DeviceType.DESKTOP,
+    )
+    event_type = serializers.ChoiceField(choices=["enter", "heartbeat", "exit"], default="enter")
+    duration_seconds = serializers.IntegerField(min_value=0, max_value=86400, required=False, default=0)
+    metadata = serializers.JSONField(required=False, default=dict)
+
+
+class AdminUserManageSerializer(serializers.Serializer):
+    role = serializers.ChoiceField(choices=User.Role.choices, required=False)
+    is_active = serializers.BooleanField(required=False)
+    phone_verified = serializers.BooleanField(required=False)
+
+
+class AdminPropertyManageSerializer(serializers.Serializer):
+    is_verified = serializers.BooleanField(required=False)
+    availability_status = serializers.ChoiceField(
+        choices=Property.AvailabilityStatus.choices, required=False
+    )
+    reconfirm = serializers.BooleanField(required=False, default=False)
