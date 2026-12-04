@@ -20,7 +20,10 @@ PY
 python manage.py migrate --noinput
 python manage.py seed_reference_data
 
-if [ "${RUN_DEMO_SEED:-False}" = "True" ]; then
+RUN_DEMO_VAL="$(printf '%s' "${RUN_DEMO_SEED:-False}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+echo "Boot config: RUN_DEMO_SEED=${RUN_DEMO_VAL}"
+if [ "$RUN_DEMO_VAL" = "true" ] || [ "$RUN_DEMO_VAL" = "1" ] || [ "$RUN_DEMO_VAL" = "yes" ] || [ "$RUN_DEMO_VAL" = "on" ]; then
+  echo "Seeding demo data..."
   python manage.py seed_demo_data
 fi
 
