@@ -88,9 +88,21 @@ class UserProfile(TimeStampedModel):
         FREELANCER = "freelancer", "Freelancer"
         OTHER = "other", "Other"
 
+    class Gender(models.TextChoices):
+        UNSPECIFIED = "unspecified", "Prefer not to say"
+        FEMALE = "female", "Female"
+        MALE = "male", "Male"
+        OTHER = "other", "Other"
+
     user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, related_name="profile")
     full_name = models.CharField(max_length=120)
     avatar = models.ImageField(upload_to="avatars/", null=True, blank=True)
+    gender = models.CharField(
+        max_length=16,
+        choices=Gender.choices,
+        default=Gender.UNSPECIFIED,
+        db_index=True,
+    )
     age = models.PositiveSmallIntegerField(
         null=True,
         blank=True,

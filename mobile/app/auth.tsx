@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { requestOtpChallenge } from '../src/api/client';
+import { requestOtpChallenge, type Gender } from '../src/api/client';
 import { useAuth } from '../src/context/AuthContext';
 import { bhkColors } from '../src/theme/tokens';
 
@@ -20,6 +20,7 @@ export default function AuthScreen() {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [loginMethod, setLoginMethod] = useState<'password' | 'otp'>('password');
   const [role, setRole] = useState<'seeker' | 'owner'>('seeker');
+  const [gender, setGender] = useState<Gender>('female');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -75,6 +76,7 @@ export default function AuthScreen() {
           password,
           full_name: fullName.trim(),
           role,
+          gender,
           phone_number: phone.trim() || undefined,
         });
       }
@@ -229,6 +231,21 @@ export default function AuthScreen() {
                       <Text style={styles.roleTitle}>Property Owner</Text>
                       <Text style={styles.roleSub}>List flats &amp; manage visits</Text>
                     </Pressable>
+                  </View>
+
+                  <Text style={styles.label}>Gender (females match only with females)</Text>
+                  <View style={styles.roleRow}>
+                    {(['female', 'male', 'other'] as const).map((g) => (
+                      <Pressable
+                        key={g}
+                        style={[styles.roleCard, gender === g && styles.roleCardActive]}
+                        onPress={() => setGender(g)}
+                      >
+                        <Text style={styles.roleTitle}>
+                          {g === 'female' ? 'Female' : g === 'male' ? 'Male' : 'Other'}
+                        </Text>
+                      </Pressable>
+                    ))}
                   </View>
 
                   <Text style={styles.label}>Full name</Text>

@@ -141,3 +141,23 @@ def test_ai_flat_hunter_malformed_gemini_fallback_and_empty_state(client):
     assert "No active flats found" in body["empty_state_message"]
     assert body["extracted_criteria"]["localities"] == ["vashi"]
     assert body["extracted_criteria"]["max_budget"] == 5000
+
+
+@pytest.mark.django_db
+def test_ai_flat_hunter_suggested_flatmates_respects_female_only_rule():
+    from apps.ai_hunter.services import find_suggested_flatmates
+
+    f1 = User.objects.create_user(email="ai_f1@example.com", password="StrongPassword!123", role="seeker")
+    f2 = User.objects.create_user(email="ai_f2@example.com", password="StrongPassword!123", role="seeker")
+    m1 = User.objects.create_user(email="ai_m1@example.com", password="StrongPassword!123", role="seeker")
+
+    UserProfile.objects.create(user=f1, full_name="Priya", gender=UserProfile.Gender.FEMALE, preferred_localities=["nerul"])
+    UserProfile.objects.create(user=f2, full_name="Meera", gender=UserProfile.Gender.FEMALE, preferred_localities=["nerul"])
+    UserProfile.objects.create(user=m1, full_name="Aarav", gender=UserProfile.Gender.MALE, preferred_localities=["nerul"])
+
+    criteria = ExtractedRequirements(localities=["nerul"], needs_flatmate=True)
+    f_suggestions = find_suggested_flatmates(f1, criteria)
+    assert [s["id"] for s in f_suggestions] == [str(f2.id)]
+
+    m_suggestions = find_suggested_flatmates(m1, criteria)
+    assert m_suggestions == []

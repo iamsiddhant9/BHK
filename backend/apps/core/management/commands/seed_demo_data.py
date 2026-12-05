@@ -55,6 +55,7 @@ class Command(BaseCommand):
             email="vikram.owner@bhk.local",
             phone="+919820011001",
             role=User.Role.OWNER,
+            gender=UserProfile.Gender.MALE,
             full_name="Vikram Deshmukh",
             occupation=UserProfile.Occupation.WORKING_PROFESSIONAL,
             org="Nerul Residential Owners",
@@ -66,6 +67,7 @@ class Command(BaseCommand):
             email="anjali.owner@bhk.local",
             phone="+919820011002",
             role=User.Role.OWNER,
+            gender=UserProfile.Gender.FEMALE,
             full_name="Anjali Kulkarni",
             occupation=UserProfile.Occupation.WORKING_PROFESSIONAL,
             org="Kharghar & Vashi Homes",
@@ -78,6 +80,7 @@ class Command(BaseCommand):
             email="aarav@bhk.local",
             phone="+919820022001",
             role=User.Role.SEEKER,
+            gender=UserProfile.Gender.MALE,
             full_name="Aarav Mehta",
             age=21,
             occupation=UserProfile.Occupation.STUDENT,
@@ -92,6 +95,7 @@ class Command(BaseCommand):
             email="priya@bhk.local",
             phone="+919820022002",
             role=User.Role.SEEKER,
+            gender=UserProfile.Gender.FEMALE,
             full_name="Priya Nair",
             age=23,
             occupation=UserProfile.Occupation.WORKING_PROFESSIONAL,
@@ -106,6 +110,7 @@ class Command(BaseCommand):
             email="rohan@bhk.local",
             phone="+919820022003",
             role=User.Role.SEEKER,
+            gender=UserProfile.Gender.MALE,
             full_name="Rohan Joshi",
             age=24,
             occupation=UserProfile.Occupation.WORKING_PROFESSIONAL,
@@ -119,6 +124,7 @@ class Command(BaseCommand):
             email="meera@bhk.local",
             phone="+919820022004",
             role=User.Role.SEEKER,
+            gender=UserProfile.Gender.FEMALE,
             full_name="Meera Iyer",
             age=20,
             occupation=UserProfile.Occupation.STUDENT,
@@ -132,6 +138,7 @@ class Command(BaseCommand):
             email="kabir@bhk.local",
             phone="+919820022005",
             role=User.Role.SEEKER,
+            gender=UserProfile.Gender.MALE,
             full_name="Kabir Sharma",
             age=25,
             occupation=UserProfile.Occupation.WORKING_PROFESSIONAL,
@@ -234,6 +241,7 @@ class Command(BaseCommand):
             {
                 "email": "ananya@bhk.local",
                 "phone": "+919820022006",
+                "gender": UserProfile.Gender.FEMALE,
                 "full_name": "Ananya Deshpande",
                 "age": 22,
                 "occupation": UserProfile.Occupation.STUDENT,
@@ -263,6 +271,7 @@ class Command(BaseCommand):
             {
                 "email": "vihaan@bhk.local",
                 "phone": "+919820022007",
+                "gender": UserProfile.Gender.MALE,
                 "full_name": "Vihaan Kulkarni",
                 "age": 23,
                 "occupation": UserProfile.Occupation.WORKING_PROFESSIONAL,
@@ -292,6 +301,7 @@ class Command(BaseCommand):
             {
                 "email": "ishita@bhk.local",
                 "phone": "+919820022008",
+                "gender": UserProfile.Gender.FEMALE,
                 "full_name": "Ishita Chatterjee",
                 "age": 21,
                 "occupation": UserProfile.Occupation.STUDENT,
@@ -321,6 +331,7 @@ class Command(BaseCommand):
             {
                 "email": "arjun.rao@bhk.local",
                 "phone": "+919820022009",
+                "gender": UserProfile.Gender.MALE,
                 "full_name": "Arjun Rao",
                 "age": 25,
                 "occupation": UserProfile.Occupation.WORKING_PROFESSIONAL,
@@ -350,6 +361,7 @@ class Command(BaseCommand):
             {
                 "email": "diya@bhk.local",
                 "phone": "+919820022010",
+                "gender": UserProfile.Gender.FEMALE,
                 "full_name": "Diya Menon",
                 "age": 22,
                 "occupation": UserProfile.Occupation.FREELANCER,
@@ -379,6 +391,7 @@ class Command(BaseCommand):
             {
                 "email": "siddharth.n@bhk.local",
                 "phone": "+919820022011",
+                "gender": UserProfile.Gender.MALE,
                 "full_name": "Siddharth Nair",
                 "age": 21,
                 "occupation": UserProfile.Occupation.STUDENT,
@@ -408,6 +421,7 @@ class Command(BaseCommand):
             {
                 "email": "kavya@bhk.local",
                 "phone": "+919820022012",
+                "gender": UserProfile.Gender.FEMALE,
                 "full_name": "Kavya Joshi",
                 "age": 24,
                 "occupation": UserProfile.Occupation.WORKING_PROFESSIONAL,
@@ -437,6 +451,7 @@ class Command(BaseCommand):
             {
                 "email": "pranav@bhk.local",
                 "phone": "+919820022013",
+                "gender": UserProfile.Gender.MALE,
                 "full_name": "Pranav Patil",
                 "age": 26,
                 "occupation": UserProfile.Occupation.WORKING_PROFESSIONAL,
@@ -466,6 +481,7 @@ class Command(BaseCommand):
             {
                 "email": "sneha.k@bhk.local",
                 "phone": "+919820022014",
+                "gender": UserProfile.Gender.FEMALE,
                 "full_name": "Sneha Kamble",
                 "age": 22,
                 "occupation": UserProfile.Occupation.STUDENT,
@@ -495,6 +511,7 @@ class Command(BaseCommand):
             {
                 "email": "devansh@bhk.local",
                 "phone": "+919820022015",
+                "gender": UserProfile.Gender.MALE,
                 "full_name": "Devansh Kapoor",
                 "age": 23,
                 "occupation": UserProfile.Occupation.STUDENT,
@@ -524,6 +541,7 @@ class Command(BaseCommand):
             {
                 "email": "riya.sharma@bhk.local",
                 "phone": "+919820022016",
+                "gender": UserProfile.Gender.FEMALE,
                 "full_name": "Riya Sharma",
                 "age": 24,
                 "occupation": UserProfile.Occupation.WORKING_PROFESSIONAL,
@@ -553,6 +571,7 @@ class Command(BaseCommand):
             {
                 "email": "aditya.verma@bhk.local",
                 "phone": "+919820022017",
+                "gender": UserProfile.Gender.MALE,
                 "full_name": "Aditya Verma",
                 "age": 25,
                 "occupation": UserProfile.Occupation.WORKING_PROFESSIONAL,
@@ -582,6 +601,7 @@ class Command(BaseCommand):
             {
                 "email": "tanvi@bhk.local",
                 "phone": "+919820022018",
+                "gender": UserProfile.Gender.FEMALE,
                 "full_name": "Tanvi Gokhale",
                 "age": 20,
                 "occupation": UserProfile.Occupation.STUDENT,
@@ -611,6 +631,7 @@ class Command(BaseCommand):
             {
                 "email": "omkar@bhk.local",
                 "phone": "+919820022019",
+                "gender": UserProfile.Gender.MALE,
                 "full_name": "Omkar Salunkhe",
                 "age": 24,
                 "occupation": UserProfile.Occupation.WORKING_PROFESSIONAL,
@@ -644,6 +665,7 @@ class Command(BaseCommand):
                 email=spec["email"],
                 phone=spec["phone"],
                 role=User.Role.SEEKER,
+                gender=spec["gender"],
                 full_name=spec["full_name"],
                 age=spec["age"],
                 occupation=spec["occupation"],
@@ -887,42 +909,67 @@ class Command(BaseCommand):
             self._attach_demo_images(prop, spec["images"])
             created_props.append(prop)
 
-        # 4. Seed Flatmate Interest, Mutual Match, Group, Enquiry & Chat Messages
+        # 4. Seed Same-Gender Flatmate Interests, Mutual Matches, Groups & Chats
+        # Clear any legacy cross-gender demo match between aarav (male) & priya (female)
+        FlatmateInterest.objects.filter(
+            from_user__in=[aarav, priya], to_user__in=[aarav, priya]
+        ).delete()
+        old_a, old_b = (aarav, priya) if str(aarav.id) < str(priya.id) else (priya, aarav)
+        FlatmateMatch.objects.filter(user_a=old_a, user_b=old_b).update(is_active=False)
+
         FlatmateInterest.objects.get_or_create(
-            from_user=rohan,
+            from_user=kabir,
             to_user=aarav,
-            defaults={"status": FlatmateInterest.Status.LIKED, "compatibility_score_snapshot": 86},
+            defaults={"status": FlatmateInterest.Status.LIKED, "compatibility_score_snapshot": 83},
         )
         FlatmateInterest.objects.get_or_create(
             from_user=aarav,
-            to_user=priya,
+            to_user=rohan,
             defaults={"status": FlatmateInterest.Status.ACCEPTED, "compatibility_score_snapshot": 91},
         )
         FlatmateInterest.objects.get_or_create(
-            from_user=priya,
+            from_user=rohan,
             to_user=aarav,
             defaults={"status": FlatmateInterest.Status.ACCEPTED, "compatibility_score_snapshot": 91},
         )
-        u_a, u_b = (aarav, priya) if str(aarav.id) < str(priya.id) else (priya, aarav)
+        u_a, u_b = (aarav, rohan) if str(aarav.id) < str(rohan.id) else (rohan, aarav)
         FlatmateMatch.objects.get_or_create(
             user_a=u_a,
             user_b=u_b,
             defaults={"compatibility_score": 91, "is_active": True},
         )
 
-        # Direct Match Conversation
+        # Female-only demo match: Priya <-> Meera
+        FlatmateInterest.objects.get_or_create(
+            from_user=priya,
+            to_user=meera,
+            defaults={"status": FlatmateInterest.Status.ACCEPTED, "compatibility_score_snapshot": 92},
+        )
+        FlatmateInterest.objects.get_or_create(
+            from_user=meera,
+            to_user=priya,
+            defaults={"status": FlatmateInterest.Status.ACCEPTED, "compatibility_score_snapshot": 92},
+        )
+        f_a, f_b = (priya, meera) if str(priya.id) < str(meera.id) else (meera, priya)
+        FlatmateMatch.objects.get_or_create(
+            user_a=f_a,
+            user_b=f_b,
+            defaults={"compatibility_score": 92, "is_active": True},
+        )
+
+        # Direct Match Conversation (Aarav <-> Rohan)
         match_conv = Conversation.objects.filter(
             type=Conversation.Type.DIRECT_MATCH, participants__user=aarav
-        ).filter(participants__user=priya).first()
+        ).filter(participants__user=rohan).first()
         if not match_conv:
             match_conv = Conversation.objects.create(
                 type=Conversation.Type.DIRECT_MATCH, last_message_at=timezone.now()
             )
             ConversationParticipant.objects.create(conversation=match_conv, user=aarav)
-            ConversationParticipant.objects.create(conversation=match_conv, user=priya)
+            ConversationParticipant.objects.create(conversation=match_conv, user=rohan)
             Message.objects.create(
                 conversation=match_conv,
-                sender=priya,
+                sender=rohan,
                 body="Hey Aarav! Saw we matched at 91% — are you still checking out 2BHKs near Nerul / Seawoods?",
             )
             Message.objects.create(
@@ -952,7 +999,7 @@ class Command(BaseCommand):
         )
         FlatGroupMember.objects.get_or_create(
             group=group,
-            user=priya,
+            user=rohan,
             defaults={"role": FlatGroupMember.Role.MEMBER, "status": FlatGroupMember.Status.ACTIVE},
         )
         group_conv, _ = Conversation.objects.get_or_create(
@@ -960,7 +1007,7 @@ class Command(BaseCommand):
             defaults={"type": Conversation.Type.GROUP, "last_message_at": timezone.now()},
         )
         ConversationParticipant.objects.get_or_create(conversation=group_conv, user=aarav)
-        ConversationParticipant.objects.get_or_create(conversation=group_conv, user=priya)
+        ConversationParticipant.objects.get_or_create(conversation=group_conv, user=rohan)
 
         # Pending Verification Request & Enquiry & Sample Notification
         unverified_prop = created_props[4]
@@ -1024,6 +1071,7 @@ class Command(BaseCommand):
         org: str,
         localities: list[str],
         bio: str,
+        gender: str = UserProfile.Gender.UNSPECIFIED,
         age: int | None = None,
         bmin: int | None = None,
         bmax: int | None = None,
@@ -1049,6 +1097,7 @@ class Command(BaseCommand):
             user=user,
             defaults={
                 "full_name": full_name,
+                "gender": gender,
                 "age": age,
                 "occupation": occupation,
                 "organization_name": org,

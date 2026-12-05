@@ -20,6 +20,7 @@ export interface LifestylePreferences {
 export interface SeekerCard {
   id: string;
   full_name: string;
+  gender?: string;
   age: number | null;
   avatar_url: string | null;
   occupation: string;

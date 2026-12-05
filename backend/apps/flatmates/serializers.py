@@ -56,6 +56,7 @@ def serialize_seeker_card(
     return {
         "id": str(target_user.id),
         "full_name": profile.full_name if profile and profile.full_name else "Flat Seeker",
+        "gender": profile.gender if profile else "unspecified",
         "age": profile.age if profile else None,
         "avatar_url": avatar_url,
         "occupation": profile.occupation if profile else "student",

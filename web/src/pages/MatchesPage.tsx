@@ -13,6 +13,7 @@ import {
   type SeekerCard,
 } from '../api/flatmates';
 import { formatINR } from '../api/properties';
+import { useAuth } from '../context/AuthContext';
 
 type TabKey = 'discover' | 'requests' | 'matches';
 
@@ -30,6 +31,7 @@ function formatLocalityList(slugs: string[]): string {
 
 export function MatchesPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [tab, setTab] = useState<TabKey>('discover');
   const [candidates, setCandidates] = useState<SeekerCard[]>([]);
   const [incoming, setIncoming] = useState<FlatmateRequestItem[]>([]);
@@ -150,6 +152,17 @@ export function MatchesPage() {
           Edit habits in Profile →
         </Link>
       </div>
+
+      {user?.profile.gender === 'female' && (
+        <div className="bhk-alert bhk-alert-success" style={{ marginBottom: 0 }}>
+          Female-only safety mode active: you only discover and match with verified &amp; female flatmates.
+        </div>
+      )}
+      {user && (!user.profile.gender || user.profile.gender === 'unspecified') && (
+        <div className="bhk-alert" style={{ backgroundColor: 'var(--bhk-chip-warm)', marginBottom: 0 }}>
+          Set your gender in <Link to="/profile"><strong>Profile</strong></Link> to unlock accurate gender-safe flatmate matching (females see only females).
+        </div>
+      )}
 
       {notice && <div className="bhk-alert bhk-alert-success">{notice}</div>}
       {error && <div className="bhk-alert bhk-alert-error">{error}</div>}

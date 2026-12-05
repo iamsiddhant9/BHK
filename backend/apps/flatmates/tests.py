@@ -161,3 +161,76 @@ def test_lifestyle_preference_crud(client):
     assert resp.status_code == 200
     assert resp.json()["cleanliness_level"] == 5
     assert resp.json()["kitchen_veg_only"] is True
+
+
+@pytest.mark.django_db
+def test_female_seekers_only_match_and_discover_females(client):
+    f1 = User.objects.create_user(email="priya_t@example.com", password="StrongPassword!123", role="seeker")
+    f2 = User.objects.create_user(email="meera_t@example.com", password="StrongPassword!123", role="seeker")
+    m1 = User.objects.create_user(email="aarav_t@example.com", password="StrongPassword!123", role="seeker")
+    u1 = User.objects.create_user(email="unspec_t@example.com", password="StrongPassword!123", role="seeker")
+
+    UserProfile.objects.create(user=f1, full_name="Priya", gender=UserProfile.Gender.FEMALE)
+    UserProfile.objects.create(user=f2, full_name="Meera", gender=UserProfile.Gender.FEMALE)
+    UserProfile.objects.create(user=m1, full_name="Aarav", gender=UserProfile.Gender.MALE)
+    UserProfile.objects.create(user=u1, full_name="Sam", gender=UserProfile.Gender.UNSPECIFIED)
+
+    # Female f1 only discovers female f2 (never male m1 or unspecified u1)
+    f_disc = client.get(reverse("flatmates-discover"), HTTP_AUTHORIZATION=_auth(f1))
+    assert f_disc.status_code == 200
+    assert [item["id"] for item in f_disc.json()["results"]] == [str(f2.id)]
+    assert f_disc.json()["results"][0]["gender"] == "female"
+
+    # Male m1 never discovers female f1 or f2
+    m_disc = client.get(reverse("flatmates-discover"), HTTP_AUTHORIZATION=_auth(m1))
+    assert m_disc.status_code == 200
+    m_ids = [item["id"] for item in m_disc.json()["results"]]
+    assert str(f1.id) not in m_ids
+    assert str(f2.id) not in m_ids
+    assert str(u1.id) in m_ids
+
+    # Female cannot view or like male flatmate; male cannot like female flatmate
+    assert (
+        client.get(
+            reverse("flatmates-detail", kwargs={"user_id": m1.id}),
+            HTTP_AUTHORIZATION=_auth(f1),
+        ).status_code
+        == 404
+    )
+    assert (
+        client.post(
+            reverse("flatmates-interest", kwargs={"user_id": m1.id}),
+            data={"action": "like"},
+            content_type="application/json",
+            HTTP_AUTHORIZATION=_auth(f1),
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post(
+            reverse("flatmates-interest", kwargs={"user_id": f1.id}),
+            data={"action": "like"},
+            content_type="application/json",
+            HTTP_AUTHORIZATION=_auth(m1),
+        ).status_code
+        == 403
+    )
+
+    # Female f1 <-> female f2 match succeeds
+    assert (
+        client.post(
+            reverse("flatmates-interest", kwargs={"user_id": f2.id}),
+            data={"action": "like"},
+            content_type="application/json",
+            HTTP_AUTHORIZATION=_auth(f1),
+        ).status_code
+        == 200
+    )
+    f2_like = client.post(
+        reverse("flatmates-interest", kwargs={"user_id": f1.id}),
+        data={"action": "like"},
+        content_type="application/json",
+        HTTP_AUTHORIZATION=_auth(f2),
+    )
+    assert f2_like.status_code == 200
+    assert f2_like.json()["matched"] is True

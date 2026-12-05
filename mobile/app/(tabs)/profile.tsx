@@ -31,6 +31,7 @@ import {
   updateCurrentUser,
   uploadAvatar,
   verifyOtpChallenge,
+  type Gender,
 } from '../../src/api/client';
 import { useAuth } from '../../src/context/AuthContext';
 import { bhkColors } from '../../src/theme/tokens';
@@ -51,6 +52,7 @@ export default function ProfileScreen() {
 
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [gender, setGender] = useState<Gender>('unspecified');
   const [age, setAge] = useState('');
   const [organizationName, setOrganizationName] = useState('');
   const [preferredLocalities, setPreferredLocalities] = useState<string[]>([]);
@@ -86,6 +88,7 @@ export default function ProfileScreen() {
     if (!user) return;
     setFullName(user.profile.full_name || '');
     setPhoneNumber(user.phone_number || '');
+    setGender(user.profile.gender || 'unspecified');
     setAge(user.profile.age ? String(user.profile.age) : '');
     setOrganizationName(user.profile.organization_name || '');
     setPreferredLocalities(user.profile.preferred_localities || []);
@@ -134,6 +137,7 @@ export default function ProfileScreen() {
         phone_number: phoneNumber.trim() || null,
         profile: {
           full_name: fullName.trim(),
+          gender,
           age: age ? Number(age) : null,
           organization_name: organizationName.trim(),
           preferred_localities: preferredLocalities,
@@ -279,6 +283,30 @@ export default function ProfileScreen() {
             placeholder="+919876543210"
             keyboardType="phone-pad"
           />
+
+          <Text style={styles.label}>Gender (females see only female flatmates)</Text>
+          <View style={styles.chipsWrap}>
+            {(['female', 'male', 'other', 'unspecified'] as const).map((g) => {
+              const selected = gender === g;
+              const label =
+                g === 'female'
+                  ? 'Female'
+                  : g === 'male'
+                    ? 'Male'
+                    : g === 'other'
+                      ? 'Other'
+                      : 'Unspecified';
+              return (
+                <Pressable
+                  key={g}
+                  style={[styles.chip, selected && styles.chipSelected]}
+                  onPress={() => setGender(g)}
+                >
+                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
 
           <Text style={styles.label}>Age</Text>
           <TextInput

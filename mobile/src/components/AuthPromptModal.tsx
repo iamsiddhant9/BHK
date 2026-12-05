@@ -11,7 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { requestOtpChallenge } from '../api/client';
+import { requestOtpChallenge, type Gender } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { bhkColors } from '../theme/tokens';
 
@@ -22,6 +22,7 @@ export function AuthPromptModal() {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [loginMethod, setLoginMethod] = useState<'password' | 'otp'>('password');
   const [role, setRole] = useState<'seeker' | 'owner'>('seeker');
+  const [gender, setGender] = useState<Gender>('female');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -79,6 +80,7 @@ export function AuthPromptModal() {
           password,
           full_name: fullName.trim(),
           role,
+          gender,
           phone_number: phone.trim() || undefined,
         });
       }
@@ -250,6 +252,21 @@ export function AuthPromptModal() {
                       >
                         <Text style={styles.roleTitle}>Property Owner</Text>
                       </Pressable>
+                    </View>
+
+                    <Text style={styles.label}>Gender (females match only with females)</Text>
+                    <View style={styles.row}>
+                      {(['female', 'male', 'other'] as const).map((g) => (
+                        <Pressable
+                          key={g}
+                          style={[styles.roleCard, gender === g && styles.roleCardActive]}
+                          onPress={() => setGender(g)}
+                        >
+                          <Text style={styles.roleTitle}>
+                            {g === 'female' ? 'Female' : g === 'male' ? 'Male' : 'Other'}
+                          </Text>
+                        </Pressable>
+                      ))}
                     </View>
 
                     <TextInput

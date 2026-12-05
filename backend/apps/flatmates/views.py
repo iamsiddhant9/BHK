@@ -17,6 +17,7 @@ from .serializers import (
     RequestResponseSerializer,
     serialize_seeker_card,
 )
+from .services import is_gender_compatible_for_flatmate
 
 
 def _blocked_user_ids(user: User) -> set:
@@ -71,6 +72,8 @@ class FlatmateDiscoverView(APIView):
         weights = load_active_weights()
         results = []
         for candidate in candidates:
+            if not is_gender_compatible_for_flatmate(me, candidate):
+                continue
             profile = getattr(candidate, "profile", None)
             if locality_filter and (
                 not profile or locality_filter not in (profile.preferred_localities or [])
@@ -115,6 +118,8 @@ class FlatmateProfileDetailView(APIView):
             role=User.Role.SEEKER,
             is_active=True,
         )
+        if not is_gender_compatible_for_flatmate(me, target):
+            return Response({"detail": "Profile unavailable."}, status=status.HTTP_404_NOT_FOUND)
         compat = compute_compatibility(me, target)
         payload = serialize_seeker_card(target, compat, request=request)
         payload["compatibility"]["breakdown"] = compat.breakdown
@@ -147,6 +152,11 @@ class FlatmateInterestView(APIView):
             role=User.Role.SEEKER,
             is_active=True,
         )
+        if not is_gender_compatible_for_flatmate(me, target):
+            return Response(
+                {"detail": "Flatmate matching is restricted to compatible gender preferences."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         serializer = InterestActionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -223,6 +233,8 @@ class FlatmateRequestsListView(APIView):
 
         incoming = []
         for req in incoming_qs:
+            if not is_gender_compatible_for_flatmate(me, req.from_user):
+                continue
             compat = compute_compatibility(me, req.from_user, weights=weights)
             incoming.append(
                 {
@@ -234,6 +246,8 @@ class FlatmateRequestsListView(APIView):
 
         outgoing = []
         for req in outgoing_qs:
+            if not is_gender_compatible_for_flatmate(me, req.to_user):
+                continue
             compat = compute_compatibility(me, req.to_user, weights=weights)
             outgoing.append(
                 {
@@ -274,6 +288,11 @@ class FlatmateRequestRespondView(APIView):
         action = serializer.validated_data["action"]
 
         me = User.objects.select_related("profile", "lifestyle").get(pk=request.user.pk)
+        if action == "accept" and not is_gender_compatible_for_flatmate(me, interest.from_user):
+            return Response(
+                {"detail": "Flatmate matching is restricted to compatible gender preferences."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         if action == "reject":
             interest.status = FlatmateInterest.Status.REJECTED
             interest.save(update_fields=["status", "updated_at"])
@@ -317,6 +336,8 @@ class MatchListView(APIView):
         items = []
         for match in matches:
             peer = match.user_b if match.user_a_id == me.id else match.user_a
+            if not is_gender_compatible_for_flatmate(me, peer):
+                continue
             compat = compute_compatibility(me, peer, weights=weights)
             items.append(
                 {

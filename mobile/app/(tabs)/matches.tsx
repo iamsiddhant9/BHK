@@ -164,6 +164,14 @@ export default function MatchesScreen() {
           </Pressable>
         </View>
 
+        {user.profile.gender === 'female' && (
+          <View style={styles.noticeBanner}>
+            <Text style={styles.noticeText}>
+              Female-only mode active: showing only female flatmates &amp; matches.
+            </Text>
+          </View>
+        )}
+
         {notice && (
           <View style={styles.noticeBanner}>
             <Text style={styles.noticeText}>{notice}</Text>

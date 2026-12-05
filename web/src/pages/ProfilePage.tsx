@@ -10,6 +10,7 @@ import {
   updateCurrentUser,
   uploadAvatar,
   verifyOtpChallenge,
+  type Gender,
   type Occupation,
 } from '../api/client';
 import {
@@ -34,6 +35,7 @@ export function ProfilePage() {
 
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [gender, setGender] = useState<Gender>('unspecified');
   const [age, setAge] = useState('');
   const [occupation, setOccupation] = useState<Occupation>('student');
   const [organizationName, setOrganizationName] = useState('');
@@ -85,6 +87,7 @@ export function ProfilePage() {
     if (!user) return;
     setFullName(user.profile.full_name || '');
     setPhoneNumber(user.phone_number || '');
+    setGender(user.profile.gender || 'unspecified');
     setAge(user.profile.age ? String(user.profile.age) : '');
     setOccupation(user.profile.occupation || 'student');
     setOrganizationName(user.profile.organization_name || '');
@@ -114,6 +117,7 @@ export function ProfilePage() {
         phone_number: phoneNumber.trim() || null,
         profile: {
           full_name: fullName.trim(),
+          gender,
           age: age ? Number(age) : null,
           occupation,
           organization_name: organizationName.trim(),
@@ -261,6 +265,20 @@ export function ProfilePage() {
                 onChange={(e) => setPhoneNumber(e.target.value)}
                 placeholder="+919876543210"
               />
+            </label>
+
+            <label className="bhk-field">
+              <span className="bhk-label">Gender (females see only female flatmates)</span>
+              <select
+                className="bhk-input"
+                value={gender}
+                onChange={(e) => setGender(e.target.value as Gender)}
+              >
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+                <option value="other">Other</option>
+                <option value="unspecified">Prefer not to say</option>
+              </select>
             </label>
 
             <label className="bhk-field">

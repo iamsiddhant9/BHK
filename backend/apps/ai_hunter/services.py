@@ -14,6 +14,7 @@ from apps.accounts.models import User
 from apps.calculator.services import compute_property_cost_summary
 from apps.compatibility.services import compute_compatibility, load_active_weights
 from apps.flatmates.serializers import serialize_seeker_card
+from apps.flatmates.services import is_gender_compatible_for_flatmate
 from apps.properties.models import Locality, Property
 
 from .schemas import KNOWN_NAVI_MUMBAI_LOCALITIES, ExtractedRequirements
@@ -329,6 +330,8 @@ def find_suggested_flatmates(user: User, criteria: ExtractedRequirements) -> lis
 
     ranked = []
     for candidate in candidates:
+        if not is_gender_compatible_for_flatmate(me, candidate):
+            continue
         prof = getattr(candidate, "profile", None)
         if criteria.localities and prof and prof.preferred_localities:
             if not (set(criteria.localities) & set(prof.preferred_localities)):

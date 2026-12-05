@@ -22,6 +22,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
         fields = [
             "full_name",
             "avatar_url",
+            "gender",
             "age",
             "occupation",
             "organization_name",
@@ -103,6 +104,11 @@ class RegisterSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True, min_length=8)
     full_name = serializers.CharField(max_length=120)
     role = serializers.ChoiceField(choices=ALLOWED_PUBLIC_ROLES, default=User.Role.SEEKER)
+    gender = serializers.ChoiceField(
+        choices=UserProfile.Gender.choices,
+        default=UserProfile.Gender.UNSPECIFIED,
+        required=False,
+    )
     phone_number = serializers.CharField(max_length=20, required=False, allow_blank=True, allow_null=True)
 
     def validate_email(self, value: str) -> str:
@@ -137,8 +143,9 @@ class RegisterSerializer(serializers.Serializer):
     def create(self, validated_data: dict) -> User:
         full_name = validated_data.pop("full_name")
         password = validated_data.pop("password")
+        gender = validated_data.pop("gender", UserProfile.Gender.UNSPECIFIED)
         user = User.objects.create_user(password=password, **validated_data)
-        UserProfile.objects.create(user=user, full_name=full_name)
+        UserProfile.objects.create(user=user, full_name=full_name, gender=gender)
         return user
 
 

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { requestOtpChallenge } from '../api/client';
+import { requestOtpChallenge, type Gender } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
 export function AuthPage() {
@@ -12,6 +12,7 @@ export function AuthPage() {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [loginMethod, setLoginMethod] = useState<'password' | 'otp'>('password');
   const [role, setRole] = useState<'seeker' | 'owner'>('seeker');
+  const [gender, setGender] = useState<Gender>('female');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -68,6 +69,7 @@ export function AuthPage() {
           password,
           full_name: fullName.trim(),
           role,
+          gender,
           phone_number: phone.trim() || undefined,
         });
       }
@@ -238,6 +240,20 @@ export function AuthPage() {
                       required
                       minLength={2}
                     />
+                  </label>
+
+                  <label className="bhk-field">
+                    <span className="bhk-label">Gender (females match only with females)</span>
+                    <select
+                      className="bhk-input"
+                      value={gender}
+                      onChange={(e) => setGender(e.target.value as Gender)}
+                    >
+                      <option value="female">Female</option>
+                      <option value="male">Male</option>
+                      <option value="other">Other</option>
+                      <option value="unspecified">Prefer not to say</option>
+                    </select>
                   </label>
 
                   <label className="bhk-field">

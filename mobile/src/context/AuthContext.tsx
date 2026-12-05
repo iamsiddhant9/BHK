@@ -8,6 +8,7 @@ import {
   registerUser,
   verifyOtpChallenge,
   type AuthUser,
+  type Gender,
 } from '../api/client';
 
 interface AuthContextValue {
@@ -20,6 +21,7 @@ interface AuthContextValue {
     password: string;
     full_name: string;
     role: 'seeker' | 'owner';
+    gender?: Gender;
     phone_number?: string;
   }) => Promise<AuthUser>;
   logout: () => Promise<void>;
@@ -72,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     password: string;
     full_name: string;
     role: 'seeker' | 'owner';
+    gender?: Gender;
     phone_number?: string;
   }) => {
     const res = await registerUser(payload);

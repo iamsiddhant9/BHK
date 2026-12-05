@@ -1,9 +1,11 @@
 export type UserRole = 'seeker' | 'owner' | 'admin';
 export type Occupation = 'student' | 'working_professional' | 'freelancer' | 'other';
+export type Gender = 'unspecified' | 'female' | 'male' | 'other';
 
 export interface UserProfile {
   full_name: string;
   avatar_url: string | null;
+  gender: Gender;
   age: number | null;
   occupation: Occupation;
   organization_name: string;
@@ -178,6 +180,7 @@ export async function registerUser(payload: {
   password: string;
   full_name: string;
   role: 'seeker' | 'owner';
+  gender?: Gender;
   phone_number?: string;
 }): Promise<AuthResponse> {
   const response = await fetch(`${API_BASE_URL}/auth/register/`, {
