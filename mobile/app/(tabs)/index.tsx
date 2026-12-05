@@ -57,7 +57,7 @@ export default function HomeScreen() {
         </View>
 
         <Text style={styles.eyebrow}>ZERO-BROKERAGE • VERIFIED HOMES</Text>
-        <Text style={styles.title}>Find your flat or flatmate fast.</Text>
+        <Text style={styles.title}>Finding flats and flatmates, ab baaye haath ka khel.</Text>
         <Text style={styles.subtitle}>
           Verified zero-brokerage homes and compatible flatmates across Navi Mumbai.
         </Text>

@@ -60,7 +60,9 @@ export function HomePage() {
       <section className="bhk-hero-split">
         <div className="bhk-hero-left">
           <div className="bhk-eyebrow">NAVI MUMBAI • ZERO-BROKERAGE HOUSING</div>
-          <h1 className="bhk-hero-display">Find your flat or flatmate fast.</h1>
+          <h1 className="bhk-hero-display">
+            Finding flats and flatmates, <em>ab baaye haath ka khel.</em>
+          </h1>
           <p className="bhk-hero-lead">
             Verified zero-brokerage homes and lifestyle-matched flatmates across Navi Mumbai.
           </p>
