@@ -3,6 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import heroBedroom from '../assets/hero-bedroom.jpg';
 import heroBuilding from '../assets/hero-building.jpg';
 import heroLiving from '../assets/hero-living.jpg';
+import belapurImg from '../assets/localities/cbd-belapur.jpg';
+import juinagarImg from '../assets/localities/juinagar.jpg';
+import khargharImg from '../assets/localities/kharghar.jpg';
+import nerulImg from '../assets/localities/nerul.jpg';
+import sanpadaImg from '../assets/localities/sanpada.jpg';
+import seawoodsImg from '../assets/localities/seawoods.jpg';
+import vashiImg from '../assets/localities/vashi.jpg';
 import {
   fetchProperties,
   formatBhkLabel,
@@ -19,31 +26,13 @@ const QUICK_PICKS = [
 ];
 
 const NEIGHBOURHOODS = [
-  { slug: 'nerul', name: 'Nerul', hint: 'Terna & D.Y. Patil' },
-  { slug: 'seawoods', name: 'Seawoods', hint: 'Grand Central & Lake' },
-  { slug: 'kharghar', name: 'Kharghar', hint: 'Metro & NIFT' },
-  { slug: 'cbd-belapur', name: 'CBD Belapur', hint: 'Station & Tech Park' },
-  { slug: 'vashi', name: 'Vashi', hint: 'Plaza & Harbour Line' },
-  { slug: 'sanpada', name: 'Sanpada', hint: 'Palm Beach Road' },
-  { slug: 'juinagar', name: 'Juinagar', hint: 'Quiet Sectors' },
-];
-
-const PILLARS = [
-  {
-    num: '01',
-    title: 'Verified Direct Owners',
-    body: 'Every verified home passes owner and address checks with 14-day freshness confirmations so listings stay active and real.',
-  },
-  {
-    num: '02',
-    title: '14-Point Flatmate Fit',
-    body: 'Deterministic compatibility scoring across sleep timing, cleanliness, diet, smoking, and budget before you even message.',
-  },
-  {
-    num: '03',
-    title: 'All-In Monthly Clarity',
-    body: 'See rent share, society maintenance, utilities, deposit, and zero-brokerage move-in totals per person upfront.',
-  },
+  { slug: 'nerul', name: 'Nerul', hint: 'Terna & D.Y. Patil', image: nerulImg },
+  { slug: 'seawoods', name: 'Seawoods', hint: 'Grand Central & Lake', image: seawoodsImg },
+  { slug: 'kharghar', name: 'Kharghar', hint: 'Metro & NIFT', image: khargharImg },
+  { slug: 'cbd-belapur', name: 'CBD Belapur', hint: 'Station & Tech Park', image: belapurImg },
+  { slug: 'vashi', name: 'Vashi', hint: 'Plaza & Harbour Line', image: vashiImg },
+  { slug: 'sanpada', name: 'Sanpada', hint: 'Palm Beach Road', image: sanpadaImg },
+  { slug: 'juinagar', name: 'Juinagar', hint: 'Quiet Sectors', image: juinagarImg },
 ];
 
 export function HomePage() {
@@ -67,32 +56,34 @@ export function HomePage() {
 
   return (
     <div className="bhk-landing">
-      {/* Above-the-fold Asymmetric Split Hero */}
+      {/* Top Primary Actions + Focused Search */}
       <section className="bhk-hero-split">
         <div className="bhk-hero-left">
           <div className="bhk-eyebrow">NAVI MUMBAI • ZERO-BROKERAGE HOUSING</div>
-          <h1 className="bhk-hero-display">Tell us what you&apos;re looking for.</h1>
+          <h1 className="bhk-hero-display">Find your flat or flatmate fast.</h1>
           <p className="bhk-hero-lead">
-            Finding flats and compatible flatmates, <em>ab baaye haath ka khel</em>. Describe your
-            budget, college or commute, and flatmate preferences in plain words.
+            Verified zero-brokerage homes and lifestyle-matched flatmates across Navi Mumbai.
           </p>
 
+          <div className="bhk-top-cta-row">
+            <Link to="/flats" className="bhk-btn-primary bhk-top-cta-btn">
+              Find a Flat →
+            </Link>
+            <Link to="/matches" className="bhk-btn-navy bhk-top-cta-btn">
+              Find Flatmates →
+            </Link>
+          </div>
+
           <div className="bhk-card bhk-hero-search-card">
-            <div className="bhk-ai-card-banner">
-              <span className="bhk-ai-spark-pill">✨ BHK AI Assistant</span>
-              <span className="bhk-ai-banner-hint">
-                Not sure where to start? Ask AI to pick the best flats &amp; flatmates for you.
-              </span>
-            </div>
             <label htmlFor="ai-hunter-input" className="sr-only">
-              Chat with BHK AI to describe your flat and flatmate requirements
+              Describe your flat and flatmate requirements
             </label>
             <textarea
               id="ai-hunter-input"
               className="bhk-prompt-box"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ask BHK AI: e.g. 2BHK near DY Patil under ₹10k + compatible flatmate..."
+              placeholder="Describe your budget, preferred area, and flatmate needs..."
             />
 
             <div className="bhk-chips-row">
@@ -114,20 +105,9 @@ export function HomePage() {
                 className="bhk-btn-primary bhk-hero-cta"
                 onClick={() => navigate(`/flats?ai=1&q=${encodeURIComponent(query.trim())}`)}
               >
-                Ask BHK AI — Find best match →
+                Search with AI →
               </button>
-              <Link to="/flats" className="bhk-btn-outline">
-                Browse all listings
-              </Link>
             </div>
-          </div>
-
-          <div className="bhk-trust-strip">
-            <span>✓ Owner &amp; address verified</span>
-            <span>•</span>
-            <span>₹0 brokerage listings</span>
-            <span>•</span>
-            <span>14-dimension lifestyle match</span>
           </div>
         </div>
 
@@ -183,39 +163,12 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Dual Primary Shortcuts */}
-      <section className="bhk-shortcut-grid" aria-label="Quick actions">
-        <Link to="/flats" className="bhk-shortcut-card bhk-hover-lift">
-          <div>
-            <h2 className="bhk-shortcut-title">Find a Verified Flat</h2>
-            <p className="bhk-shortcut-desc">
-              Filter by Navi Mumbai sector, BHK, furnishing, and all-in monthly cost
-            </p>
-          </div>
-          <span className="bhk-shortcut-arrow" aria-hidden="true">
-            →
-          </span>
-        </Link>
-
-        <Link to="/matches" className="bhk-shortcut-card bhk-hover-lift">
-          <div>
-            <h2 className="bhk-shortcut-title">Discover Compatible Flatmates</h2>
-            <p className="bhk-shortcut-desc">
-              Match with verified students and professionals and form shared groups
-            </p>
-          </div>
-          <span className="bhk-shortcut-arrow" aria-hidden="true">
-            →
-          </span>
-        </Link>
-      </section>
-
       {/* Navi Mumbai Neighbourhood Strip */}
       <section className="bhk-section-block">
         <div className="bhk-section-header">
           <div>
             <h2 className="bhk-section-title">Explore Navi Mumbai Neighbourhoods</h2>
-            <p className="bhk-section-sub">Harbour Line nodes and student hubs</p>
+            <p className="bhk-section-sub">Pick an area to view verified flats nearby</p>
           </div>
           <Link to="/flats" className="bhk-text-link">
             View map &amp; all →
@@ -229,8 +182,13 @@ export function HomePage() {
               to={`/flats?locality=${encodeURIComponent(loc.slug)}`}
               className="bhk-locality-card bhk-hover-lift"
             >
-              <strong>{loc.name}</strong>
-              <span>{loc.hint}</span>
+              <div className="bhk-locality-media">
+                <img src={loc.image} alt={`${loc.name}, Navi Mumbai`} className="bhk-locality-img" />
+              </div>
+              <div className="bhk-locality-body">
+                <strong>{loc.name}</strong>
+                <span>{loc.hint}</span>
+              </div>
             </Link>
           ))}
         </div>
@@ -293,19 +251,6 @@ export function HomePage() {
           </div>
         </section>
       )}
-
-      {/* Three-Pillar Value Architecture */}
-      <section className="bhk-section-block">
-        <div className="bhk-pillars-grid">
-          {PILLARS.map((pillar) => (
-            <div key={pillar.num} className="bhk-pillar-card">
-              <span className="bhk-pillar-num">{pillar.num}</span>
-              <h3 className="bhk-pillar-title">{pillar.title}</h3>
-              <p className="bhk-pillar-body">{pillar.body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

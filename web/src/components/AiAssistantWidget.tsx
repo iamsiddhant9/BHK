@@ -29,7 +29,6 @@ export function AiAssistantWidget() {
   const navigate = useNavigate();
 
   const [open, setOpen] = useState(false);
-  const [calloutVisible, setCalloutVisible] = useState(true);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [turns, setTurns] = useState<ChatTurn[]>([
@@ -49,7 +48,6 @@ export function AiAssistantWidget() {
     if (cleaned.length < 4 || loading) return;
 
     setOpen(true);
-    setCalloutVisible(false);
     setInput('');
     const userTurnId = `u-${Date.now()}`;
     setTurns((prev) => [...prev, { id: userTurnId, sender: 'user', text: cleaned }]);
@@ -107,37 +105,13 @@ export function AiAssistantWidget() {
 
   return (
     <div className="bhk-ai-widget-root" aria-live="polite">
-      {!open && calloutVisible && (
-        <div className="bhk-ai-callout">
-          <button
-            type="button"
-            className="bhk-ai-callout-body"
-            onClick={() => {
-              setOpen(true);
-              setCalloutVisible(false);
-            }}
-          >
-            <strong>✨ Confused where to start?</strong>
-            <span>Chat with BHK AI to find the best flats &amp; flatmates for you.</span>
-          </button>
-          <button
-            type="button"
-            className="bhk-ai-callout-close"
-            aria-label="Dismiss AI tip"
-            onClick={() => setCalloutVisible(false)}
-          >
-            ✕
-          </button>
-        </div>
-      )}
-
       {open && (
-        <div className="bhk-ai-drawer" role="dialog" aria-label="BHK AI Assistant Chatbox">
+        <div className="bhk-ai-drawer" role="dialog" aria-label="BHK AI Search Chat">
           <div className="bhk-ai-drawer-head">
             <div>
-              <div style={{ fontWeight: 700, fontSize: 15 }}>✨ BHK AI Flat Finder</div>
+              <div style={{ fontWeight: 700, fontSize: 15 }}>BHK AI Chat</div>
               <div style={{ fontSize: 11, opacity: 0.85 }}>
-                Ask in plain English to find your best match
+                Ask in plain words to find the best flats &amp; flatmates for you
               </div>
             </div>
             <button
@@ -262,14 +236,10 @@ export function AiAssistantWidget() {
       <button
         type="button"
         className="bhk-ai-fab"
-        onClick={() => {
-          setOpen((v) => !v);
-          setCalloutVisible(false);
-        }}
+        onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
-        <span>✨</span>
-        <span>{open ? 'Hide BHK AI' : 'Ask BHK AI'}</span>
+        <span>{open ? 'Hide AI Chat' : 'Ask BHK AI'}</span>
       </button>
     </div>
   );

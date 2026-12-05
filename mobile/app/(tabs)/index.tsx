@@ -19,13 +19,13 @@ const QUICK_PICKS = [
 ];
 
 const NEIGHBOURHOODS = [
-  { slug: 'nerul', name: 'Nerul', hint: 'Terna & Station' },
-  { slug: 'seawoods', name: 'Seawoods', hint: 'Grand Central' },
-  { slug: 'kharghar', name: 'Kharghar', hint: 'Metro & NIFT' },
-  { slug: 'cbd-belapur', name: 'Belapur', hint: 'CBD & Station' },
-  { slug: 'vashi', name: 'Vashi', hint: 'Sector 17 Hub' },
-  { slug: 'sanpada', name: 'Sanpada', hint: 'Palm Beach' },
-  { slug: 'juinagar', name: 'Juinagar', hint: 'DY Patil Area' },
+  { slug: 'nerul', name: 'Nerul', hint: 'Terna & Station', image: require('../../assets/localities/nerul.jpg') },
+  { slug: 'seawoods', name: 'Seawoods', hint: 'Grand Central', image: require('../../assets/localities/seawoods.jpg') },
+  { slug: 'kharghar', name: 'Kharghar', hint: 'Metro & NIFT', image: require('../../assets/localities/kharghar.jpg') },
+  { slug: 'cbd-belapur', name: 'Belapur', hint: 'CBD & Station', image: require('../../assets/localities/cbd-belapur.jpg') },
+  { slug: 'vashi', name: 'Vashi', hint: 'Sector 17 Hub', image: require('../../assets/localities/vashi.jpg') },
+  { slug: 'sanpada', name: 'Sanpada', hint: 'Palm Beach', image: require('../../assets/localities/sanpada.jpg') },
+  { slug: 'juinagar', name: 'Juinagar', hint: 'DY Patil Area', image: require('../../assets/localities/juinagar.jpg') },
 ];
 
 export default function HomeScreen() {
@@ -57,26 +57,27 @@ export default function HomeScreen() {
         </View>
 
         <Text style={styles.eyebrow}>ZERO-BROKERAGE • VERIFIED HOMES</Text>
-        <Text style={styles.title}>Tell us what you&apos;re looking for.</Text>
+        <Text style={styles.title}>Find your flat or flatmate fast.</Text>
         <Text style={styles.subtitle}>
-          Describe your budget, preferred locality, and flatmate needs in plain words.
+          Verified zero-brokerage homes and compatible flatmates across Navi Mumbai.
         </Text>
 
+        <View style={styles.topActionRow}>
+          <Pressable style={styles.topPrimaryBtn} onPress={() => router.push('/flats')}>
+            <Text style={styles.primaryBtnText}>Find a Flat →</Text>
+          </Pressable>
+          <Pressable style={styles.topNavyBtn} onPress={() => router.push('/(tabs)/matches')}>
+            <Text style={styles.primaryBtnText}>Find Flatmates →</Text>
+          </Pressable>
+        </View>
+
         <View style={styles.card}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-            <Text style={{ fontSize: 12, fontWeight: '700', color: bhkColors.primary }}>
-              ✨ BHK AI ASSISTANT
-            </Text>
-            <Text style={{ fontSize: 11, color: bhkColors.textSecondary }}>
-              Finds best match for you
-            </Text>
-          </View>
           <TextInput
             style={styles.promptBox}
             multiline
             value={query}
             onChangeText={setQuery}
-            placeholder="Ask BHK AI for your ideal flat or flatmate..."
+            placeholder="Describe your ideal flat or flatmate..."
             placeholderTextColor={bhkColors.textSecondary}
           />
           <Pressable
@@ -85,7 +86,7 @@ export default function HomeScreen() {
               router.push({ pathname: '/flats', params: { ai: '1', q: query.trim() } })
             }
           >
-            <Text style={styles.primaryBtnText}>Ask BHK AI — Find best match →</Text>
+            <Text style={styles.primaryBtnText}>Find my flat →</Text>
           </Pressable>
         </View>
 
@@ -117,8 +118,11 @@ export default function HomeScreen() {
                   router.push({ pathname: '/flats', params: { locality: loc.slug } })
                 }
               >
-                <Text style={styles.localityName}>{loc.name}</Text>
-                <Text style={styles.localityHint}>{loc.hint}</Text>
+                <Image source={loc.image} style={styles.localityImg} />
+                <View style={styles.localityBody}>
+                  <Text style={styles.localityName}>{loc.name}</Text>
+                  <Text style={styles.localityHint}>{loc.hint}</Text>
+                </View>
               </Pressable>
             ))}
           </View>
@@ -175,25 +179,6 @@ export default function HomeScreen() {
           </>
         )}
 
-        <View style={styles.shortcutList}>
-          <Pressable style={styles.shortcutCard} onPress={() => router.push('/flats')}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.shortcutTitle}>Find a Flat</Text>
-              <Text style={styles.shortcutSub}>
-                Verified homes across Nerul, Seawoods &amp; Kharghar
-              </Text>
-            </View>
-            <Text style={styles.shortcutArrow}>→</Text>
-          </Pressable>
-
-          <Pressable style={styles.shortcutCard} onPress={() => router.push('/(tabs)/matches')}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.shortcutTitle}>Find a Flatmate</Text>
-              <Text style={styles.shortcutSub}>Match on budget, schedule &amp; lifestyle</Text>
-            </View>
-            <Text style={styles.shortcutArrow}>→</Text>
-          </Pressable>
-        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -242,6 +227,25 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     color: bhkColors.textSecondary,
     marginBottom: 16,
+  },
+  topActionRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 14,
+  },
+  topPrimaryBtn: {
+    flex: 1,
+    backgroundColor: bhkColors.primary,
+    borderRadius: 8,
+    paddingVertical: 13,
+    alignItems: 'center',
+  },
+  topNavyBtn: {
+    flex: 1,
+    backgroundColor: bhkColors.textPrimary,
+    borderRadius: 8,
+    paddingVertical: 13,
+    alignItems: 'center',
   },
   card: {
     backgroundColor: bhkColors.surface,
@@ -296,10 +300,18 @@ const styles = StyleSheet.create({
     backgroundColor: bhkColors.surface,
     borderWidth: 1,
     borderColor: bhkColors.border,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    minWidth: 112,
+    borderRadius: 10,
+    overflow: 'hidden',
+    width: 142,
+  },
+  localityImg: {
+    width: '100%',
+    height: 82,
+    backgroundColor: bhkColors.surfaceMuted,
+  },
+  localityBody: {
+    paddingHorizontal: 10,
+    paddingVertical: 8,
     gap: 2,
   },
   localityName: { fontSize: 13, fontWeight: '700', color: bhkColors.textPrimary },
