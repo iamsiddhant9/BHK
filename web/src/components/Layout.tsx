@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import logoHorizontal from '../assets/logo-horizontal.png';
 import { useAuth } from '../context/AuthContext';
 import { usePageAnalytics } from '../hooks/usePageAnalytics';
+import { AiAssistantWidget } from './AiAssistantWidget';
 
 function TabIcon({ kind }: { kind: string }) {
   switch (kind) {
@@ -91,6 +92,8 @@ export function Layout() {
         <span>BHK — Bedroom, Hall, Kitchen</span>
         <span>Nerul • Seawoods • Kharghar • CBD Belapur • Vashi • Sanpada • Juinagar</span>
       </footer>
+
+      <AiAssistantWidget />
 
       <nav className="bhk-bottom-nav" aria-label="Mobile navigation">
         {navItems.map((item) => (

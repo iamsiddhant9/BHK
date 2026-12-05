@@ -30,3 +30,37 @@ def test_seed_reference_data_command_populates_navi_mumbai():
     assert Locality.objects.filter(city="Navi Mumbai", is_active=True).count() == 7
     assert PropertyAmenity.objects.count() == 15
     assert CompatibilityWeightConfig.objects.filter(is_active=True).count() == 14
+
+
+def test_cloudinary_media_storage_upload_and_url(settings, monkeypatch):
+    import json
+    import urllib.request
+    from io import BytesIO
+
+    from django.core.files.base import ContentFile
+
+    from apps.core.storage import CloudinaryMediaStorage
+
+    settings.CLOUDINARY_URL = "cloudinary://test_key:test_secret@demo_cloud"
+    storage = CloudinaryMediaStorage()
+    captured: dict[str, object] = {}
+
+    class FakeResp(BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def fake_urlopen(req, timeout=20):
+        captured["url"] = req.full_url
+        captured["body"] = req.data
+        return FakeResp(json.dumps({"public_id": "bhk/avatars/pic123", "format": "png"}).encode("utf-8"))
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    saved_name = storage._save("avatars/pic123.png", ContentFile(b"fake-png-bytes", name="pic123.png"))
+
+    assert captured["url"] == "https://api.cloudinary.com/v1_1/demo_cloud/image/upload"
+    assert b"bhk/avatars/pic123" in captured["body"]
+    assert saved_name == "bhk/avatars/pic123.png"
+    assert storage.url(saved_name) == "https://res.cloudinary.com/demo_cloud/image/upload/bhk/avatars/pic123.png"

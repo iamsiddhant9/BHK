@@ -1755,3 +1755,227 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+/* BHK AI Callout Banner & Floating AI Chatbox */
+.bhk-ai-card-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.bhk-ai-spark-pill {
+  background-color: var(--bhk-text-primary);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.bhk-ai-banner-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bhk-primary);
+}
+
+.bhk-ai-widget-root {
+  position: fixed;
+  right: 20px;
+  bottom: 22px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.bhk-ai-fab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--bhk-text-primary);
+  color: #ffffff;
+  border: 2px solid var(--bhk-primary);
+  border-radius: 999px;
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(15, 36, 66, 0.28);
+}
+
+.bhk-ai-fab:hover {
+  background-color: var(--bhk-primary);
+}
+
+.bhk-ai-callout {
+  max-width: 270px;
+  background-color: #ffffff;
+  border: 1px solid var(--bhk-primary);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 12px 26px rgba(15, 36, 66, 0.16);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.bhk-ai-callout-body {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--bhk-text-primary);
+  font-size: 12px;
+}
+
+.bhk-ai-callout-body span {
+  color: var(--bhk-text-secondary);
+}
+
+.bhk-ai-callout-close {
+  border: none;
+  background: transparent;
+  color: var(--bhk-text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px;
+}
+
+.bhk-ai-drawer {
+  width: min(370px, calc(100vw - 24px));
+  max-height: 72vh;
+  background-color: #ffffff;
+  border: 1px solid var(--bhk-border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 22px 46px rgba(15, 36, 66, 0.24);
+}
+
+.bhk-ai-drawer-head {
+  background-color: var(--bhk-text-primary);
+  color: #ffffff;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bhk-ai-close-btn {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+  color: #ffffff;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+
+.bhk-ai-drawer-feed {
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  background-color: var(--bhk-surface-card);
+}
+
+.bhk-ai-msg {
+  padding: 10px 12px;
+  border-radius: 10px;
+  max-width: 94%;
+}
+
+.bhk-ai-msg.ai {
+  background-color: #ffffff;
+  border: 1px solid var(--bhk-border);
+  align-self: flex-start;
+  color: var(--bhk-text-primary);
+}
+
+.bhk-ai-msg.user {
+  background-color: var(--bhk-primary);
+  color: #ffffff;
+  align-self: flex-end;
+}
+
+.bhk-ai-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.bhk-ai-mini-card {
+  display: block;
+  padding: 8px 10px;
+  border: 1px solid var(--bhk-border);
+  border-radius: 8px;
+  background-color: var(--bhk-surface-card);
+  text-decoration: none;
+  color: var(--bhk-text-primary);
+}
+
+.bhk-ai-mini-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.bhk-ai-more-btn {
+  margin-top: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--bhk-primary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bhk-ai-starters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bhk-ai-starter-btn {
+  text-align: left;
+  background-color: #ffffff;
+  border: 1px dashed var(--bhk-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--bhk-text-primary);
+  cursor: pointer;
+}
+
+.bhk-ai-starter-btn:hover {
+  border-color: var(--bhk-primary);
+  background-color: var(--bhk-primary-soft);
+}
+
+.bhk-ai-drawer-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid var(--bhk-border);
+  background-color: #ffffff;
+}
+
+@media (max-width: 720px) {
+  .bhk-ai-widget-root {
+    right: 12px;
+    bottom: 76px;
+  }
+}

@@ -44,6 +44,12 @@ class HealthCheckView(APIView):
         )
         http_status = status.HTTP_200_OK if overall_ok else status.HTTP_503_SERVICE_UNAVAILABLE
 
+        media_storage = (
+            "s3"
+            if getattr(settings, "USE_S3_STORAGE", False)
+            else ("cloudinary" if getattr(settings, "USE_CLOUDINARY", False) else "local")
+        )
+
         return Response(
             {
                 "status": "ok" if overall_ok else "degraded",
@@ -52,6 +58,7 @@ class HealthCheckView(APIView):
                 "database": db_status,
                 "postgis": postgis_status,
                 "redis": redis_status,
+                "media_storage": media_storage,
             },
             status=http_status,
         )

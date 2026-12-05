@@ -43,6 +43,7 @@ export function OwnerPage() {
   const [totalRooms, setTotalRooms] = useState('2');
   const [maxOccupants, setMaxOccupants] = useState('2');
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>(['wifi']);
+  const [draftPhotos, setDraftPhotos] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
   const loadOwnerData = async () => {
@@ -81,7 +82,7 @@ export function OwnerPage() {
     setError(null);
     setSuccess(null);
     try {
-      const created = await createProperty({
+      let created = await createProperty({
         title: title.trim(),
         description: description.trim(),
         bhk_type: bhkType,
@@ -97,12 +98,25 @@ export function OwnerPage() {
         max_occupants: Number(maxOccupants || 2),
         amenity_slugs: selectedAmenities,
       });
+      if (draftPhotos.length > 0) {
+        const uploadedImages = [];
+        for (let idx = 0; idx < draftPhotos.length; idx += 1) {
+          const img = await uploadPropertyImage(created.id, draftPhotos[idx], idx === 0);
+          uploadedImages.push(img);
+        }
+        created = { ...created, images: uploadedImages };
+      }
       setListings((prev) => [created, ...prev]);
       setTitle('');
       setDescription('');
       setAddressLine('');
       setNearbyLandmark('');
-      setSuccess('Property listing created.');
+      setDraftPhotos([]);
+      setSuccess(
+        draftPhotos.length > 0
+          ? `Property listing & ${draftPhotos.length} photo(s) published!`
+          : 'Property listing created.'
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create listing.');
     } finally {
@@ -329,6 +343,22 @@ export function OwnerPage() {
                 );
               })}
             </div>
+          </div>
+
+          <div className="bhk-field">
+            <span className="bhk-label">Property photos (JPG, PNG, WebP — saved to cloud storage)</span>
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              multiple
+              className="bhk-input"
+              onChange={(e) => setDraftPhotos(Array.from(e.target.files || []).slice(0, 6))}
+            />
+            {draftPhotos.length > 0 && (
+              <span style={{ fontSize: 12, color: 'var(--bhk-text-secondary)' }}>
+                {draftPhotos.length} photo(s) ready to upload (1st photo will be cover).
+              </span>
+            )}
           </div>
 
           <div>

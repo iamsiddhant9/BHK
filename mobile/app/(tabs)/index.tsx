@@ -63,12 +63,20 @@ export default function HomeScreen() {
         </Text>
 
         <View style={styles.card}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: bhkColors.primary }}>
+              ✨ BHK AI ASSISTANT
+            </Text>
+            <Text style={{ fontSize: 11, color: bhkColors.textSecondary }}>
+              Finds best match for you
+            </Text>
+          </View>
           <TextInput
             style={styles.promptBox}
             multiline
             value={query}
             onChangeText={setQuery}
-            placeholder="Describe your ideal flat or flatmate..."
+            placeholder="Ask BHK AI for your ideal flat or flatmate..."
             placeholderTextColor={bhkColors.textSecondary}
           />
           <Pressable
@@ -77,7 +85,7 @@ export default function HomeScreen() {
               router.push({ pathname: '/flats', params: { ai: '1', q: query.trim() } })
             }
           >
-            <Text style={styles.primaryBtnText}>Find my flat →</Text>
+            <Text style={styles.primaryBtnText}>Ask BHK AI — Find best match →</Text>
           </Pressable>
         </View>
 

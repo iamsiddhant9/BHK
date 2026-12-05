@@ -78,15 +78,21 @@ export function HomePage() {
           </p>
 
           <div className="bhk-card bhk-hero-search-card">
+            <div className="bhk-ai-card-banner">
+              <span className="bhk-ai-spark-pill">✨ BHK AI Assistant</span>
+              <span className="bhk-ai-banner-hint">
+                Not sure where to start? Ask AI to pick the best flats &amp; flatmates for you.
+              </span>
+            </div>
             <label htmlFor="ai-hunter-input" className="sr-only">
-              Describe your flat and flatmate requirements
+              Chat with BHK AI to describe your flat and flatmate requirements
             </label>
             <textarea
               id="ai-hunter-input"
               className="bhk-prompt-box"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Describe your budget, preferred locality, and flatmate needs..."
+              placeholder="Ask BHK AI: e.g. 2BHK near DY Patil under ₹10k + compatible flatmate..."
             />
 
             <div className="bhk-chips-row">
@@ -108,7 +114,7 @@ export function HomePage() {
                 className="bhk-btn-primary bhk-hero-cta"
                 onClick={() => navigate(`/flats?ai=1&q=${encodeURIComponent(query.trim())}`)}
               >
-                Find my flat →
+                Ask BHK AI — Find best match →
               </button>
               <Link to="/flats" className="bhk-btn-outline">
                 Browse all listings

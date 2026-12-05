@@ -39,6 +39,10 @@ services:
         value: "gemini-3.5-flash-lite"
       - key: GEMINI_API_KEY
         sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: USE_S3_STORAGE
+        value: "False"
       - key: EMAIL_HOST
         value: "smtp.gmail.com"
       - key: EMAIL_PORT
