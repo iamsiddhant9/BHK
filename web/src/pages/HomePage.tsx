@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import heroBedroom from '../assets/hero-bedroom.jpg';
 import heroLiving from '../assets/hero-living.jpg';
 import naviMumbaiHero from '../assets/navi-mumbai-hero.jpg';
+import naviMumbaiHero2kWebp from '../assets/navi-mumbai-hero-2k.webp';
 import naviMumbaiHeroWebp from '../assets/navi-mumbai-hero.webp';
 import belapurImg from '../assets/localities/cbd-belapur.jpg';
 import juinagarImg from '../assets/localities/juinagar.jpg';
@@ -128,9 +129,15 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
       <section className="bhk-ref-hero-wrap">
         <div className="bhk-ref-hero-banner">
           <picture className="bhk-ref-hero-picture">
-            <source srcSet={naviMumbaiHeroWebp} type="image/webp" />
+            <source
+              srcSet={`${naviMumbaiHero2kWebp} 1920w, ${naviMumbaiHeroWebp} 3840w`}
+              sizes="(max-width: 768px) 100vw, 1320px"
+              type="image/webp"
+            />
             <img
               src={naviMumbaiHero}
+              width={3840}
+              height={2160}
               alt="Palm Beach Road and NMMC Belapur skyline in Navi Mumbai"
               className="bhk-ref-hero-img"
               loading="eager"
