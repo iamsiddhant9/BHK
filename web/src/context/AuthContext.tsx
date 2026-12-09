@@ -3,6 +3,7 @@ import {
   clearStoredTokens,
   fetchCurrentUser,
   getStoredTokens,
+  googleLoginUser,
   loginUser,
   logoutUser,
   registerUser,
@@ -15,12 +16,17 @@ interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<AuthUser>;
+  loginWithGoogle: (payload: {
+    id_token?: string;
+    access_token?: string;
+    role?: 'seeker' | 'owner';
+  }) => Promise<AuthUser>;
   loginWithOtp: (target: string, code: string) => Promise<AuthUser>;
   register: (payload: {
     email: string;
     password: string;
     full_name: string;
-    role: 'seeker' | 'owner';
+    role?: 'seeker' | 'owner';
     gender?: Gender;
     phone_number?: string;
   }) => Promise<AuthUser>;
@@ -69,15 +75,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return res.user;
   };
 
+  const loginWithGoogle = async (payload: {
+    id_token?: string;
+    access_token?: string;
+    role?: 'seeker' | 'owner';
+  }) => {
+    const res = await googleLoginUser(payload);
+    setUser(res.user);
+    return res.user;
+  };
+
   const register = async (payload: {
     email: string;
     password: string;
     full_name: string;
-    role: 'seeker' | 'owner';
+    role?: 'seeker' | 'owner';
     gender?: Gender;
     phone_number?: string;
   }) => {
-    const res = await registerUser(payload);
+    const res = await registerUser({
+      ...payload,
+      role: payload.role || 'seeker',
+    });
     setUser(res.user);
     return res.user;
   };
@@ -89,7 +108,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, isLoading, login, loginWithOtp, register, logout, refreshProfile, setUser }}
+      value={{
+        user,
+        isLoading,
+        login,
+        loginWithGoogle,
+        loginWithOtp,
+        register,
+        logout,
+        refreshProfile,
+        setUser,
+      }}
     >
       {children}
     </AuthContext.Provider>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import heroBedroom from '../assets/hero-bedroom.jpg';
 import heroLiving from '../assets/hero-living.jpg';
 import naviMumbaiHero from '../assets/navi-mumbai-hero.jpg';
+import naviMumbaiHeroWebp from '../assets/navi-mumbai-hero.webp';
 import belapurImg from '../assets/localities/cbd-belapur.jpg';
 import juinagarImg from '../assets/localities/juinagar.jpg';
 import khargharImg from '../assets/localities/kharghar.jpg';
@@ -126,11 +127,17 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
       {/* 1. Navi Mumbai Aerial Hero + Overlapping Search Card */}
       <section className="bhk-ref-hero-wrap">
         <div className="bhk-ref-hero-banner">
-          <img
-            src={naviMumbaiHero}
-            alt="Palm Beach Road and NMMC Belapur skyline in Navi Mumbai"
-            className="bhk-ref-hero-img"
-          />
+          <picture className="bhk-ref-hero-picture">
+            <source srcSet={naviMumbaiHeroWebp} type="image/webp" />
+            <img
+              src={naviMumbaiHero}
+              alt="Palm Beach Road and NMMC Belapur skyline in Navi Mumbai"
+              className="bhk-ref-hero-img"
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+            />
+          </picture>
           <div className="bhk-ref-hero-scrim" />
           <div className="bhk-ref-hero-copy">
             <h1 aria-label="Find your space. Feel your place.">

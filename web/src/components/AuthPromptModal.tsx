@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import logoHorizontal from '../assets/logo-horizontal.png';
-import { requestOtpChallenge, type Gender } from '../api/client';
+import { fetchAuthConfig, requestOtpChallenge } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { GoogleSignInButton } from './GoogleSignInButton';
 
 export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
   const { user, isLoading, login, loginWithOtp, register } = useAuth();
@@ -11,13 +12,12 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
   const [dismissed, setDismissed] = useState(false);
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [loginMethod, setLoginMethod] = useState<'password' | 'otp'>('password');
-  const [role, setRole] = useState<'seeker' | 'owner'>('seeker');
-  const [gender, setGender] = useState<Gender>('female');
+  const [emailOtpEnabled, setEmailOtpEnabled] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
   const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [otpTarget, setOtpTarget] = useState('');
+  const [otpEmail, setOtpEmail] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otpHint, setOtpHint] = useState<string | null>(null);
@@ -34,6 +34,12 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
     return () => window.clearTimeout(timer);
   }, [ready]);
 
+  useEffect(() => {
+    fetchAuthConfig()
+      .then((cfg) => setEmailOtpEnabled(cfg.email_otp_enabled))
+      .catch(() => setEmailOtpEnabled(false));
+  }, []);
+
   if (!ready || !delayElapsed || isLoading || user || dismissed || location.pathname === '/auth') {
     return null;
   }
@@ -41,21 +47,22 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
   const handleRequestOtp = async () => {
     setError(null);
     setOtpHint(null);
-    if (!otpTarget.trim()) {
-      setError('Enter your registered email or phone number.');
+    const cleaned = otpEmail.trim().toLowerCase();
+    if (!cleaned || !cleaned.includes('@')) {
+      setError('Enter your registered email address.');
       return;
     }
     setSubmitting(true);
     try {
-      const res = await requestOtpChallenge({ target: otpTarget.trim(), purpose: 'login' });
+      const res = await requestOtpChallenge({ target: cleaned, purpose: 'login' });
       setOtpSent(true);
       setOtpHint(
         res.dev_code
           ? `Verification code sent. Dev OTP: ${res.dev_code}`
-          : 'Verification code sent to your email / phone.'
+          : 'Verification code sent to your email.'
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not send OTP.');
+      setError(err instanceof Error ? err.message : 'Could not send email OTP.');
     } finally {
       setSubmitting(false);
     }
@@ -73,7 +80,7 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
             await handleRequestOtp();
             return;
           }
-          await loginWithOtp(otpTarget.trim(), otpCode.trim());
+          await loginWithOtp(otpEmail.trim().toLowerCase(), otpCode.trim());
         } else {
           await login(email.trim(), password);
         }
@@ -82,9 +89,7 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
           email: email.trim(),
           password,
           full_name: fullName.trim(),
-          role,
-          gender,
-          phone_number: phone.trim() || undefined,
+          role: isOwner ? 'owner' : 'seeker',
         });
       }
       setDismissed(true);
@@ -116,11 +121,21 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
         </div>
 
         <h2 id="auth-modal-title" style={{ margin: '0 0 4px', fontSize: 22 }}>
-          {mode === 'login' ? 'Sign in to BHK' : 'Create your BHK account'}
+          {mode === 'login' ? 'Sign in to BHK' : 'Quick sign up'}
         </h2>
         <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
-          Save verified Navi Mumbai flats, see flatmate matches, and chat with owners directly.
+          Save Navi Mumbai flats, check flatmate matches, and chat with owners.
         </p>
+
+        <GoogleSignInButton
+          role={isOwner ? 'owner' : 'seeker'}
+          onSuccess={() => setDismissed(true)}
+          onError={(msg) => setError(msg)}
+        />
+
+        <div className="bhk-auth-divider">
+          <span>or</span>
+        </div>
 
         <div className="bhk-segmented">
           <button
@@ -138,6 +153,7 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
             className={`bhk-segmented-btn ${mode === 'register' ? 'active' : ''}`}
             onClick={() => {
               setMode('register');
+              setLoginMethod('password');
               setError(null);
             }}
           >
@@ -145,7 +161,7 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
           </button>
         </div>
 
-        {mode === 'login' && (
+        {mode === 'login' && emailOtpEnabled && (
           <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
             <button
               type="button"
@@ -165,7 +181,7 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
                 setError(null);
               }}
             >
-              Email / Phone OTP
+              Email OTP
             </button>
           </div>
         )}
@@ -185,13 +201,13 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
           {mode === 'login' && loginMethod === 'otp' ? (
             <>
               <label className="bhk-field">
-                <span className="bhk-label">Registered email or phone number</span>
+                <span className="bhk-label">Registered email address</span>
                 <input
-                  type="text"
+                  type="email"
                   className="bhk-input"
-                  value={otpTarget}
-                  onChange={(e) => setOtpTarget(e.target.value)}
-                  placeholder="aarav@bhk.local or +919820022001"
+                  value={otpEmail}
+                  onChange={(e) => setOtpEmail(e.target.value)}
+                  placeholder="you@example.com"
                   required
                 />
               </label>
@@ -217,70 +233,24 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
                   ? 'Please wait...'
                   : otpSent
                     ? 'Verify & Sign in'
-                    : 'Send OTP code'}
+                    : 'Send email OTP'}
               </button>
             </>
           ) : (
             <>
               {mode === 'register' && (
-                <>
-                  <div className="bhk-role-grid">
-                    <button
-                      type="button"
-                      className={`bhk-role-card ${role === 'seeker' ? 'active' : ''}`}
-                      onClick={() => setRole('seeker')}
-                    >
-                      <strong>Flat Seeker</strong>
-                      <span>Find flats &amp; flatmates</span>
-                    </button>
-                    <button
-                      type="button"
-                      className={`bhk-role-card ${role === 'owner' ? 'active' : ''}`}
-                      onClick={() => setRole('owner')}
-                    >
-                      <strong>Property Owner</strong>
-                      <span>List verified flats</span>
-                    </button>
-                  </div>
-
-                  <label className="bhk-field">
-                    <span className="bhk-label">Full name</span>
-                    <input
-                      type="text"
-                      className="bhk-input"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder="e.g. Aarav Mehta"
-                      required
-                      minLength={2}
-                    />
-                  </label>
-
-                  <label className="bhk-field">
-                    <span className="bhk-label">Gender (females match only with females)</span>
-                    <select
-                      className="bhk-input"
-                      value={gender}
-                      onChange={(e) => setGender(e.target.value as Gender)}
-                    >
-                      <option value="female">Female</option>
-                      <option value="male">Male</option>
-                      <option value="other">Other</option>
-                      <option value="unspecified">Prefer not to say</option>
-                    </select>
-                  </label>
-
-                  <label className="bhk-field">
-                    <span className="bhk-label">Phone number (optional)</span>
-                    <input
-                      type="tel"
-                      className="bhk-input"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+919876543210"
-                    />
-                  </label>
-                </>
+                <label className="bhk-field">
+                  <span className="bhk-label">Full name</span>
+                  <input
+                    type="text"
+                    className="bhk-input"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="e.g. Aarav Mehta"
+                    required
+                    minLength={2}
+                  />
+                </label>
               )}
 
               <label className="bhk-field">
@@ -307,6 +277,22 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
                   minLength={8}
                 />
               </label>
+
+              {mode === 'register' && (
+                <>
+                  <label className="bhk-owner-check">
+                    <input
+                      type="checkbox"
+                      checked={isOwner}
+                      onChange={(e) => setIsOwner(e.target.checked)}
+                    />
+                    <span>I want to list my flat (Flat Owner account)</span>
+                  </label>
+                  <p className="bhk-auth-later-note">
+                    You can add gender, flatmate habits, and phone number later in Profile.
+                  </p>
+                </>
+              )}
 
               <button type="submit" className="bhk-btn-primary" disabled={submitting}>
                 {submitting

@@ -295,6 +295,12 @@ CELERY_BEAT_SCHEDULE = {
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "")
+GOOGLE_OAUTH_CLIENT_ID = os.getenv("GOOGLE_OAUTH_CLIENT_ID", "").strip()
+GOOGLE_OAUTH_CLIENT_IDS = [
+    cid.strip()
+    for cid in os.getenv("GOOGLE_OAUTH_CLIENT_IDS", GOOGLE_OAUTH_CLIENT_ID).split(",")
+    if cid.strip()
+]
 FCM_CREDENTIALS_JSON_PATH = os.getenv("FCM_CREDENTIALS_JSON_PATH", "")
 
 # Email & OTP Delivery

@@ -1,15 +1,17 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { requestOtpChallenge, type Gender } from '../src/api/client';
+import { fetchAuthConfig, requestOtpChallenge } from '../src/api/client';
+import { GoogleSignInButton } from '../src/components/GoogleSignInButton';
 import { useAuth } from '../src/context/AuthContext';
 import { bhkColors } from '../src/theme/tokens';
 
@@ -19,37 +21,43 @@ export default function AuthScreen() {
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [loginMethod, setLoginMethod] = useState<'password' | 'otp'>('password');
-  const [role, setRole] = useState<'seeker' | 'owner'>('seeker');
-  const [gender, setGender] = useState<Gender>('female');
+  const [emailOtpEnabled, setEmailOtpEnabled] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
   const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [otpTarget, setOtpTarget] = useState('');
+  const [otpEmail, setOtpEmail] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otpHint, setOtpHint] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    fetchAuthConfig()
+      .then((cfg) => setEmailOtpEnabled(cfg.email_otp_enabled))
+      .catch(() => setEmailOtpEnabled(false));
+  }, []);
+
   const handleRequestOtp = async () => {
     setError(null);
     setOtpHint(null);
-    if (!otpTarget.trim()) {
-      setError('Enter your registered email or phone number.');
+    const cleaned = otpEmail.trim().toLowerCase();
+    if (!cleaned || !cleaned.includes('@')) {
+      setError('Enter your registered email address.');
       return;
     }
     setSubmitting(true);
     try {
-      const res = await requestOtpChallenge({ target: otpTarget.trim(), purpose: 'login' });
+      const res = await requestOtpChallenge({ target: cleaned, purpose: 'login' });
       setOtpSent(true);
       setOtpHint(
         res.dev_code
           ? `OTP sent. Dev preview code: ${res.dev_code}`
-          : 'OTP sent to your email / phone.'
+          : 'OTP sent to your email.'
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not request OTP.');
+      setError(err instanceof Error ? err.message : 'Could not request email OTP.');
     } finally {
       setSubmitting(false);
     }
@@ -66,7 +74,7 @@ export default function AuthScreen() {
             await handleRequestOtp();
             return;
           }
-          await loginWithOtp(otpTarget.trim(), otpCode.trim());
+          await loginWithOtp(otpEmail.trim().toLowerCase(), otpCode.trim());
         } else {
           await login(email.trim(), password);
         }
@@ -75,9 +83,7 @@ export default function AuthScreen() {
           email: email.trim(),
           password,
           full_name: fullName.trim(),
-          role,
-          gender,
-          phone_number: phone.trim() || undefined,
+          role: isOwner ? 'owner' : 'seeker',
         });
       }
       router.replace('/(tabs)/profile');
@@ -96,13 +102,25 @@ export default function AuthScreen() {
         </Pressable>
 
         <Text style={styles.title}>
-          {mode === 'login' ? 'Welcome back to BHK.' : 'Create your BHK account.'}
+          {mode === 'login' ? 'Welcome back to BHK.' : 'Quick sign up.'}
         </Text>
         <Text style={styles.subtitle}>
-          Finding flats and flatmates across Navi Mumbai, ab baaye haath ka khel.
+          Verified zero-brokerage homes across Navi Mumbai.
         </Text>
 
         <View style={styles.card}>
+          <GoogleSignInButton
+            role={isOwner ? 'owner' : 'seeker'}
+            onSuccess={() => router.replace('/(tabs)/profile')}
+            onError={(msg) => setError(msg)}
+          />
+
+          <View style={styles.dividerRow}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>or</Text>
+            <View style={styles.dividerLine} />
+          </View>
+
           <View style={styles.segmented}>
             <Pressable
               style={[styles.segBtn, mode === 'login' && styles.segBtnActive]}
@@ -119,6 +137,7 @@ export default function AuthScreen() {
               style={[styles.segBtn, mode === 'register' && styles.segBtnActive]}
               onPress={() => {
                 setMode('register');
+                setLoginMethod('password');
                 setError(null);
               }}
             >
@@ -128,7 +147,7 @@ export default function AuthScreen() {
             </Pressable>
           </View>
 
-          {mode === 'login' && (
+          {mode === 'login' && emailOtpEnabled && (
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 4 }}>
               <Pressable
                 style={[styles.methodChip, loginMethod === 'password' && styles.methodChipActive]}
@@ -159,7 +178,7 @@ export default function AuthScreen() {
                     loginMethod === 'otp' && styles.methodChipTextActive,
                   ]}
                 >
-                  Email / Phone OTP
+                  Email OTP
                 </Text>
               </Pressable>
             </View>
@@ -178,13 +197,14 @@ export default function AuthScreen() {
 
           {mode === 'login' && loginMethod === 'otp' ? (
             <>
-              <Text style={styles.label}>Registered email or phone</Text>
+              <Text style={styles.label}>Registered email address</Text>
               <TextInput
                 style={styles.input}
-                value={otpTarget}
-                onChangeText={setOtpTarget}
-                placeholder="aarav@bhk.local or +919820022001"
+                value={otpEmail}
+                onChangeText={setOtpEmail}
+                placeholder="you@example.com"
                 autoCapitalize="none"
+                keyboardType="email-address"
                 placeholderTextColor={bhkColors.textSecondary}
               />
               {otpSent && (
@@ -207,7 +227,7 @@ export default function AuthScreen() {
                 disabled={submitting}
               >
                 <Text style={styles.primaryBtnText}>
-                  {submitting ? 'Please wait...' : otpSent ? 'Verify & Sign in' : 'Send OTP'}
+                  {submitting ? 'Please wait...' : otpSent ? 'Verify & Sign in' : 'Send email OTP'}
                 </Text>
               </Pressable>
             </>
@@ -215,55 +235,12 @@ export default function AuthScreen() {
             <>
               {mode === 'register' && (
                 <>
-                  <Text style={styles.label}>I am joining as</Text>
-                  <View style={styles.roleRow}>
-                    <Pressable
-                      style={[styles.roleCard, role === 'seeker' && styles.roleCardActive]}
-                      onPress={() => setRole('seeker')}
-                    >
-                      <Text style={styles.roleTitle}>Flat Seeker</Text>
-                      <Text style={styles.roleSub}>Find flats &amp; flatmates</Text>
-                    </Pressable>
-                    <Pressable
-                      style={[styles.roleCard, role === 'owner' && styles.roleCardActive]}
-                      onPress={() => setRole('owner')}
-                    >
-                      <Text style={styles.roleTitle}>Property Owner</Text>
-                      <Text style={styles.roleSub}>List flats &amp; manage visits</Text>
-                    </Pressable>
-                  </View>
-
-                  <Text style={styles.label}>Gender (females match only with females)</Text>
-                  <View style={styles.roleRow}>
-                    {(['female', 'male', 'other'] as const).map((g) => (
-                      <Pressable
-                        key={g}
-                        style={[styles.roleCard, gender === g && styles.roleCardActive]}
-                        onPress={() => setGender(g)}
-                      >
-                        <Text style={styles.roleTitle}>
-                          {g === 'female' ? 'Female' : g === 'male' ? 'Male' : 'Other'}
-                        </Text>
-                      </Pressable>
-                    ))}
-                  </View>
-
                   <Text style={styles.label}>Full name</Text>
                   <TextInput
                     style={styles.input}
                     value={fullName}
                     onChangeText={setFullName}
                     placeholder="e.g. Aarav Mehta"
-                    placeholderTextColor={bhkColors.textSecondary}
-                  />
-
-                  <Text style={styles.label}>Phone number (optional)</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={phone}
-                    onChangeText={setPhone}
-                    placeholder="+919876543210"
-                    keyboardType="phone-pad"
                     placeholderTextColor={bhkColors.textSecondary}
                   />
                 </>
@@ -290,6 +267,22 @@ export default function AuthScreen() {
                 placeholderTextColor={bhkColors.textSecondary}
               />
 
+              {mode === 'register' && (
+                <>
+                  <View style={styles.ownerSwitchRow}>
+                    <Text style={styles.ownerSwitchLabel}>I want to list a flat (Owner)</Text>
+                    <Switch
+                      value={isOwner}
+                      onValueChange={setIsOwner}
+                      trackColor={{ true: bhkColors.primary }}
+                    />
+                  </View>
+                  <Text style={styles.laterNote}>
+                    Add gender, flatmate habits, and phone number later in Profile.
+                  </Text>
+                </>
+              )}
+
               <Pressable
                 style={[styles.primaryBtn, submitting && { opacity: 0.7 }]}
                 onPress={() => void handleSubmit()}
@@ -310,84 +303,75 @@ export default function AuthScreen() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: bhkColors.canvas },
   container: { padding: 18, paddingBottom: 32 },
-  backBtn: { marginBottom: 14, alignSelf: 'flex-start' },
-  backBtnText: { fontSize: 14, fontWeight: '700', color: bhkColors.textPrimary },
-  title: { fontSize: 24, fontWeight: '700', color: bhkColors.textPrimary, marginBottom: 6 },
+  backBtn: { marginBottom: 14 },
+  backBtnText: { fontSize: 14, fontWeight: '600', color: bhkColors.textPrimary },
+  title: { fontSize: 26, fontWeight: '700', color: bhkColors.textPrimary, marginBottom: 6 },
   subtitle: { fontSize: 14, color: bhkColors.textSecondary, marginBottom: 18 },
   card: {
     backgroundColor: bhkColors.surface,
-    borderRadius: 20,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: bhkColors.border,
-    padding: 16,
+    padding: 18,
+    gap: 12,
+  },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 10,
   },
+  dividerLine: { flex: 1, height: 1, backgroundColor: bhkColors.border },
+  dividerText: { fontSize: 12, color: bhkColors.textSecondary },
   segmented: {
     flexDirection: 'row',
     backgroundColor: bhkColors.surfaceMuted,
     borderRadius: 8,
     padding: 4,
-    marginBottom: 6,
   },
-  segBtn: { flex: 1, paddingVertical: 9, borderRadius: 6, alignItems: 'center' },
+  segBtn: { flex: 1, paddingVertical: 8, borderRadius: 6, alignItems: 'center' },
   segBtnActive: { backgroundColor: bhkColors.surface },
   segText: { fontSize: 14, fontWeight: '600', color: bhkColors.textSecondary },
   segTextActive: { color: bhkColors.textPrimary },
-  roleRow: { flexDirection: 'row', gap: 10 },
-  roleCard: {
-    flex: 1,
-    backgroundColor: bhkColors.surfaceCard,
-    borderWidth: 1,
-    borderColor: bhkColors.border,
-    borderRadius: 10,
-    padding: 12,
-  },
-  roleCardActive: {
-    borderColor: bhkColors.primary,
-    backgroundColor: bhkColors.primarySoft,
-  },
-  roleTitle: { fontSize: 13, fontWeight: '700', color: bhkColors.textPrimary },
-  roleSub: { fontSize: 11, color: bhkColors.textSecondary, marginTop: 2 },
-  label: { fontSize: 13, fontWeight: '600', color: bhkColors.textPrimary, marginTop: 4 },
-  input: {
-    backgroundColor: bhkColors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: bhkColors.border,
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    fontSize: 14,
-    color: bhkColors.textPrimary,
-  },
-  primaryBtn: {
-    marginTop: 8,
-    backgroundColor: bhkColors.primary,
-    borderRadius: 8,
-    paddingVertical: 13,
-    alignItems: 'center',
-  },
-  primaryBtnText: { color: bhkColors.onPrimary, fontWeight: '700', fontSize: 15 },
-  errorBanner: {
-    backgroundColor: bhkColors.dangerBg,
-    borderRadius: 8,
-    padding: 10,
-  },
-  errorBannerText: { color: bhkColors.dangerText, fontSize: 13, fontWeight: '500' },
-  successBanner: {
-    backgroundColor: bhkColors.verifiedBg,
-    borderRadius: 8,
-    padding: 10,
-  },
-  successBannerText: { color: bhkColors.verifiedText, fontSize: 13, fontWeight: '500' },
   methodChip: {
     backgroundColor: bhkColors.surfaceCard,
     borderWidth: 1,
     borderColor: bhkColors.border,
     borderRadius: 6,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 5,
   },
   methodChipActive: { backgroundColor: bhkColors.primary, borderColor: bhkColors.primary },
   methodChipText: { fontSize: 12, fontWeight: '600', color: bhkColors.textPrimary },
   methodChipTextActive: { color: bhkColors.onPrimary, fontWeight: '700' },
+  ownerSwitchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 2,
+  },
+  ownerSwitchLabel: { fontSize: 13, color: bhkColors.textPrimary, fontWeight: '500' },
+  laterNote: { fontSize: 12, color: bhkColors.textSecondary },
+  label: { fontSize: 13, fontWeight: '600', color: bhkColors.textPrimary },
+  input: {
+    backgroundColor: bhkColors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: bhkColors.border,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    fontSize: 14,
+    color: bhkColors.textPrimary,
+  },
+  primaryBtn: {
+    backgroundColor: bhkColors.primary,
+    borderRadius: 8,
+    paddingVertical: 13,
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  primaryBtnText: { color: bhkColors.onPrimary, fontSize: 15, fontWeight: '700' },
+  errorBanner: { backgroundColor: bhkColors.dangerBg, borderRadius: 8, padding: 10 },
+  errorBannerText: { color: bhkColors.dangerText, fontSize: 13 },
+  successBanner: { backgroundColor: bhkColors.verifiedBg, borderRadius: 8, padding: 10 },
+  successBannerText: { color: bhkColors.verifiedText, fontSize: 13 },
 });

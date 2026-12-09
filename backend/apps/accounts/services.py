@@ -13,6 +13,8 @@ from datetime import timedelta
 from django.conf import settings
 from django.core.mail import send_mail
 from django.utils import timezone
+from google.auth.transport import requests as google_auth_requests
+from google.oauth2 import id_token as google_id_token
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import AuthOTP, User
@@ -71,6 +73,7 @@ def create_otp_challenge(
     target: str,
     purpose: str = AuthOTP.Purpose.LOGIN,
     user: User | None = None,
+    raise_on_failure: bool = False,
 ) -> tuple[AuthOTP, str]:
     """Create an AuthOTP record and dispatch via the configured delivery hook."""
     normalized_target = normalize_otp_target(target)
@@ -91,7 +94,10 @@ def create_otp_challenge(
     )
 
     if "@" in normalized_target:
-        _dispatch_email_otp(normalized_target, raw_code)
+        ok, err = _dispatch_email_otp(normalized_target, raw_code)
+        if not ok and raise_on_failure:
+            otp.delete()
+            raise RuntimeError(err or "Could not send verification email.")
     else:
         _dispatch_sms_otp(normalized_target, raw_code)
 
@@ -99,7 +105,7 @@ def create_otp_challenge(
     return otp, raw_code
 
 
-def _dispatch_email_otp(target: str, raw_code: str) -> None:
+def _dispatch_email_otp(target: str, raw_code: str) -> tuple[bool, str | None]:
     """Dispatch email OTP over HTTPS API (Resend) or Django EMAIL_BACKEND."""
     subject = "Your BHK verification code"
     text_body = (
@@ -142,12 +148,16 @@ def _dispatch_email_otp(target: str, raw_code: str) -> None:
                 method="POST",
             )
             with urllib.request.urlopen(req, timeout=8):
-                return
+                return True, None
+        except urllib.error.HTTPError as exc:  # pragma: no cover - external HTTP error
+            detail = exc.read().decode("utf-8", errors="replace")
+            logger.warning("Resend email OTP HTTP %s for %s: %s", exc.code, target, detail)
+            return False, f"Resend error ({exc.code}). Verify RESEND_FROM_EMAIL domain or key."
         except Exception as exc:  # pragma: no cover - external HTTP API failure
             logger.warning("Resend email OTP delivery failed for %s: %s", target, exc)
-            return
+            return False, "Could not reach email provider."
 
-    def _send_via_django() -> None:
+    def _send_via_django() -> str | None:
         try:
             send_mail(
                 subject=subject,
@@ -157,15 +167,83 @@ def _dispatch_email_otp(target: str, raw_code: str) -> None:
                 html_message=html_body,
                 fail_silently=False,
             )
+            return None
         except Exception as exc:  # pragma: no cover - external SMTP network failure
             logger.warning("Email OTP delivery failed for %s: %s", target, exc)
+            return str(exc)
 
-    # Avoid blocking web workers on platforms (such as Render Free Tier) that block SMTP ports.
     email_backend = getattr(settings, "EMAIL_BACKEND", "")
     if email_backend.endswith("smtp.EmailBackend"):
-        threading.Thread(target=_send_via_django, daemon=True).start()
-    else:
-        _send_via_django()
+        # Synchronously surface SMTP failures when called in request so user isn't misled.
+        err = _send_via_django()
+        return (err is None, err)
+    err = _send_via_django()
+    return (err is None, err)
+
+
+def verify_google_oauth_credential(
+    *,
+    id_token_str: str = "",
+    access_token_str: str = "",
+) -> dict[str, str]:
+    """Verify a Google Sign-In ID token or OAuth access token and return verified identity."""
+    allowed_audiences = list(getattr(settings, "GOOGLE_OAUTH_CLIENT_IDS", []) or [])
+    if not allowed_audiences and not settings.DEBUG:
+        raise ValueError("Google Sign-In is not configured on the server yet.")
+
+    if id_token_str.strip():
+        request_adapter = google_auth_requests.Request()
+        try:
+            if allowed_audiences:
+                claims = google_id_token.verify_oauth2_token(
+                    id_token_str.strip(), request_adapter, audience=None
+                )
+                if claims.get("aud") not in allowed_audiences:
+                    raise ValueError("Google token audience does not match this app.")
+            else:
+                claims = google_id_token.verify_oauth2_token(id_token_str.strip(), request_adapter)
+        except ValueError as exc:
+            raise ValueError(f"Invalid Google sign-in token: {exc}") from exc
+
+        if not claims.get("email") or not claims.get("email_verified"):
+            raise ValueError("Your Google account does not have a verified email.")
+        return {
+            "email": str(claims["email"]).strip().lower(),
+            "full_name": str(claims.get("name") or claims["email"].split("@")[0]).strip()[:120],
+        }
+
+    if access_token_str.strip():
+        token = access_token_str.strip()
+        if allowed_audiences:
+            tokeninfo_url = "https://oauth2.googleapis.com/tokeninfo?" + urllib.parse.urlencode(
+                {"access_token": token}
+            )
+            try:
+                with urllib.request.urlopen(urllib.request.Request(tokeninfo_url), timeout=8) as resp:
+                    tinfo = json.loads(resp.read().decode("utf-8"))
+            except Exception as exc:
+                raise ValueError("Could not validate Google access token.") from exc
+            if tinfo.get("aud") not in allowed_audiences and tinfo.get("azp") not in allowed_audiences:
+                raise ValueError("Google access token client does not match this app.")
+
+        userinfo_req = urllib.request.Request(
+            "https://www.googleapis.com/oauth2/v3/userinfo",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        try:
+            with urllib.request.urlopen(userinfo_req, timeout=8) as resp:
+                info = json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            raise ValueError("Could not fetch verified Google profile.") from exc
+
+        if not info.get("email") or not info.get("email_verified"):
+            raise ValueError("Your Google account does not have a verified email.")
+        return {
+            "email": str(info["email"]).strip().lower(),
+            "full_name": str(info.get("name") or info["email"].split("@")[0]).strip()[:120],
+        }
+
+    raise ValueError("Provide a Google id_token or access_token.")
 
 
 def _dispatch_sms_otp(target: str, raw_code: str) -> None:

@@ -6,10 +6,8 @@ import {
 } from '../api/flatmates';
 import {
   changePassword,
-  requestOtpChallenge,
   updateCurrentUser,
   uploadAvatar,
-  verifyOtpChallenge,
   type Gender,
   type Occupation,
 } from '../api/client';
@@ -55,10 +53,6 @@ export function ProfilePage() {
   const [newPassword, setNewPassword] = useState('');
   const [passwordStatus, setPasswordStatus] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
-  const [otpCode, setOtpCode] = useState('');
-  const [otpRequested, setOtpRequested] = useState(false);
-  const [otpStatus, setOtpStatus] = useState<string | null>(null);
-  const [otpError, setOtpError] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadNotifs, setUnreadNotifs] = useState(0);
   const [habits, setHabits] = useState<LifestylePreferences | null>(null);
@@ -664,84 +658,6 @@ export function ProfilePage() {
           </form>
         </div>
       )}
-
-      <div className="bhk-card">
-        <div className="bhk-list-header" style={{ marginBottom: 10 }}>
-          <div>
-            <h2 style={{ margin: '0 0 2px', fontSize: 18 }}>Phone OTP Verification</h2>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
-              {user.phone_number
-                ? `Registered number: ${user.phone_number}`
-                : 'Add and save a phone number above first to verify via OTP.'}
-            </p>
-          </div>
-          {user.phone_verified && (
-            <span className="bhk-status-pill bhk-status-ok">✓ Phone verified</span>
-          )}
-        </div>
-        {otpStatus && <div className="bhk-alert bhk-alert-success">{otpStatus}</div>}
-        {otpError && <div className="bhk-alert bhk-alert-error">{otpError}</div>}
-        {user.phone_number && !user.phone_verified && (
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            <button
-              type="button"
-              className="bhk-btn-outline"
-              onClick={() => {
-                setOtpError(null);
-                setOtpStatus(null);
-                void requestOtpChallenge({
-                  target: user.phone_number || '',
-                  purpose: 'phone_verify',
-                })
-                  .then((res) => {
-                    setOtpRequested(true);
-                    setOtpStatus(
-                      res.dev_code
-                        ? `OTP sent. Dev preview code: ${res.dev_code}`
-                        : 'OTP challenge sent to your phone.'
-                    );
-                  })
-                  .catch((err: Error) => setOtpError(err.message));
-              }}
-            >
-              {otpRequested ? 'Resend OTP' : 'Send OTP'}
-            </button>
-            {otpRequested && (
-              <>
-                <input
-                  type="text"
-                  className="bhk-input"
-                  style={{ width: 140 }}
-                  placeholder="6-digit OTP"
-                  maxLength={6}
-                  value={otpCode}
-                  onChange={(e) => setOtpCode(e.target.value)}
-                />
-                <button
-                  type="button"
-                  className="bhk-btn-primary"
-                  onClick={() => {
-                    setOtpError(null);
-                    void verifyOtpChallenge({
-                      target: user.phone_number || '',
-                      code: otpCode.trim(),
-                      purpose: 'phone_verify',
-                    })
-                      .then(() => {
-                        setUser({ ...user, phone_verified: true });
-                        setOtpStatus('Phone number verified.');
-                        setOtpRequested(false);
-                      })
-                      .catch((err: Error) => setOtpError(err.message));
-                  }}
-                >
-                  Verify phone
-                </button>
-              </>
-            )}
-          </div>
-        )}
-      </div>
 
       <div className="bhk-card">
         <h2 style={{ marginTop: 0, fontSize: 18 }}>Account Security</h2>

@@ -450,3 +450,80 @@ def test_resend_email_otp_dispatch(client, settings, monkeypatch):
     assert captured["auth"] == "Bearer re_test_key"
     assert captured["payload"]["to"] == ["otpresend@example.com"]
     assert "verification code" in captured["payload"]["text"]
+
+
+@pytest.mark.django_db
+def test_auth_config_and_unconfigured_otp_truthfulness(client, settings):
+    settings.DEBUG = False
+    settings.RESEND_API_KEY = ""
+    settings.EMAIL_HOST = ""
+    settings.EMAIL_HOST_USER = ""
+    settings.EMAIL_HOST_PASSWORD = ""
+    settings.EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    settings.TWILIO_ACCOUNT_SID = ""
+    settings.OTP_SMS_WEBHOOK_URL = ""
+    settings.GOOGLE_OAUTH_CLIENT_ID = "123456-web.apps.googleusercontent.com"
+    settings.GOOGLE_OAUTH_CLIENT_IDS = ["123456-web.apps.googleusercontent.com"]
+
+    cfg_resp = client.get(reverse("auth-config"))
+    assert cfg_resp.status_code == 200
+    assert cfg_resp.json() == {
+        "google_client_id": "123456-web.apps.googleusercontent.com",
+        "email_otp_enabled": False,
+        "phone_otp_enabled": False,
+    }
+
+    phone_resp = client.post(
+        reverse("auth-otp-request"),
+        data={"target": "+919876543210", "purpose": AuthOTP.Purpose.LOGIN},
+        content_type="application/json",
+    )
+    assert phone_resp.status_code == 400
+
+    email_resp = client.post(
+        reverse("auth-otp-request"),
+        data={"target": "seeker@example.com", "purpose": AuthOTP.Purpose.LOGIN},
+        content_type="application/json",
+    )
+    assert email_resp.status_code == 503
+
+
+@pytest.mark.django_db
+def test_google_oauth_creates_minimal_profile_and_reuses_user(client, settings, monkeypatch):
+    from google.oauth2 import id_token as google_id_token
+
+    settings.GOOGLE_OAUTH_CLIENT_ID = "123456-web.apps.googleusercontent.com"
+    settings.GOOGLE_OAUTH_CLIENT_IDS = ["123456-web.apps.googleusercontent.com"]
+
+    def fake_verify(token, request, audience=None):
+        assert token == "fake-google-id-token"
+        return {
+            "aud": "123456-web.apps.googleusercontent.com",
+            "email": "Riya.Sharma@example.com",
+            "email_verified": True,
+            "name": "Riya Sharma",
+        }
+
+    monkeypatch.setattr(google_id_token, "verify_oauth2_token", fake_verify)
+
+    resp1 = client.post(
+        reverse("auth-google"),
+        data={"id_token": "fake-google-id-token"},
+        content_type="application/json",
+    )
+    assert resp1.status_code == 200
+    body1 = resp1.json()
+    assert body1["is_new_user"] is True
+    assert body1["user"]["email"] == "riya.sharma@example.com"
+    assert body1["user"]["profile"]["full_name"] == "Riya Sharma"
+    assert body1["user"]["profile"]["gender"] == "unspecified"
+    assert "access" in body1["tokens"]
+
+    resp2 = client.post(
+        reverse("auth-google"),
+        data={"id_token": "fake-google-id-token"},
+        content_type="application/json",
+    )
+    assert resp2.status_code == 200
+    assert resp2.json()["is_new_user"] is False
+    assert User.objects.filter(email="riya.sharma@example.com").count() == 1

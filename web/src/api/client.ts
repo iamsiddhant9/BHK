@@ -259,6 +259,42 @@ export async function changePassword(payload: {
   await parseJsonOrThrow<{ detail: string }>(response, 'Could not update password.');
 }
 
+export interface AuthConfig {
+  google_client_id: string;
+  email_otp_enabled: boolean;
+  phone_otp_enabled: boolean;
+}
+
+let cachedAuthConfig: AuthConfig | null = null;
+
+export async function fetchAuthConfig(): Promise<AuthConfig> {
+  if (cachedAuthConfig) return cachedAuthConfig;
+  const response = await fetch(`${API_BASE_URL}/auth/config/`, {
+    headers: { Accept: 'application/json' },
+  });
+  const data = await parseJsonOrThrow<AuthConfig>(response, 'Could not load auth config.');
+  cachedAuthConfig = data;
+  return data;
+}
+
+export async function googleLoginUser(payload: {
+  id_token?: string;
+  access_token?: string;
+  role?: 'seeker' | 'owner';
+}): Promise<AuthResponse & { is_new_user?: boolean }> {
+  const response = await fetch(`${API_BASE_URL}/auth/google/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await parseJsonOrThrow<AuthResponse & { is_new_user?: boolean }>(
+    response,
+    'Google sign-in failed.'
+  );
+  setStoredTokens(data.tokens);
+  return data;
+}
+
 export async function requestOtpChallenge(payload: {
   target: string;
   purpose: 'login' | 'phone_verify' | 'password_reset';

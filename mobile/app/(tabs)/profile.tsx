@@ -27,10 +27,8 @@ import {
   type NotificationItem,
 } from '../../src/api/moderation';
 import {
-  requestOtpChallenge,
   updateCurrentUser,
   uploadAvatar,
-  verifyOtpChallenge,
   type Gender,
 } from '../../src/api/client';
 import { useAuth } from '../../src/context/AuthContext';
@@ -63,9 +61,6 @@ export default function ProfileScreen() {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [otpRequested, setOtpRequested] = useState(false);
-  const [otpCode, setOtpCode] = useState('');
-  const [otpStatus, setOtpStatus] = useState<string | null>(null);
   const [pushStatus, setPushStatus] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [habits, setHabits] = useState<LifestylePreferences | null>(null);
@@ -555,83 +550,7 @@ export default function ProfileScreen() {
         )}
 
         <View style={styles.card}>
-          <View style={styles.headerRow}>
-            <Text style={styles.sectionTitle}>Phone OTP &amp; Push Alerts</Text>
-            {user.phone_verified && (
-              <View style={styles.rolePill}>
-                <Text style={styles.rolePillText}>✓ Verified</Text>
-              </View>
-            )}
-          </View>
-          <Text style={styles.subtitle}>
-            {user.phone_number
-              ? `Registered number: ${user.phone_number}`
-              : 'Save a phone number above first to verify via OTP.'}
-          </Text>
-          {otpStatus && (
-            <View style={styles.successBanner}>
-              <Text style={styles.successBannerText}>{otpStatus}</Text>
-            </View>
-          )}
-          {user.phone_number && !user.phone_verified && (
-            <>
-              <Pressable
-                style={styles.outlineBtn}
-                onPress={() => {
-                  setOtpStatus(null);
-                  setErrorMsg(null);
-                  void requestOtpChallenge({
-                    target: user.phone_number || '',
-                    purpose: 'phone_verify',
-                  })
-                    .then((res) => {
-                      setOtpRequested(true);
-                      setOtpStatus(
-                        res.dev_code
-                          ? `OTP sent. Dev preview code: ${res.dev_code}`
-                          : 'OTP sent to your phone.'
-                      );
-                    })
-                    .catch((err: Error) => setErrorMsg(err.message));
-                }}
-              >
-                <Text style={styles.outlineBtnText}>
-                  {otpRequested ? 'Resend phone OTP' : 'Verify phone via OTP'}
-                </Text>
-              </Pressable>
-              {otpRequested && (
-                <View style={styles.row}>
-                  <TextInput
-                    style={[styles.input, { flex: 1 }]}
-                    value={otpCode}
-                    onChangeText={setOtpCode}
-                    placeholder="6-digit OTP"
-                    keyboardType="number-pad"
-                    maxLength={6}
-                  />
-                  <Pressable
-                    style={[styles.primaryBtn, { paddingHorizontal: 16, marginTop: 0 }]}
-                    onPress={() => {
-                      void verifyOtpChallenge({
-                        target: user.phone_number || '',
-                        code: otpCode.trim(),
-                        purpose: 'phone_verify',
-                      })
-                        .then(() => {
-                          setUser({ ...user, phone_verified: true });
-                          setOtpStatus('Phone verified.');
-                          setOtpRequested(false);
-                        })
-                        .catch((err: Error) => setErrorMsg(err.message));
-                    }}
-                  >
-                    <Text style={styles.primaryBtnText}>Verify</Text>
-                  </Pressable>
-                </View>
-              )}
-            </>
-          )}
-
+          <Text style={styles.sectionTitle}>Push Alerts</Text>
           <Pressable style={styles.outlineBtn} onPress={() => void handleEnablePush()}>
             <Text style={styles.outlineBtnText}>Register device for push alerts</Text>
           </Pressable>

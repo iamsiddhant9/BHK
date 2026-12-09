@@ -135,6 +135,7 @@ export default function HomeScreen() {
             source={require('../../assets/navi-mumbai-hero.jpg')}
             style={styles.heroImg}
             resizeMode="cover"
+            fadeDuration={120}
           />
           <View style={styles.heroScrimSoft} />
           <View style={styles.heroScrimMid} />
@@ -452,7 +453,7 @@ const styles = StyleSheet.create({
     height: 316,
     borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: '#161514',
+    backgroundColor: '#374450',
     justifyContent: 'flex-end',
   },
   heroImg: {

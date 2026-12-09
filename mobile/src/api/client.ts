@@ -240,6 +240,37 @@ export async function uploadAvatar(asset: {
   return parseJsonOrThrow<UserProfile>(response, 'Avatar upload failed.');
 }
 
+export interface AuthConfig {
+  google_client_id: string;
+  email_otp_enabled: boolean;
+  phone_otp_enabled: boolean;
+}
+
+export async function fetchAuthConfig(): Promise<AuthConfig> {
+  const response = await fetch(`${API_BASE_URL}/auth/config/`, {
+    headers: { Accept: 'application/json' },
+  });
+  return parseJsonOrThrow<AuthConfig>(response, 'Could not load auth config.');
+}
+
+export async function googleLoginUser(payload: {
+  id_token?: string;
+  access_token?: string;
+  role?: 'seeker' | 'owner';
+}): Promise<AuthResponse & { is_new_user?: boolean }> {
+  const response = await fetch(`${API_BASE_URL}/auth/google/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await parseJsonOrThrow<AuthResponse & { is_new_user?: boolean }>(
+    response,
+    'Google sign-in failed.'
+  );
+  await setStoredTokens(data.tokens);
+  return data;
+}
+
 export async function requestOtpChallenge(payload: {
   target: string;
   purpose: 'login' | 'phone_verify' | 'password_reset';

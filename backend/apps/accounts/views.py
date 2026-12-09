@@ -17,6 +17,7 @@ from .serializers import (
     AccountAndProfileUpdateSerializer,
     AvatarUploadSerializer,
     ChangePasswordSerializer,
+    GoogleAuthSerializer,
     LoginSerializer,
     LogoutSerializer,
     OTPRequestSerializer,
@@ -30,6 +31,7 @@ from .services import (
     has_live_otp_provider,
     issue_jwt_tokens_for_user,
     normalize_otp_target,
+    verify_google_oauth_credential,
     verify_otp_challenge,
 )
 
@@ -112,8 +114,93 @@ class ChangePasswordView(APIView):
         return Response({"detail": "Password updated successfully."}, status=status.HTTP_200_OK)
 
 
+class AuthConfigView(APIView):
+    """Expose public auth capabilities (Google OAuth client ID, OTP availability)."""
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        has_resend = bool(getattr(settings, "RESEND_API_KEY", "").strip())
+        has_smtp = bool(
+            getattr(settings, "EMAIL_HOST", "").strip()
+            and getattr(settings, "EMAIL_HOST_USER", "").strip()
+            and getattr(settings, "EMAIL_HOST_PASSWORD", "").strip()
+        )
+        return Response(
+            {
+                "google_client_id": getattr(settings, "GOOGLE_OAUTH_CLIENT_ID", ""),
+                "email_otp_enabled": bool(has_resend or has_smtp or settings.DEBUG),
+                "phone_otp_enabled": False,
+            }
+        )
+
+
+class GoogleAuthView(APIView):
+    """Verify Google Sign-In credentials and return BHK JWT tokens."""
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_classes = [AuthRateThrottle]
+
+    @extend_schema(request=GoogleAuthSerializer, responses={200: UserSerializer})
+    def post(self, request):
+        serializer = GoogleAuthSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            identity = verify_google_oauth_credential(
+                id_token_str=serializer.validated_data.get("id_token", ""),
+                access_token_str=serializer.validated_data.get("access_token", ""),
+            )
+        except ValueError as exc:
+            status_code = (
+                status.HTTP_503_SERVICE_UNAVAILABLE
+                if "not configured" in str(exc).lower()
+                else status.HTTP_400_BAD_REQUEST
+            )
+            return Response({"detail": str(exc)}, status=status_code)
+
+        email = identity["email"]
+        user = User.objects.filter(email__iexact=email).first()
+        is_new_user = False
+
+        if user:
+            if not user.is_active:
+                return Response(
+                    {"detail": "This account is disabled."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            UserProfile.objects.get_or_create(
+                user=user,
+                defaults={"full_name": identity["full_name"] or email.split("@")[0]},
+            )
+        else:
+            is_new_user = True
+            user = User.objects.create_user(
+                email=email,
+                password=None,
+                role=serializer.validated_data.get("role", User.Role.SEEKER),
+            )
+            UserProfile.objects.create(
+                user=user,
+                full_name=identity["full_name"] or email.split("@")[0],
+                gender=UserProfile.Gender.UNSPECIFIED,
+            )
+
+        tokens = issue_jwt_tokens_for_user(user)
+        return Response(
+            {
+                "user": UserSerializer(user, context={"request": request}).data,
+                "tokens": tokens,
+                "is_new_user": is_new_user,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
 class OTPRequestView(APIView):
-    """OTP challenge request endpoint with email/SMS delivery and dev console logging."""
+    """OTP challenge request endpoint with email delivery validation."""
 
     permission_classes = [permissions.AllowAny]
     throttle_classes = [AuthRateThrottle]
@@ -125,14 +212,44 @@ class OTPRequestView(APIView):
         target = normalize_otp_target(serializer.validated_data["target"])
         purpose = serializer.validated_data["purpose"]
         user = request.user if request.user.is_authenticated else None
-        if not user:
-            if "@" in target:
-                user = User.objects.filter(email__iexact=target, is_active=True).first()
-            else:
+
+        if "@" not in target:
+            if not has_live_otp_provider(target):
+                return Response(
+                    {
+                        "detail": "Phone SMS OTP is not enabled yet. Please sign in with Google, email, or password."
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if not user:
                 user = User.objects.filter(phone_number=target, is_active=True).first()
-        otp, raw_code = create_otp_challenge(target=target, purpose=purpose, user=user)
+        else:
+            email_backend = getattr(settings, "EMAIL_BACKEND", "")
+            has_email_delivery = has_live_otp_provider(target) or email_backend.endswith(
+                "locmem.EmailBackend"
+            )
+            if not settings.DEBUG and not has_email_delivery:
+                return Response(
+                    {
+                        "detail": "Email OTP delivery is not configured on the server yet. Please sign in with Google or password."
+                    },
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
+            if not user:
+                user = User.objects.filter(email__iexact=target, is_active=True).first()
+
+        try:
+            otp, raw_code = create_otp_challenge(
+                target=target, purpose=purpose, user=user, raise_on_failure=True
+            )
+        except RuntimeError as exc:
+            return Response(
+                {"detail": str(exc)},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
         payload = {
-            "detail": "OTP challenge accepted.",
+            "detail": "OTP verification code sent.",
             "challenge_id": str(otp.id),
             "expires_at": otp.expires_at,
         }

@@ -228,3 +228,20 @@ class AvatarUploadSerializer(serializers.Serializer):
     """Multipart avatar upload payload."""
 
     avatar = serializers.ImageField()
+
+
+class GoogleAuthSerializer(serializers.Serializer):
+    """Authenticate or register a user with a Google OAuth credential."""
+
+    id_token = serializers.CharField(required=False, allow_blank=True, default="")
+    access_token = serializers.CharField(required=False, allow_blank=True, default="")
+    role = serializers.ChoiceField(
+        choices=RegisterSerializer.ALLOWED_PUBLIC_ROLES,
+        default=User.Role.SEEKER,
+        required=False,
+    )
+
+    def validate(self, attrs: dict) -> dict:
+        if not attrs.get("id_token", "").strip() and not attrs.get("access_token", "").strip():
+            raise serializers.ValidationError("Either id_token or access_token is required.")
+        return attrs
