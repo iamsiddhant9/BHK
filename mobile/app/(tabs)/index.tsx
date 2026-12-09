@@ -10,8 +10,15 @@ import {
   formatINR,
   type PropertyItem,
 } from '../../src/api/properties';
+import {
+  isIntroFinished,
+  subscribeIntroFinished,
+} from '../../src/components/BrandIntroOverlay';
 import { useAuth } from '../../src/context/AuthContext';
 import { bhkColors } from '../../src/theme/tokens';
+
+const HERO_HEADLINE = 'Find your space.\nFeel your place.';
+let heroTypedOnce = false;
 
 type HomeIntent = 'flats' | 'flatmates' | 'owner';
 
@@ -36,6 +43,30 @@ export default function HomeScreen() {
   const [selectedFurnishing, setSelectedFurnishing] = useState('');
   const [under20k, setUnder20k] = useState(false);
   const [featured, setFeatured] = useState<PropertyItem[]>([]);
+  const [introReady, setIntroReady] = useState(isIntroFinished);
+  const [typedHeadline, setTypedHeadline] = useState(heroTypedOnce ? HERO_HEADLINE : '');
+  const [isTyping, setIsTyping] = useState(false);
+
+  useEffect(() => {
+    if (introReady) return;
+    return subscribeIntroFinished(() => setIntroReady(true));
+  }, [introReady]);
+
+  useEffect(() => {
+    if (!introReady || heroTypedOnce) return;
+    setIsTyping(true);
+    let idx = 0;
+    const timer = setInterval(() => {
+      idx += 1;
+      setTypedHeadline(HERO_HEADLINE.slice(0, idx));
+      if (idx >= HERO_HEADLINE.length) {
+        clearInterval(timer);
+        heroTypedOnce = true;
+        setIsTyping(false);
+      }
+    }, 38);
+    return () => clearInterval(timer);
+  }, [introReady]);
 
   useEffect(() => {
     fetchProperties()
@@ -111,7 +142,8 @@ export default function HomeScreen() {
           <View style={styles.heroScrimDeep} />
           <View style={styles.heroCopy}>
             <Text style={styles.heroTitle}>
-              Find your space.{'\n'}Feel your place.
+              {typedHeadline}
+              {isTyping ? <Text style={{ color: bhkColors.primary }}>|</Text> : null}
             </Text>
             <Text style={styles.heroSub}>
               Verified zero-brokerage homes and compatible flatmates across Navi Mumbai.
@@ -449,8 +481,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#161514',
     justifyContent: 'flex-end',
-    paddingHorizontal: 18,
-    paddingBottom: 42,
   },
   heroImg: {
     position: 'absolute',
@@ -458,8 +488,6 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    width: '100%',
-    height: '100%',
   },
   heroScrimSoft: {
     position: 'absolute',
@@ -487,9 +515,12 @@ const styles = StyleSheet.create({
   },
   heroCopy: {
     gap: 6,
-    maxWidth: 290,
+    maxWidth: 320,
+    paddingHorizontal: 18,
+    paddingBottom: 42,
   },
   heroTitle: {
+    minHeight: 66,
     fontSize: 28,
     lineHeight: 32,
     fontWeight: '800',

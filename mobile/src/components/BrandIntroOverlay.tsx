@@ -4,6 +4,27 @@ import { Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'reac
 const STAGE_W = 260;
 const STAGE_H = 136;
 
+let introFinished = false;
+const introListeners = new Set<() => void>();
+
+export function isIntroFinished(): boolean {
+  return introFinished;
+}
+
+export function subscribeIntroFinished(listener: () => void): () => void {
+  introListeners.add(listener);
+  return () => {
+    introListeners.delete(listener);
+  };
+}
+
+function notifyIntroFinished() {
+  if (!introFinished) {
+    introFinished = true;
+    introListeners.forEach((fn) => fn());
+  }
+}
+
 export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
   const bStemScale = useRef(new Animated.Value(0)).current;
   const bStemOp = useRef(new Animated.Value(0)).current;
@@ -148,6 +169,7 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
 
     anim.start(({ finished }) => {
       if (finished) {
+        notifyIntroFinished();
         onFinish();
       }
     });
@@ -287,7 +309,13 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
         </View>
       </Animated.View>
 
-      <Pressable style={styles.skipBtn} onPress={onFinish}>
+      <Pressable
+        style={styles.skipBtn}
+        onPress={() => {
+          notifyIntroFinished();
+          onFinish();
+        }}
+      >
         <Text style={styles.skipText}>Skip →</Text>
       </Pressable>
     </Animated.View>

@@ -28,7 +28,7 @@ export function App() {
         <AuthPromptModal ready={introDone} />
         <Routes>
           <Route element={<Layout />}>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<HomePage introReady={introDone} />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/flats" element={<FlatsPage />} />
             <Route path="/flats/:id" element={<PropertyDetailPage />} />

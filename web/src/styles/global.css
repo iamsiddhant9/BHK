@@ -560,12 +560,34 @@ select {
 
 .bhk-ref-hero-copy h1 {
   margin: 0 0 12px;
+  min-height: 2.12em;
   font-size: clamp(36px, 4.6vw, 54px);
   line-height: 1.04;
   font-weight: 700;
   letter-spacing: -0.03em;
   color: #ffffff;
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.34);
+}
+
+.bhk-type-caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.86em;
+  margin-left: 4px;
+  vertical-align: -0.06em;
+  background-color: var(--bhk-primary);
+  animation: bhkCaretBlink 0.7s steps(1) infinite;
+}
+
+@keyframes bhkCaretBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
 }
 
 .bhk-ref-hero-copy p {
@@ -966,13 +988,14 @@ select {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .bhk-landing {
     gap: 40px;
   }
 
   .bhk-ref-hero-wrap {
     width: 100%;
+    max-width: 100%;
   }
 
   .bhk-ref-hero-banner {

@@ -31,9 +31,54 @@ const NEIGHBOURHOODS = [
   { slug: 'juinagar', name: 'Juinagar', hint: 'Quiet Sectors', image: juinagarImg },
 ];
 
-export function HomePage() {
+const HERO_HEADLINE = 'Find your space.\nFeel your place.';
+const HERO_TYPED_STORAGE_KEY = 'bhk_hero_typed';
+
+export function HomePage({ introReady = true }: { introReady?: boolean }) {
   const navigate = useNavigate();
   const { user } = useAuth();
+
+  const [typedHeadline, setTypedHeadline] = useState<string>(() => {
+    try {
+      if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(HERO_TYPED_STORAGE_KEY) === '1') {
+        return HERO_HEADLINE;
+      }
+      if (
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        return HERO_HEADLINE;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return '';
+  });
+  const [isTyping, setIsTyping] = useState(false);
+
+  useEffect(() => {
+    if (!introReady) return;
+    if (typedHeadline === HERO_HEADLINE) return;
+
+    setIsTyping(true);
+    let idx = 0;
+    const timer = window.setInterval(() => {
+      idx += 1;
+      setTypedHeadline(HERO_HEADLINE.slice(0, idx));
+      if (idx >= HERO_HEADLINE.length) {
+        window.clearInterval(timer);
+        setIsTyping(false);
+        try {
+          sessionStorage.setItem(HERO_TYPED_STORAGE_KEY, '1');
+        } catch {
+          // Ignore storage restrictions
+        }
+      }
+    }, 38);
+
+    return () => window.clearInterval(timer);
+  }, [introReady]);
 
   const [intent, setIntent] = useState<HeroIntent>('flats');
   const [locality, setLocality] = useState('');
@@ -92,10 +137,14 @@ export function HomePage() {
           />
           <div className="bhk-ref-hero-scrim" />
           <div className="bhk-ref-hero-copy">
-            <h1>
-              Find your space.
-              <br />
-              Feel your place.
+            <h1 aria-label="Find your space. Feel your place.">
+              {typedHeadline.split('\n').map((line, idx, arr) => (
+                <span key={idx}>
+                  {line}
+                  {idx < arr.length - 1 && <br />}
+                </span>
+              ))}
+              {isTyping && <span className="bhk-type-caret" aria-hidden="true" />}
             </h1>
             <p>
               Verified zero-brokerage homes and compatible flatmates across Kharghar, Seawoods,
