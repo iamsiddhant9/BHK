@@ -21,6 +21,27 @@ const BHK_OPTIONS = [
   { value: '3bhk', label: '3 BHK' },
 ];
 
+const HOME_CATEGORIES = [
+  {
+    title: 'Shared 2BHK & 3BHKs',
+    sub: 'Living room + private room split',
+    bhk: '2bhk',
+    image: require('../../assets/hero-living.jpg'),
+  },
+  {
+    title: '1RK & 1BHK Spaces',
+    sub: 'Compact & quiet near campus',
+    bhk: '1bhk',
+    image: require('../../assets/hero-bedroom.jpg'),
+  },
+  {
+    title: 'Gated Societies',
+    sub: 'Furnished & verified complexes',
+    bhk: '',
+    image: require('../../assets/hero-building.jpg'),
+  },
+];
+
 const NEIGHBOURHOODS = [
   { slug: 'nerul', name: 'Nerul', hint: 'Terna & Station', image: require('../../assets/localities/nerul.jpg') },
   { slug: 'seawoods', name: 'Seawoods', hint: 'Grand Central', image: require('../../assets/localities/seawoods.jpg') },
@@ -104,7 +125,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <Text style={styles.eyebrow}>100% ZERO BROKERAGE</Text>
+        <Text style={styles.kicker}>NAVI MUMBAI • ZERO BROKERAGE</Text>
         <Text style={styles.title}>Find your flat or flatmate fast.</Text>
 
         {/* 2. Intent Switcher + Unified Search Widget */}
@@ -174,7 +195,7 @@ export default function HomeScreen() {
                   style={styles.searchInput}
                   value={searchQuery}
                   onChangeText={setSearchQuery}
-                  placeholder="Landmark, college, or ask AI (e.g. 2BHK near Terna)"
+                  placeholder="Landmark, sector, or describe what you need..."
                   placeholderTextColor={bhkColors.textSecondary}
                   returnKeyType="search"
                   onSubmitEditing={openFilterSearch}
@@ -229,7 +250,7 @@ export default function HomeScreen() {
                   style={styles.searchBtn}
                   onPress={() => router.push('/(tabs)/matches')}
                 >
-                  <Text style={styles.ctaBtnText}>Browse Matches →</Text>
+                  <Text style={styles.ctaBtnText}>Browse Matches</Text>
                 </Pressable>
                 <Pressable
                   style={styles.aiBtn}
@@ -243,7 +264,7 @@ export default function HomeScreen() {
 
           {intent === 'owner' && (
             <View style={styles.searchBody}>
-              <Text style={styles.intentTitle}>Post Your Property With 0% Commission</Text>
+              <Text style={styles.intentTitle}>Post Your Property With Zero Commission</Text>
               <Text style={styles.intentDesc}>
                 Add photos, set shared rent &amp; utilities transparently, and chat directly with
                 verified seekers.
@@ -251,69 +272,73 @@ export default function HomeScreen() {
               <Pressable style={styles.searchBtn} onPress={openOwnerFlow}>
                 <Text style={styles.ctaBtnText}>
                   {user?.role === 'owner' || user?.role === 'admin'
-                    ? 'Open Owner Dashboard →'
-                    : 'Sign In as Flat Owner →'}
+                    ? 'Open Owner Dashboard'
+                    : 'Sign In as Flat Owner'}
                 </Text>
               </Pressable>
             </View>
           )}
         </View>
 
-        {/* 3. 2x2 Quick Action Tiles (NoBroker App Module inspired, strictly BHK features) */}
-        <Text style={styles.sectionLabel}>Quick actions</Text>
-        <View style={styles.quickGrid}>
-          <Pressable style={styles.quickTile} onPress={() => router.push('/flats')}>
-            <View style={styles.quickIconOrange}>
-              <Ionicons name="home-outline" size={20} color={bhkColors.primary} />
-            </View>
-            <Text style={styles.quickTitle}>Verified Flats</Text>
-            <Text style={styles.quickSub}>0% brokerage 1–3BHK</Text>
-          </Pressable>
-
-          <Pressable style={styles.quickTile} onPress={() => router.push('/(tabs)/matches')}>
-            <View style={styles.quickIconNavy}>
-              <Ionicons name="people-outline" size={20} color={bhkColors.textPrimary} />
-            </View>
-            <Text style={styles.quickTitle}>Flatmate Match</Text>
-            <Text style={styles.quickSub}>Habit &amp; gender-safe</Text>
-          </Pressable>
-
-          <Pressable style={styles.quickTile} onPress={openAiSearch}>
-            <View style={styles.quickIconOrange}>
-              <Ionicons name="search-outline" size={20} color={bhkColors.primary} />
-            </View>
-            <Text style={styles.quickTitle}>AI Flat Hunter</Text>
-            <Text style={styles.quickSub}>Search in plain English</Text>
-          </Pressable>
-
-          <Pressable style={styles.quickTile} onPress={openOwnerFlow}>
-            <View style={styles.quickIconNavy}>
-              <Ionicons name="add-circle-outline" size={20} color={bhkColors.textPrimary} />
-            </View>
-            <Text style={styles.quickTitle}>Post Flat Free</Text>
-            <Text style={styles.quickSub}>Connect direct owners</Text>
+        {/* 3. Real Photo Browse-by-Setup Strip */}
+        <View style={styles.sectionRow}>
+          <Text style={styles.sectionRowTitle}>Browse by home type</Text>
+          <Pressable onPress={() => router.push('/flats')}>
+            <Text style={styles.seeAllText}>All flats</Text>
           </Pressable>
         </View>
-
-        {/* 4. Zero-Brokerage Navy Value Banner */}
-        <Pressable style={styles.promiseBanner} onPress={() => router.push('/flats')}>
-          <View style={styles.promiseTextWrap}>
-            <Text style={styles.promiseBadge}>ZERO BROKERAGE GUARANTEE</Text>
-            <Text style={styles.promiseHeading}>
-              See true monthly per-person cost upfront
-            </Text>
-            <Text style={styles.promiseSub}>
-              Rent share, deposit, Wi-Fi &amp; maid split included before you message.
-            </Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <View style={styles.horizontalRow}>
+            {HOME_CATEGORIES.map((cat) => (
+              <Pressable
+                key={cat.title}
+                style={styles.catCard}
+                onPress={() =>
+                  router.push(
+                    cat.bhk
+                      ? { pathname: '/flats', params: { bhk_type: cat.bhk } }
+                      : '/flats'
+                  )
+                }
+              >
+                <Image source={cat.image} style={styles.catImg} />
+                <View style={styles.catBody}>
+                  <Text style={styles.catTitle}>{cat.title}</Text>
+                  <Text style={styles.catSub}>{cat.sub}</Text>
+                </View>
+              </Pressable>
+            ))}
           </View>
-          <Ionicons name="arrow-forward-circle" size={28} color={bhkColors.primary} />
-        </Pressable>
+        </ScrollView>
+
+        {/* 4. Clean Split Cards for Flatmates & Direct Owner Listing */}
+        <View style={styles.splitRow}>
+          <Pressable style={styles.splitCard} onPress={() => router.push('/(tabs)/matches')}>
+            <View style={styles.splitCopy}>
+              <Text style={styles.splitTitle}>Looking for a flatmate?</Text>
+              <Text style={styles.splitSub}>
+                Habit-scored, gender-safe roommate matches near your college or office.
+              </Text>
+            </View>
+            <Text style={styles.splitLinkNavy}>Matches →</Text>
+          </Pressable>
+
+          <Pressable style={styles.splitCard} onPress={openOwnerFlow}>
+            <View style={styles.splitCopy}>
+              <Text style={styles.splitTitle}>Have a vacant room or flat?</Text>
+              <Text style={styles.splitSub}>
+                List directly with transparent rent split and zero brokerage.
+              </Text>
+            </View>
+            <Text style={styles.splitLinkOrange}>List Flat →</Text>
+          </Pressable>
+        </View>
 
         {/* 5. Explore Navi Mumbai Neighbourhoods */}
         <View style={styles.sectionRow}>
           <Text style={styles.sectionRowTitle}>Explore neighbourhoods</Text>
           <Pressable onPress={() => router.push('/flats')}>
-            <Text style={styles.seeAllText}>View all →</Text>
+            <Text style={styles.seeAllText}>View all</Text>
           </Pressable>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -342,7 +367,7 @@ export default function HomeScreen() {
             <View style={styles.sectionRow}>
               <Text style={styles.sectionRowTitle}>Recently confirmed homes</Text>
               <Pressable onPress={() => router.push('/flats')}>
-                <Text style={styles.seeAllText}>See all →</Text>
+                <Text style={styles.seeAllText}>See all</Text>
               </Pressable>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -365,7 +390,7 @@ export default function HomeScreen() {
                         )}
                         {item.is_verified && (
                           <View style={styles.verifiedTag}>
-                            <Text style={styles.verifiedTagText}>✓ Verified</Text>
+                            <Text style={styles.verifiedTagText}>Verified</Text>
                           </View>
                         )}
                       </View>
@@ -425,7 +450,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  eyebrow: {
+  kicker: {
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 1,
@@ -584,76 +609,52 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
-    marginTop: 20,
+    marginTop: 22,
     marginBottom: 10,
   },
   sectionRowTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: bhkColors.textPrimary,
-  },
-  sectionLabel: {
-    marginTop: 20,
-    marginBottom: 10,
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
     color: bhkColors.textPrimary,
   },
   seeAllText: { fontSize: 12, fontWeight: '700', color: bhkColors.primary },
-  quickGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  quickTile: {
-    width: '48.4%',
+  horizontalRow: { flexDirection: 'row', gap: 11 },
+  catCard: {
+    width: 196,
     backgroundColor: bhkColors.surface,
     borderWidth: 1,
     borderColor: bhkColors.border,
     borderRadius: 12,
-    padding: 12,
-    gap: 4,
+    overflow: 'hidden',
   },
-  quickIconOrange: {
-    width: 36,
-    height: 36,
-    borderRadius: 9,
-    backgroundColor: bhkColors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
+  catImg: {
+    width: '100%',
+    height: 112,
+    backgroundColor: bhkColors.surfaceMuted,
   },
-  quickIconNavy: {
-    width: 36,
-    height: 36,
-    borderRadius: 9,
-    backgroundColor: bhkColors.calloutMatch,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
-  },
-  quickTitle: { fontSize: 13, fontWeight: '700', color: bhkColors.textPrimary },
-  quickSub: { fontSize: 11, color: bhkColors.textSecondary },
-  promiseBanner: {
+  catBody: { padding: 10, gap: 2 },
+  catTitle: { fontSize: 13, fontWeight: '700', color: bhkColors.textPrimary },
+  catSub: { fontSize: 11, color: bhkColors.textSecondary },
+  splitRow: {
     marginTop: 18,
-    backgroundColor: '#0F2442',
+    gap: 10,
+  },
+  splitCard: {
+    backgroundColor: bhkColors.surfaceCard,
+    borderWidth: 1,
+    borderColor: bhkColors.border,
     borderRadius: 12,
-    padding: 15,
+    padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
   },
-  promiseTextWrap: { flex: 1, gap: 4 },
-  promiseBadge: {
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    color: '#FFB293',
-  },
-  promiseHeading: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
-  promiseSub: { fontSize: 12, lineHeight: 17, color: 'rgba(255,255,255,0.78)' },
-  horizontalRow: { flexDirection: 'row', gap: 10 },
+  splitCopy: { flex: 1, gap: 3 },
+  splitTitle: { fontSize: 14, fontWeight: '700', color: bhkColors.textPrimary },
+  splitSub: { fontSize: 12, lineHeight: 17, color: bhkColors.textSecondary },
+  splitLinkNavy: { fontSize: 12, fontWeight: '700', color: bhkColors.textPrimary },
+  splitLinkOrange: { fontSize: 12, fontWeight: '700', color: bhkColors.primary },
   localityCard: {
     backgroundColor: bhkColors.surface,
     borderWidth: 1,
