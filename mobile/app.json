@@ -16,7 +16,7 @@
       "package": "com.bhk.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#E65A24"
+        "backgroundColor": "#E8531B"
       },
       "permissions": [
         "android.permission.POST_NOTIFICATIONS",
