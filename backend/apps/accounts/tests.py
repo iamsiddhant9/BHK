@@ -283,9 +283,10 @@ def test_otp_challenge_verification_and_expiry(client):
 
 
 @pytest.mark.django_db
-def test_otp_login_issues_jwt_tokens(client, mailoutbox):
+def test_otp_login_issues_jwt_tokens(client, mailoutbox, settings):
     import re
 
+    settings.RESEND_API_KEY = ""
     user = User.objects.create_user(
         email="otplogin@example.com",
         password="StrongPassword!123",
@@ -434,6 +435,7 @@ def test_resend_email_otp_dispatch(client, settings, monkeypatch):
     def fake_urlopen(req, timeout=8):
         captured["url"] = req.full_url
         captured["auth"] = req.get_header("Authorization")
+        captured["user_agent"] = req.get_header("User-agent")
         captured["payload"] = json.loads(req.data.decode("utf-8"))
         return FakeResponse(b'{"id":"email-1"}')
 
@@ -448,6 +450,7 @@ def test_resend_email_otp_dispatch(client, settings, monkeypatch):
     assert "dev_code" not in req_resp.json()
     assert captured["url"] == "https://api.resend.com/emails"
     assert captured["auth"] == "Bearer re_test_key"
+    assert captured["user_agent"] == "BHK-Backend/1.0"
     assert captured["payload"]["to"] == ["otpresend@example.com"]
     assert "verification code" in captured["payload"]["text"]
 

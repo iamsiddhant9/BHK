@@ -144,6 +144,8 @@ def _dispatch_email_otp(target: str, raw_code: str) -> tuple[bool, str | None]:
                 headers={
                     "Authorization": f"Bearer {resend_key}",
                     "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "User-Agent": "BHK-Backend/1.0",
                 },
                 method="POST",
             )
@@ -152,6 +154,15 @@ def _dispatch_email_otp(target: str, raw_code: str) -> tuple[bool, str | None]:
         except urllib.error.HTTPError as exc:  # pragma: no cover - external HTTP error
             detail = exc.read().decode("utf-8", errors="replace")
             logger.warning("Resend email OTP HTTP %s for %s: %s", exc.code, target, detail)
+            reason = ""
+            try:
+                parsed = json.loads(detail)
+                if isinstance(parsed, dict) and isinstance(parsed.get("message"), str):
+                    reason = parsed["message"].strip()
+            except Exception:
+                reason = ""
+            if reason:
+                return False, f"Resend error ({exc.code}): {reason}"
             return False, f"Resend error ({exc.code}). Verify RESEND_FROM_EMAIL domain or key."
         except Exception as exc:  # pragma: no cover - external HTTP API failure
             logger.warning("Resend email OTP delivery failed for %s: %s", target, exc)
