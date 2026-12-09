@@ -245,6 +245,14 @@ export default function HomeScreen() {
                     Under ₹20,000
                   </Text>
                 </Pressable>
+                <Pressable
+                  style={[styles.popChip, styles.popChipActive]}
+                  onPress={() => router.push('/flats')}
+                >
+                  <Text style={[styles.popChipText, styles.popChipTextActive]}>
+                    View all flats →
+                  </Text>
+                </Pressable>
               </ScrollView>
 
               <View style={styles.ctaRow}>
@@ -301,62 +309,60 @@ export default function HomeScreen() {
         </View>
 
         {/* 2. Spacious Verified Homes */}
-        {featured.length > 0 && (
-          <>
-            <View style={styles.sectionRow}>
-              <View style={styles.sectionHeadCopy}>
-                <Text style={styles.sectionRowTitle}>Verified homes in Navi Mumbai</Text>
-                <Text style={styles.sectionRowSub}>
-                  Direct from owners, all-in costs split upfront
-                </Text>
-              </View>
-              <Pressable onPress={() => router.push('/flats')}>
-                <Text style={styles.seeAllText}>View all</Text>
-              </Pressable>
-            </View>
+        <View style={styles.sectionRow}>
+          <View style={styles.sectionHeadCopy}>
+            <Text style={styles.sectionRowTitle}>Verified homes in Navi Mumbai</Text>
+            <Text style={styles.sectionRowSub}>
+              Direct from owners, all-in costs split upfront
+            </Text>
+          </View>
+          <Pressable onPress={() => router.push('/flats')}>
+            <Text style={styles.seeAllText}>View all flats →</Text>
+          </Pressable>
+        </View>
 
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View style={styles.spaciousRow}>
-                {featured.map((item, idx) => {
-                  const primary = item.images.find((i) => i.is_primary) || item.images[0];
-                  const fallback =
-                    idx % 2 === 0
-                      ? require('../../assets/hero-living.jpg')
-                      : require('../../assets/hero-bedroom.jpg');
-                  return (
-                    <Pressable
-                      key={item.id}
-                      style={styles.spaciousFlatCard}
-                      onPress={() => router.push(`/flats/${item.id}`)}
-                    >
-                      <Image
-                        source={primary ? { uri: primary.image_url } : fallback}
-                        style={styles.spaciousFlatImg}
-                      />
-                      <View style={styles.spaciousFlatBody}>
-                        <View style={styles.spaciousFlatTop}>
-                          <Text style={styles.spaciousFlatTitle} numberOfLines={1}>
-                            {formatBhkLabel(item.bhk_type)} in {item.locality.name}
-                          </Text>
-                          <Text style={styles.spaciousFlatPrice}>
-                            {formatINR(item.cost_summary.monthly_rent_share)}/mo
-                          </Text>
-                        </View>
-                        <Text style={styles.spaciousFlatSub} numberOfLines={1}>
-                          {formatFurnishingLabel(item.furnishing_status)} ·{' '}
-                          {item.nearby_landmark || item.display_address}
+        {featured.length > 0 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View style={styles.spaciousRow}>
+              {featured.map((item, idx) => {
+                const primary = item.images.find((i) => i.is_primary) || item.images[0];
+                const fallback =
+                  idx % 2 === 0
+                    ? require('../../assets/hero-living.jpg')
+                    : require('../../assets/hero-bedroom.jpg');
+                return (
+                  <Pressable
+                    key={item.id}
+                    style={styles.spaciousFlatCard}
+                    onPress={() => router.push(`/flats/${item.id}`)}
+                  >
+                    <Image
+                      source={primary ? { uri: primary.image_url } : fallback}
+                      style={styles.spaciousFlatImg}
+                    />
+                    <View style={styles.spaciousFlatBody}>
+                      <View style={styles.spaciousFlatTop}>
+                        <Text style={styles.spaciousFlatTitle} numberOfLines={1}>
+                          {formatBhkLabel(item.bhk_type)} in {item.locality.name}
                         </Text>
-                        <Text style={styles.spaciousFlatAllIn}>
-                          Est. {formatINR(item.cost_summary.total_estimated_monthly_per_person)}/mo
-                          all-in per person
+                        <Text style={styles.spaciousFlatPrice}>
+                          {formatINR(item.cost_summary.monthly_rent_share)}/mo
                         </Text>
                       </View>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </ScrollView>
-          </>
+                      <Text style={styles.spaciousFlatSub} numberOfLines={1}>
+                        {formatFurnishingLabel(item.furnishing_status)} ·{' '}
+                        {item.nearby_landmark || item.display_address}
+                      </Text>
+                      <Text style={styles.spaciousFlatAllIn}>
+                        Est. {formatINR(item.cost_summary.total_estimated_monthly_per_person)}/mo
+                        all-in per person
+                      </Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </ScrollView>
         )}
 
         {/* 3. Spacious Neighbourhoods Rail */}

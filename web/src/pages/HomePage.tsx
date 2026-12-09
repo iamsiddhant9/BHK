@@ -224,6 +224,9 @@ export function HomePage() {
                 <button type="button" className="bhk-ref-chip" onClick={handleLandmarkChip}>
                   Near DY Patil Nerul
                 </button>
+                <Link to="/flats" className="bhk-ref-chip bhk-ref-chip-link">
+                  View all flats →
+                </Link>
               </div>
             </form>
           )}
@@ -268,20 +271,20 @@ export function HomePage() {
       </section>
 
       {/* 2. Spacious Verified Homes Grid (3-up Airbnb-style clean cards) */}
-      {featuredFlats.length > 0 && (
-        <section className="bhk-section-block">
-          <div className="bhk-section-header">
-            <div>
-              <h2 className="bhk-section-title">Verified homes in Navi Mumbai</h2>
-              <p className="bhk-section-sub">
-                Direct from owners, with rent and shared utilities calculated per person
-              </p>
-            </div>
-            <Link to="/flats" className="bhk-ref-head-link">
-              View all flats →
-            </Link>
+      <section className="bhk-section-block">
+        <div className="bhk-section-header">
+          <div>
+            <h2 className="bhk-section-title">Verified homes in Navi Mumbai</h2>
+            <p className="bhk-section-sub">
+              Direct from owners, with rent and shared utilities calculated per person
+            </p>
           </div>
+          <Link to="/flats" className="bhk-ref-head-link">
+            View all flats →
+          </Link>
+        </div>
 
+        {featuredFlats.length > 0 ? (
           <div className="bhk-spacious-flats-grid">
             {featuredFlats.map((item, idx) => {
               const primaryImg = item.images.find((i) => i.is_primary) || item.images[0];
@@ -322,8 +325,20 @@ export function HomePage() {
               );
             })}
           </div>
-        </section>
-      )}
+        ) : (
+          <div className="bhk-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+            <div>
+              <strong style={{ display: 'block', marginBottom: 4 }}>Browse all zero-brokerage flats</strong>
+              <span style={{ fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
+                Compare verified 1RK, 1BHK, 2BHK, and 3BHK listings across Navi Mumbai.
+              </span>
+            </div>
+            <Link to="/flats" className="bhk-btn-primary">
+              View all flats →
+            </Link>
+          </div>
+        )}
+      </section>
 
       {/* 3. Spacious Horizontal Neighbourhoods Strip */}
       <section className="bhk-section-block">
