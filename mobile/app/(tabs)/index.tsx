@@ -3,9 +3,11 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { discoverFlatmates, type SeekerCard } from '../../src/api/flatmates';
 import {
   fetchProperties,
   formatBhkLabel,
+  formatFurnishingLabel,
   formatINR,
   type PropertyItem,
 } from '../../src/api/properties';
@@ -13,34 +15,6 @@ import { useAuth } from '../../src/context/AuthContext';
 import { bhkColors } from '../../src/theme/tokens';
 
 type HomeIntent = 'flats' | 'flatmates' | 'owner';
-
-const BHK_OPTIONS = [
-  { value: '1rk', label: '1 RK' },
-  { value: '1bhk', label: '1 BHK' },
-  { value: '2bhk', label: '2 BHK' },
-  { value: '3bhk', label: '3 BHK' },
-];
-
-const HOME_CATEGORIES = [
-  {
-    title: 'Shared 2BHK & 3BHKs',
-    sub: 'Living room + private room split',
-    bhk: '2bhk',
-    image: require('../../assets/hero-living.jpg'),
-  },
-  {
-    title: '1RK & 1BHK Spaces',
-    sub: 'Compact & quiet near campus',
-    bhk: '1bhk',
-    image: require('../../assets/hero-bedroom.jpg'),
-  },
-  {
-    title: 'Gated Societies',
-    sub: 'Furnished & verified complexes',
-    bhk: '',
-    image: require('../../assets/hero-building.jpg'),
-  },
-];
 
 const NEIGHBOURHOODS = [
   { slug: 'nerul', name: 'Nerul', hint: 'Terna & Station', image: require('../../assets/localities/nerul.jpg') },
@@ -52,6 +26,34 @@ const NEIGHBOURHOODS = [
   { slug: 'juinagar', name: 'Juinagar', hint: 'DY Patil Area', image: require('../../assets/localities/juinagar.jpg') },
 ];
 
+const PREVIEW_FLATMATES = [
+  {
+    id: 'preview-1',
+    name: 'Rohan Kulkarni',
+    subtitle: 'SDE • Looking in Seawoods / Nerul',
+    score: 94,
+    summary: 'Early riser, non-smoker, prefers quiet weeknights and a shared evening cook.',
+    budget: 'Budget ≤ ₹16,000',
+  },
+  {
+    id: 'preview-2',
+    name: 'Ananya Deshmukh',
+    subtitle: 'NMIMS Architecture • Kharghar',
+    score: 91,
+    summary: 'Vegetarian, tidy common spaces, looking for a sunlit room in a 2 BHK.',
+    budget: '₹13,500/mo share',
+  },
+];
+
+function getInitials(name: string): string {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('');
+}
+
 export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
@@ -60,8 +62,10 @@ export default function HomeScreen() {
   const [selectedLocality, setSelectedLocality] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBhk, setSelectedBhk] = useState('');
-  const [under25k, setUnder25k] = useState(false);
+  const [selectedFurnishing, setSelectedFurnishing] = useState('');
+  const [under20k, setUnder20k] = useState(false);
   const [featured, setFeatured] = useState<PropertyItem[]>([]);
+  const [liveMatches, setLiveMatches] = useState<SeekerCard[] | null>(null);
 
   useEffect(() => {
     fetchProperties()
@@ -69,11 +73,21 @@ export default function HomeScreen() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (user && (user.role === 'seeker' || user.role === 'admin')) {
+      discoverFlatmates()
+        .then((res) => setLiveMatches(res.results.slice(0, 2)))
+        .catch(() => setLiveMatches([]));
+    } else {
+      setLiveMatches(null);
+    }
+  }, [user]);
+
   const openFilterSearch = () => {
     const params: Record<string, string> = {};
     if (selectedLocality) params.locality = selectedLocality;
     if (selectedBhk) params.bhk_type = selectedBhk;
-    if (under25k) params.max_rent = '25000';
+    if (under20k) params.max_rent = '20000';
     if (searchQuery.trim()) params.q = searchQuery.trim();
     router.push({ pathname: '/flats', params });
   };
@@ -82,7 +96,7 @@ export default function HomeScreen() {
     const fallbackPrompt = [
       selectedBhk ? `${selectedBhk.toUpperCase()} flat` : '2BHK flat',
       selectedLocality ? `in ${selectedLocality.replace('-', ' ')}` : 'in Nerul or Seawoods',
-      under25k ? 'under ₹25000 total' : 'budget ₹10000 per person',
+      under20k ? 'under ₹20000 total' : 'budget ₹10000 per person',
       searchQuery.trim(),
     ]
       .filter(Boolean)
@@ -102,7 +116,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        {/* 1. Context Top Bar */}
+        {/* Top App Bar */}
         <View style={styles.topBar}>
           <Image
             source={require('../../assets/logo-horizontal.png')}
@@ -125,17 +139,30 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <Text style={styles.kicker}>NAVI MUMBAI • ZERO BROKERAGE</Text>
-        <Text style={styles.title}>Find your flat or flatmate fast.</Text>
+        {/* 1. Navi Mumbai Aerial Hero + Floating Search Card */}
+        <View style={styles.heroBanner}>
+          <Image
+            source={require('../../assets/navi-mumbai-hero.jpg')}
+            style={styles.heroImg}
+            resizeMode="cover"
+          />
+          <View style={styles.heroScrim} />
+          <View style={styles.heroCopy}>
+            <Text style={styles.heroTitle}>Find your flat or flatmate, without brokerage.</Text>
+            <Text style={styles.heroSub}>
+              Verified owner homes and habit-matched flatmates across Navi Mumbai — with true
+              all-in monthly costs upfront.
+            </Text>
+          </View>
+        </View>
 
-        {/* 2. Intent Switcher + Unified Search Widget */}
-        <View style={styles.searchShell}>
+        <View style={styles.searchCard}>
           <View style={styles.tabsRow}>
             {(
               [
                 { key: 'flats', label: 'Find Flats' },
-                { key: 'flatmates', label: 'Flatmates' },
-                { key: 'owner', label: 'List Flat' },
+                { key: 'flatmates', label: 'Find Flatmates' },
+                { key: 'owner', label: 'List Your Flat' },
               ] as const
             ).map((tab) => {
               const active = intent === tab.key;
@@ -190,49 +217,79 @@ export default function HomeScreen() {
               </ScrollView>
 
               <View style={styles.inputRow}>
-                <Ionicons name="search" size={17} color={bhkColors.textSecondary} />
+                <Ionicons name="search" size={16} color={bhkColors.textSecondary} />
                 <TextInput
                   style={styles.searchInput}
                   value={searchQuery}
                   onChangeText={setSearchQuery}
-                  placeholder="Landmark, sector, or describe what you need..."
+                  placeholder="Try '2BHK near DY Patil Nerul under ₹18k'"
                   placeholderTextColor={bhkColors.textSecondary}
                   returnKeyType="search"
                   onSubmitEditing={openFilterSearch}
                 />
               </View>
 
-              <View style={styles.filterChipsWrap}>
-                {BHK_OPTIONS.map((opt) => {
-                  const active = selectedBhk === opt.value;
-                  return (
-                    <Pressable
-                      key={opt.value}
-                      style={[styles.filterChip, active && styles.filterChipActive]}
-                      onPress={() => setSelectedBhk(active ? '' : opt.value)}
-                    >
-                      <Text style={[styles.filterChipText, active && styles.filterChipTextActive]}>
-                        {opt.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.areaPillsRow}
+              >
                 <Pressable
-                  style={[styles.filterChip, under25k && styles.filterChipActive]}
-                  onPress={() => setUnder25k((v) => !v)}
+                  style={[styles.popChip, selectedBhk === '2bhk' && styles.popChipActive]}
+                  onPress={() => setSelectedBhk((p) => (p === '2bhk' ? '' : '2bhk'))}
                 >
-                  <Text style={[styles.filterChipText, under25k && styles.filterChipTextActive]}>
-                    ≤ ₹25k Flat
+                  <Text
+                    style={[styles.popChipText, selectedBhk === '2bhk' && styles.popChipTextActive]}
+                  >
+                    2 BHK
                   </Text>
                 </Pressable>
-              </View>
+                <Pressable
+                  style={[styles.popChip, selectedBhk === '1bhk' && styles.popChipActive]}
+                  onPress={() => setSelectedBhk((p) => (p === '1bhk' ? '' : '1bhk'))}
+                >
+                  <Text
+                    style={[styles.popChipText, selectedBhk === '1bhk' && styles.popChipTextActive]}
+                  >
+                    1 BHK
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={[
+                    styles.popChip,
+                    selectedFurnishing === 'fully_furnished' && styles.popChipActive,
+                  ]}
+                  onPress={() =>
+                    setSelectedFurnishing((p) =>
+                      p === 'fully_furnished' ? '' : 'fully_furnished'
+                    )
+                  }
+                >
+                  <Text
+                    style={[
+                      styles.popChipText,
+                      selectedFurnishing === 'fully_furnished' && styles.popChipTextActive,
+                    ]}
+                  >
+                    Fully Furnished
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={[styles.popChip, under20k && styles.popChipActive]}
+                  onPress={() => setUnder20k((v) => !v)}
+                >
+                  <Text style={[styles.popChipText, under20k && styles.popChipTextActive]}>
+                    Under ₹20,000
+                  </Text>
+                </Pressable>
+              </ScrollView>
 
               <View style={styles.ctaRow}>
+                <Pressable style={styles.aiOutlineBtn} onPress={openAiSearch}>
+                  <Text style={styles.aiOutlineText}>Ask AI</Text>
+                </Pressable>
                 <Pressable style={styles.searchBtn} onPress={openFilterSearch}>
                   <Text style={styles.ctaBtnText}>Search Flats</Text>
-                </Pressable>
-                <Pressable style={styles.aiBtn} onPress={openAiSearch}>
-                  <Text style={styles.ctaBtnText}>AI Match</Text>
                 </Pressable>
               </View>
             </View>
@@ -240,23 +297,24 @@ export default function HomeScreen() {
 
           {intent === 'flatmates' && (
             <View style={styles.searchBody}>
-              <Text style={styles.intentTitle}>Gender-Safe &amp; Habit Matched Flatmates</Text>
+              <Text style={styles.intentTitle}>Gender-Safe, Habit-Matched Flatmates</Text>
               <Text style={styles.intentDesc}>
-                Filter verified Navi Mumbai roommates by sleep schedule, cleanliness, food habits,
-                and college proximity.
+                Profiles scored on sleep schedule, cleanliness, dietary habits, and budget.
               </Text>
               <View style={styles.ctaRow}>
+                <Pressable
+                  style={styles.aiOutlineBtn}
+                  onPress={() => router.push(user ? '/(tabs)/profile' : '/auth')}
+                >
+                  <Text style={styles.aiOutlineText}>
+                    {user ? 'Edit Habits' : 'Set Habits'}
+                  </Text>
+                </Pressable>
                 <Pressable
                   style={styles.searchBtn}
                   onPress={() => router.push('/(tabs)/matches')}
                 >
                   <Text style={styles.ctaBtnText}>Browse Matches</Text>
-                </Pressable>
-                <Pressable
-                  style={styles.aiBtn}
-                  onPress={() => router.push(user ? '/(tabs)/profile' : '/auth')}
-                >
-                  <Text style={styles.ctaBtnText}>{user ? 'Edit Habits' : 'Set Habits'}</Text>
                 </Pressable>
               </View>
             </View>
@@ -264,10 +322,9 @@ export default function HomeScreen() {
 
           {intent === 'owner' && (
             <View style={styles.searchBody}>
-              <Text style={styles.intentTitle}>Post Your Property With Zero Commission</Text>
+              <Text style={styles.intentTitle}>Post Your Property With 0% Brokerage</Text>
               <Text style={styles.intentDesc}>
-                Add photos, set shared rent &amp; utilities transparently, and chat directly with
-                verified seekers.
+                Add photos, publish transparent monthly splits, and chat directly with seekers.
               </Text>
               <Pressable style={styles.searchBtn} onPress={openOwnerFlow}>
                 <Text style={styles.ctaBtnText}>
@@ -280,65 +337,184 @@ export default function HomeScreen() {
           )}
         </View>
 
-        {/* 3. Real Photo Browse-by-Setup Strip */}
+        {/* 2. Verified Zero-Brokerage Flats */}
         <View style={styles.sectionRow}>
-          <Text style={styles.sectionRowTitle}>Browse by home type</Text>
+          <View style={styles.sectionHeadCopy}>
+            <Text style={styles.sectionRowTitle}>Verified zero-brokerage flats</Text>
+            <Text style={styles.sectionRowSub}>
+              Rent, Wi-Fi, and maid split calculated per person.
+            </Text>
+          </View>
           <Pressable onPress={() => router.push('/flats')}>
-            <Text style={styles.seeAllText}>All flats</Text>
+            <Text style={styles.seeAllText}>View all</Text>
           </Pressable>
         </View>
+
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.horizontalRow}>
-            {HOME_CATEGORIES.map((cat) => (
-              <Pressable
-                key={cat.title}
-                style={styles.catCard}
-                onPress={() =>
-                  router.push(
-                    cat.bhk
-                      ? { pathname: '/flats', params: { bhk_type: cat.bhk } }
-                      : '/flats'
-                  )
-                }
-              >
-                <Image source={cat.image} style={styles.catImg} />
-                <View style={styles.catBody}>
-                  <Text style={styles.catTitle}>{cat.title}</Text>
-                  <Text style={styles.catSub}>{cat.sub}</Text>
-                </View>
-              </Pressable>
-            ))}
+            {featured.map((item, idx) => {
+              const primary = item.images.find((i) => i.is_primary) || item.images[0];
+              const fallback =
+                idx % 2 === 0
+                  ? require('../../assets/hero-living.jpg')
+                  : require('../../assets/hero-bedroom.jpg');
+              return (
+                <Pressable
+                  key={item.id}
+                  style={styles.featuredCard}
+                  onPress={() => router.push(`/flats/${item.id}`)}
+                >
+                  <Image
+                    source={primary ? { uri: primary.image_url } : fallback}
+                    style={styles.featuredImg}
+                  />
+                  <View style={styles.featuredBody}>
+                    <View style={styles.featuredMetaTop}>
+                      <View style={styles.zeroBadge}>
+                        <Text style={styles.zeroBadgeText}>0% Brokerage</Text>
+                      </View>
+                      <Text style={styles.featuredLoc}>{item.locality.name}</Text>
+                    </View>
+                    <Text style={styles.featuredTitle} numberOfLines={1}>
+                      {formatBhkLabel(item.bhk_type)} in {item.locality.name}
+                    </Text>
+                    <Text style={styles.featuredMeta} numberOfLines={1}>
+                      {formatFurnishingLabel(item.furnishing_status)} •{' '}
+                      {item.nearby_landmark || item.display_address}
+                    </Text>
+                    <View style={styles.featuredPriceRow}>
+                      <Text style={styles.featuredPrice}>
+                        {formatINR(item.cost_summary.monthly_rent_share)}/mo
+                      </Text>
+                      <Text style={styles.featuredAllIn}>
+                        All-in {formatINR(item.cost_summary.total_estimated_monthly_per_person)}
+                      </Text>
+                    </View>
+                  </View>
+                </Pressable>
+              );
+            })}
           </View>
         </ScrollView>
 
-        {/* 4. Clean Split Cards for Flatmates & Direct Owner Listing */}
-        <View style={styles.splitRow}>
-          <Pressable style={styles.splitCard} onPress={() => router.push('/(tabs)/matches')}>
-            <View style={styles.splitCopy}>
-              <Text style={styles.splitTitle}>Looking for a flatmate?</Text>
-              <Text style={styles.splitSub}>
-                Habit-scored, gender-safe roommate matches near your college or office.
-              </Text>
-            </View>
-            <Text style={styles.splitLinkNavy}>Matches →</Text>
-          </Pressable>
-
-          <Pressable style={styles.splitCard} onPress={openOwnerFlow}>
-            <View style={styles.splitCopy}>
-              <Text style={styles.splitTitle}>Have a vacant room or flat?</Text>
-              <Text style={styles.splitSub}>
-                List directly with transparent rent split and zero brokerage.
-              </Text>
-            </View>
-            <Text style={styles.splitLinkOrange}>List Flat →</Text>
+        {/* 3. Habit-Matched Flatmates */}
+        <View style={styles.sectionRow}>
+          <View style={styles.sectionHeadCopy}>
+            <Text style={styles.sectionRowTitle}>Habit-matched flatmates</Text>
+            <Text style={styles.sectionRowSub}>
+              Gender-safe profiles scored on sleep, food, and tidy habits.
+            </Text>
+          </View>
+          <Pressable onPress={() => router.push('/(tabs)/matches')}>
+            <Text style={styles.seeAllText}>Matches</Text>
           </Pressable>
         </View>
 
-        {/* 5. Explore Navi Mumbai Neighbourhoods */}
+        <View style={styles.mateStack}>
+          {liveMatches !== null ? (
+            liveMatches.length > 0 ? (
+              liveMatches.map((mate) => (
+                <Pressable
+                  key={mate.id}
+                  style={styles.mateCard}
+                  onPress={() => router.push('/(tabs)/matches')}
+                >
+                  <View style={styles.mateTop}>
+                    <View style={styles.matePerson}>
+                      {mate.avatar_url ? (
+                        <Image source={{ uri: mate.avatar_url }} style={styles.mateAvatar} />
+                      ) : (
+                        <View style={styles.mateInitials}>
+                          <Text style={styles.mateInitialsText}>
+                            {getInitials(mate.full_name)}
+                          </Text>
+                        </View>
+                      )}
+                      <View style={styles.mateNameWrap}>
+                        <Text style={styles.mateName}>{mate.full_name}</Text>
+                        <Text style={styles.mateSub} numberOfLines={1}>
+                          {mate.occupation || 'Verified Seeker'}
+                          {mate.preferred_localities.length > 0
+                            ? ` • ${mate.preferred_localities.slice(0, 2).join(', ')}`
+                            : ''}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={styles.matchPill}>
+                      <Text style={styles.matchPillText}>
+                        {Math.round(mate.compatibility.score)}% match
+                      </Text>
+                    </View>
+                  </View>
+                  <Text style={styles.mateBio} numberOfLines={2}>
+                    {mate.bio ||
+                      mate.compatibility.why_you_match[0] ||
+                      mate.lifestyle_tags.slice(0, 3).join(' • ') ||
+                      'Verified lifestyle profile ready to match.'}
+                  </Text>
+                  <View style={styles.mateFoot}>
+                    <Text style={styles.mateBudget}>
+                      {mate.monthly_budget_max
+                        ? `Budget ≤ ${formatINR(mate.monthly_budget_max)}`
+                        : 'Flexible budget'}
+                    </Text>
+                    <Text style={styles.sayHelloText}>Say hello</Text>
+                  </View>
+                </Pressable>
+              ))
+            ) : (
+              <Pressable
+                style={styles.mateCard}
+                onPress={() => router.push('/(tabs)/profile')}
+              >
+                <Text style={styles.mateName}>Unlock personalized flatmate matches</Text>
+                <Text style={styles.mateBio}>
+                  Set your sleep, cleanliness, and food habits in your profile to get matched.
+                </Text>
+              </Pressable>
+            )
+          ) : (
+            PREVIEW_FLATMATES.map((mate) => (
+              <Pressable
+                key={mate.id}
+                style={styles.mateCard}
+                onPress={() => router.push('/(tabs)/matches')}
+              >
+                <View style={styles.mateTop}>
+                  <View style={styles.matePerson}>
+                    <View style={styles.mateInitials}>
+                      <Text style={styles.mateInitialsText}>{getInitials(mate.name)}</Text>
+                    </View>
+                    <View style={styles.mateNameWrap}>
+                      <Text style={styles.mateName}>{mate.name}</Text>
+                      <Text style={styles.mateSub} numberOfLines={1}>
+                        {mate.subtitle}
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={styles.matchPill}>
+                    <Text style={styles.matchPillText}>{mate.score}% match</Text>
+                  </View>
+                </View>
+                <Text style={styles.mateBio} numberOfLines={2}>
+                  {mate.summary}
+                </Text>
+                <View style={styles.mateFoot}>
+                  <Text style={styles.mateBudget}>{mate.budget}</Text>
+                  <Text style={styles.sayHelloText}>Say hello</Text>
+                </View>
+              </Pressable>
+            ))
+          )}
+        </View>
+
+        {/* 4. Explore Neighbourhoods */}
         <View style={styles.sectionRow}>
-          <Text style={styles.sectionRowTitle}>Explore neighbourhoods</Text>
+          <View style={styles.sectionHeadCopy}>
+            <Text style={styles.sectionRowTitle}>Explore Navi Mumbai neighbourhoods</Text>
+          </View>
           <Pressable onPress={() => router.push('/flats')}>
-            <Text style={styles.seeAllText}>View all</Text>
+            <Text style={styles.seeAllText}>All areas</Text>
           </Pressable>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -361,57 +537,19 @@ export default function HomeScreen() {
           </View>
         </ScrollView>
 
-        {/* 6. Recently Confirmed Verified Flats */}
-        {featured.length > 0 && (
-          <>
-            <View style={styles.sectionRow}>
-              <Text style={styles.sectionRowTitle}>Recently confirmed homes</Text>
-              <Pressable onPress={() => router.push('/flats')}>
-                <Text style={styles.seeAllText}>See all</Text>
-              </Pressable>
-            </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View style={styles.horizontalRow}>
-                {featured.map((item) => {
-                  const primary = item.images.find((i) => i.is_primary) || item.images[0];
-                  return (
-                    <Pressable
-                      key={item.id}
-                      style={styles.featuredCard}
-                      onPress={() => router.push(`/flats/${item.id}`)}
-                    >
-                      <View style={styles.featuredMedia}>
-                        {primary ? (
-                          <Image source={{ uri: primary.image_url }} style={styles.featuredImg} />
-                        ) : (
-                          <View style={styles.featuredPlaceholder}>
-                            <Text style={styles.localityHint}>{item.locality.name}</Text>
-                          </View>
-                        )}
-                        {item.is_verified && (
-                          <View style={styles.verifiedTag}>
-                            <Text style={styles.verifiedTagText}>Verified</Text>
-                          </View>
-                        )}
-                      </View>
-                      <View style={styles.featuredBody}>
-                        <Text style={styles.featuredTitle} numberOfLines={1}>
-                          {formatBhkLabel(item.bhk_type)} • {item.locality.name}
-                        </Text>
-                        <Text style={styles.featuredPrice}>
-                          {formatINR(item.cost_summary.monthly_rent_share)}/person
-                        </Text>
-                        <Text style={styles.featuredMeta} numberOfLines={1}>
-                          {item.nearby_landmark || item.display_address}
-                        </Text>
-                      </View>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </ScrollView>
-          </>
-        )}
+        {/* 5. Deep Navy Bottom Value Banner */}
+        <Pressable style={styles.bottomBanner} onPress={() => router.push('/flats')}>
+          <Text style={styles.bottomBannerTitle}>
+            Save a full month&apos;s brokerage, every time.
+          </Text>
+          <Text style={styles.bottomBannerSub}>
+            Every BHK home splits rent, deposit, Wi-Fi, electricity, and maid share per person
+            before you even message the owner.
+          </Text>
+          <View style={styles.bottomBannerBtn}>
+            <Text style={styles.ctaBtnText}>Explore Verified Homes →</Text>
+          </View>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
@@ -424,9 +562,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: 12,
   },
-  logoImg: { width: 96, height: 29 },
+  logoImg: { width: 92, height: 28 },
   topRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   cityPill: {
     flexDirection: 'row',
@@ -450,66 +588,87 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  kicker: {
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1,
-    color: bhkColors.primary,
-    marginBottom: 4,
+  heroBanner: {
+    height: 218,
+    borderRadius: 16,
+    overflow: 'hidden',
+    backgroundColor: '#0F2442',
+    justifyContent: 'center',
+    paddingHorizontal: 18,
+    paddingBottom: 24,
   },
-  title: {
-    fontSize: 23,
-    lineHeight: 28,
+  heroImg: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+  },
+  heroScrim: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(11, 23, 41, 0.56)',
+  },
+  heroCopy: {
+    gap: 6,
+    maxWidth: 280,
+  },
+  heroTitle: {
+    fontSize: 22,
+    lineHeight: 26,
     fontWeight: '800',
-    color: bhkColors.textPrimary,
-    marginBottom: 14,
+    color: '#FFFFFF',
   },
-  searchShell: {
+  heroSub: {
+    fontSize: 12,
+    lineHeight: 17,
+    color: 'rgba(255, 255, 255, 0.88)',
+  },
+  searchCard: {
+    marginTop: -26,
+    marginHorizontal: 6,
     backgroundColor: bhkColors.surface,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: bhkColors.border,
-    overflow: 'hidden',
+    padding: 12,
+    gap: 11,
     shadowColor: '#0F2442',
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    shadowOpacity: 0.1,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 4,
   },
   tabsRow: {
     flexDirection: 'row',
     backgroundColor: bhkColors.surfaceCard,
-    borderBottomWidth: 1,
-    borderBottomColor: bhkColors.border,
+    borderRadius: 9,
+    padding: 3,
+    gap: 3,
   },
   tabBtn: {
     flex: 1,
-    paddingVertical: 11,
+    paddingVertical: 7,
+    borderRadius: 7,
     alignItems: 'center',
-    borderBottomWidth: 3,
-    borderBottomColor: 'transparent',
   },
   tabBtnActive: {
     backgroundColor: bhkColors.surface,
-    borderBottomColor: bhkColors.primary,
+    shadowColor: '#0F2442',
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
   },
-  tabText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: bhkColors.textSecondary,
-  },
-  tabTextActive: {
-    color: bhkColors.textPrimary,
-    fontWeight: '700',
-  },
-  searchBody: {
-    padding: 14,
-    gap: 11,
-  },
-  areaPillsRow: {
-    flexDirection: 'row',
-    gap: 6,
-  },
+  tabText: { fontSize: 12, fontWeight: '600', color: bhkColors.textSecondary },
+  tabTextActive: { color: bhkColors.textPrimary, fontWeight: '700' },
+  searchBody: { gap: 10 },
+  areaPillsRow: { flexDirection: 'row', gap: 6 },
   areaPill: {
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -522,14 +681,8 @@ const styles = StyleSheet.create({
     backgroundColor: bhkColors.textPrimary,
     borderColor: bhkColors.textPrimary,
   },
-  areaPillText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: bhkColors.textSecondary,
-  },
-  areaPillTextActive: {
-    color: bhkColors.onPrimary,
-  },
+  areaPillText: { fontSize: 11, fontWeight: '600', color: bhkColors.textSecondary },
+  areaPillTextActive: { color: bhkColors.onPrimary },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -547,114 +700,136 @@ const styles = StyleSheet.create({
     color: bhkColors.textPrimary,
     paddingVertical: 0,
   },
-  filterChipsWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 7,
-  },
-  filterChip: {
+  popChip: {
     borderWidth: 1,
     borderColor: bhkColors.border,
     backgroundColor: bhkColors.surface,
-    borderRadius: 6,
-    paddingHorizontal: 10,
+    borderRadius: 999,
+    paddingHorizontal: 11,
     paddingVertical: 5,
   },
-  filterChipActive: {
-    backgroundColor: bhkColors.primary,
+  popChipActive: {
+    backgroundColor: bhkColors.primarySoft,
     borderColor: bhkColors.primary,
   },
-  filterChipText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: bhkColors.textPrimary,
+  popChipText: { fontSize: 11, fontWeight: '600', color: bhkColors.textSecondary },
+  popChipTextActive: { color: bhkColors.primary },
+  ctaRow: { flexDirection: 'row', gap: 8 },
+  aiOutlineBtn: {
+    flex: 0.75,
+    backgroundColor: bhkColors.surface,
+    borderWidth: 1,
+    borderColor: bhkColors.border,
+    borderRadius: 8,
+    paddingVertical: 11,
+    alignItems: 'center',
   },
-  filterChipTextActive: {
-    color: bhkColors.onPrimary,
-  },
-  ctaRow: {
-    flexDirection: 'row',
-    gap: 9,
-  },
+  aiOutlineText: { color: bhkColors.textPrimary, fontSize: 13, fontWeight: '700' },
   searchBtn: {
-    flex: 1.25,
+    flex: 1.35,
     backgroundColor: bhkColors.primary,
     borderRadius: 8,
-    paddingVertical: 12,
+    paddingVertical: 11,
     alignItems: 'center',
   },
-  aiBtn: {
-    flex: 1,
-    backgroundColor: bhkColors.textPrimary,
-    borderRadius: 8,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  ctaBtnText: {
-    color: bhkColors.onPrimary,
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  intentTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: bhkColors.textPrimary,
-  },
-  intentDesc: {
-    fontSize: 13,
-    lineHeight: 19,
-    color: bhkColors.textSecondary,
-  },
+  ctaBtnText: { color: bhkColors.onPrimary, fontSize: 13, fontWeight: '700' },
+  intentTitle: { fontSize: 14, fontWeight: '700', color: bhkColors.textPrimary },
+  intentDesc: { fontSize: 12, lineHeight: 18, color: bhkColors.textSecondary },
   sectionRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
+    gap: 10,
     marginTop: 22,
     marginBottom: 10,
   },
-  sectionRowTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: bhkColors.textPrimary,
-  },
+  sectionHeadCopy: { flex: 1, gap: 2 },
+  sectionRowTitle: { fontSize: 16, fontWeight: '700', color: bhkColors.textPrimary },
+  sectionRowSub: { fontSize: 12, color: bhkColors.textSecondary },
   seeAllText: { fontSize: 12, fontWeight: '700', color: bhkColors.primary },
   horizontalRow: { flexDirection: 'row', gap: 11 },
-  catCard: {
-    width: 196,
+  featuredCard: {
+    width: 232,
     backgroundColor: bhkColors.surface,
     borderWidth: 1,
     borderColor: bhkColors.border,
-    borderRadius: 12,
+    borderRadius: 14,
     overflow: 'hidden',
   },
-  catImg: {
-    width: '100%',
-    height: 112,
-    backgroundColor: bhkColors.surfaceMuted,
-  },
-  catBody: { padding: 10, gap: 2 },
-  catTitle: { fontSize: 13, fontWeight: '700', color: bhkColors.textPrimary },
-  catSub: { fontSize: 11, color: bhkColors.textSecondary },
-  splitRow: {
-    marginTop: 18,
-    gap: 10,
-  },
-  splitCard: {
-    backgroundColor: bhkColors.surfaceCard,
-    borderWidth: 1,
-    borderColor: bhkColors.border,
-    borderRadius: 12,
-    padding: 14,
+  featuredImg: { width: '100%', height: 132, backgroundColor: bhkColors.surfaceMuted },
+  featuredBody: { padding: 12, gap: 4 },
+  featuredMetaTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
   },
-  splitCopy: { flex: 1, gap: 3 },
-  splitTitle: { fontSize: 14, fontWeight: '700', color: bhkColors.textPrimary },
-  splitSub: { fontSize: 12, lineHeight: 17, color: bhkColors.textSecondary },
-  splitLinkNavy: { fontSize: 12, fontWeight: '700', color: bhkColors.textPrimary },
-  splitLinkOrange: { fontSize: 12, fontWeight: '700', color: bhkColors.primary },
+  zeroBadge: {
+    backgroundColor: bhkColors.verifiedBg,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 999,
+  },
+  zeroBadgeText: { fontSize: 10, fontWeight: '700', color: bhkColors.verifiedText },
+  featuredLoc: { fontSize: 11, color: bhkColors.textSecondary },
+  featuredTitle: { fontSize: 14, fontWeight: '700', color: bhkColors.textPrimary },
+  featuredMeta: { fontSize: 11, color: bhkColors.textSecondary },
+  featuredPriceRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    borderTopColor: bhkColors.border,
+    paddingTop: 8,
+    marginTop: 4,
+  },
+  featuredPrice: { fontSize: 15, fontWeight: '700', color: bhkColors.primary },
+  featuredAllIn: { fontSize: 11, color: bhkColors.textSecondary },
+  mateStack: { gap: 10 },
+  mateCard: {
+    backgroundColor: bhkColors.surface,
+    borderWidth: 1,
+    borderColor: bhkColors.border,
+    borderRadius: 14,
+    padding: 13,
+    gap: 8,
+  },
+  mateTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  matePerson: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9 },
+  mateAvatar: { width: 34, height: 34, borderRadius: 17 },
+  mateInitials: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: bhkColors.calloutMatch,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mateInitialsText: { fontSize: 12, fontWeight: '700', color: bhkColors.textPrimary },
+  mateNameWrap: { flex: 1 },
+  mateName: { fontSize: 14, fontWeight: '700', color: bhkColors.textPrimary },
+  mateSub: { fontSize: 11, color: bhkColors.textSecondary },
+  matchPill: {
+    backgroundColor: bhkColors.verifiedBg,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  matchPillText: { fontSize: 11, fontWeight: '700', color: bhkColors.verifiedText },
+  mateBio: { fontSize: 12, lineHeight: 17, color: bhkColors.textSecondary },
+  mateFoot: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    borderTopColor: bhkColors.border,
+    paddingTop: 8,
+  },
+  mateBudget: { fontSize: 11, color: bhkColors.textSecondary },
+  sayHelloText: { fontSize: 12, fontWeight: '700', color: bhkColors.primary },
   localityCard: {
     backgroundColor: bhkColors.surface,
     borderWidth: 1,
@@ -668,38 +843,24 @@ const styles = StyleSheet.create({
     height: 88,
     backgroundColor: bhkColors.surfaceMuted,
   },
-  localityBody: {
-    padding: 9,
-  },
+  localityBody: { padding: 9 },
   localityName: { fontSize: 13, fontWeight: '700', color: bhkColors.textPrimary },
   localityHint: { fontSize: 11, color: bhkColors.textSecondary, marginTop: 2 },
-  featuredCard: {
-    width: 224,
-    backgroundColor: bhkColors.surface,
-    borderWidth: 1,
-    borderColor: bhkColors.border,
-    borderRadius: 12,
-    overflow: 'hidden',
+  bottomBanner: {
+    marginTop: 24,
+    backgroundColor: '#0F2442',
+    borderRadius: 14,
+    padding: 18,
+    gap: 8,
   },
-  featuredMedia: {
-    height: 118,
-    backgroundColor: bhkColors.surfaceMuted,
-    position: 'relative',
+  bottomBannerTitle: { fontSize: 17, fontWeight: '700', color: '#FFFFFF' },
+  bottomBannerSub: { fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.8)' },
+  bottomBannerBtn: {
+    marginTop: 4,
+    alignSelf: 'flex-start',
+    backgroundColor: bhkColors.primary,
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
   },
-  featuredImg: { width: '100%', height: '100%' },
-  featuredPlaceholder: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  verifiedTag: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    backgroundColor: bhkColors.verifiedBg,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 5,
-  },
-  verifiedTagText: { fontSize: 10, fontWeight: '700', color: bhkColors.verifiedText },
-  featuredBody: { padding: 10, gap: 3 },
-  featuredTitle: { fontSize: 13, fontWeight: '700', color: bhkColors.textPrimary },
-  featuredPrice: { fontSize: 14, fontWeight: '700', color: bhkColors.primary },
-  featuredMeta: { fontSize: 11, color: bhkColors.textSecondary },
 });
