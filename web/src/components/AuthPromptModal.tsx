@@ -4,7 +4,7 @@ import logoHorizontal from '../assets/logo-horizontal.png';
 import { requestOtpChallenge, type Gender } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
-export function AuthPromptModal() {
+export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
   const { user, isLoading, login, loginWithOtp, register } = useAuth();
   const location = useLocation();
 
@@ -24,7 +24,7 @@ export function AuthPromptModal() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (isLoading || user || dismissed || location.pathname === '/auth') {
+  if (!ready || isLoading || user || dismissed || location.pathname === '/auth') {
     return null;
   }
 

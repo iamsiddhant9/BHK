@@ -15,7 +15,7 @@ import { requestOtpChallenge, type Gender } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { bhkColors } from '../theme/tokens';
 
-export function AuthPromptModal() {
+export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
   const { user, isLoading, login, loginWithOtp, register } = useAuth();
 
   const [dismissed, setDismissed] = useState(false);
@@ -34,7 +34,7 @@ export function AuthPromptModal() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const visible = !isLoading && !user && !dismissed;
+  const visible = ready && !isLoading && !user && !dismissed;
 
   const handleRequestOtp = async () => {
     setError(null);

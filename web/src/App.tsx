@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthPromptModal } from './components/AuthPromptModal';
+import { BrandIntroOverlay } from './components/BrandIntroOverlay';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
@@ -14,10 +16,16 @@ import { ProfilePage } from './pages/ProfilePage';
 import { PropertyDetailPage } from './pages/PropertyDetailPage';
 
 export function App() {
+  const [introDone, setIntroDone] = useState<boolean>(() => {
+    if (typeof sessionStorage === 'undefined') return true;
+    return sessionStorage.getItem('bhk_intro_played') === '1';
+  });
+
   return (
     <AuthProvider>
       <BrowserRouter>
-        <AuthPromptModal />
+        {!introDone && <BrandIntroOverlay onFinish={() => setIntroDone(true)} />}
+        <AuthPromptModal ready={introDone} />
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<HomePage />} />
