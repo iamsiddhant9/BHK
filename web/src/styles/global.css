@@ -736,49 +736,47 @@ select {
   white-space: nowrap;
 }
 
-.bhk-ref-chips {
+.bhk-ref-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bhk-ref-filter-selects {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
 }
 
-.bhk-ref-popular-label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--bhk-text-muted);
-  margin-right: 2px;
-}
-
-.bhk-ref-chip {
-  appearance: none;
+.bhk-ref-filter-select {
   border: 1px solid var(--bhk-border);
   background-color: var(--bhk-surface);
-  color: var(--bhk-text-secondary);
-  border-radius: 999px;
-  padding: 5px 12px;
+  color: var(--bhk-text-primary);
+  border-radius: 6px;
+  padding: 6px 10px;
   font-size: 12px;
   font-weight: 500;
+  outline: none;
   cursor: pointer;
 }
 
-.bhk-ref-chip:hover {
+.bhk-ref-filter-select:focus {
   border-color: var(--bhk-primary);
-  color: var(--bhk-text-primary);
 }
 
-.bhk-ref-chip.active {
-  background-color: var(--bhk-primary-soft);
-  border-color: var(--bhk-primary);
+.bhk-ref-all-link {
+  font-size: 12px;
+  font-weight: 700;
   color: var(--bhk-primary);
-  font-weight: 600;
+  white-space: nowrap;
 }
 
-.bhk-ref-chip-link {
-  color: var(--bhk-primary);
-  border-color: rgba(230, 90, 36, 0.35);
-  background-color: var(--bhk-primary-soft);
-  font-weight: 600;
+.bhk-ref-all-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .bhk-ref-intent-body {
@@ -999,26 +997,22 @@ select {
   }
 
   .bhk-ref-hero-banner {
-    min-height: 265px;
+    min-height: 360px;
     border-radius: 18px;
-    padding: 28px 22px 76px;
-  }
-
-  .bhk-ref-hero-img {
-    object-position: 62% 44%;
+    padding: 28px 22px 86px;
   }
 
   .bhk-ref-hero-scrim {
     background: linear-gradient(
-      90deg,
-      rgba(16, 14, 12, 0.72) 0%,
-      rgba(16, 14, 12, 0.36) 58%,
-      rgba(16, 14, 12, 0.08) 100%
+      0deg,
+      rgba(16, 14, 12, 0.84) 0%,
+      rgba(16, 14, 12, 0.34) 56%,
+      rgba(16, 14, 12, 0) 100%
     );
   }
 
   .bhk-ref-hero-copy h1 {
-    font-size: 28px;
+    font-size: 32px;
   }
 
   .bhk-ref-search-card {

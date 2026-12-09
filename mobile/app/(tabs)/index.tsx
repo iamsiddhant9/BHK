@@ -40,7 +40,6 @@ export default function HomeScreen() {
   const [selectedLocality, setSelectedLocality] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBhk, setSelectedBhk] = useState('');
-  const [selectedFurnishing, setSelectedFurnishing] = useState('');
   const [under20k, setUnder20k] = useState(false);
   const [featured, setFeatured] = useState<PropertyItem[]>([]);
   const [introReady, setIntroReady] = useState(isIntroFinished);
@@ -137,7 +136,9 @@ export default function HomeScreen() {
             style={styles.heroImg}
             resizeMode="cover"
           />
-          <View style={styles.heroScrim} />
+          <View style={styles.heroScrimSoft} />
+          <View style={styles.heroScrimMid} />
+          <View style={styles.heroScrimDeep} />
           <View style={styles.heroCopy}>
             <Text style={styles.heroTitle}>
               {typedHeadline}
@@ -222,68 +223,38 @@ export default function HomeScreen() {
                 />
               </View>
 
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.areaPillsRow}
-              >
+              <View style={styles.filterControlRow}>
+                <View style={styles.bhkSegment}>
+                  {[
+                    { value: '', label: 'Any' },
+                    { value: '1bhk', label: '1BHK' },
+                    { value: '2bhk', label: '2BHK' },
+                    { value: '3bhk', label: '3BHK' },
+                  ].map((opt) => {
+                    const active = selectedBhk === opt.value;
+                    return (
+                      <Pressable
+                        key={opt.label}
+                        style={[styles.bhkSegBtn, active && styles.bhkSegBtnActive]}
+                        onPress={() => setSelectedBhk(opt.value)}
+                      >
+                        <Text style={[styles.bhkSegText, active && styles.bhkSegTextActive]}>
+                          {opt.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+
                 <Pressable
-                  style={[styles.popChip, selectedBhk === '2bhk' && styles.popChipActive]}
-                  onPress={() => setSelectedBhk((p) => (p === '2bhk' ? '' : '2bhk'))}
-                >
-                  <Text
-                    style={[styles.popChipText, selectedBhk === '2bhk' && styles.popChipTextActive]}
-                  >
-                    2 BHK
-                  </Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.popChip, selectedBhk === '1bhk' && styles.popChipActive]}
-                  onPress={() => setSelectedBhk((p) => (p === '1bhk' ? '' : '1bhk'))}
-                >
-                  <Text
-                    style={[styles.popChipText, selectedBhk === '1bhk' && styles.popChipTextActive]}
-                  >
-                    1 BHK
-                  </Text>
-                </Pressable>
-                <Pressable
-                  style={[
-                    styles.popChip,
-                    selectedFurnishing === 'fully_furnished' && styles.popChipActive,
-                  ]}
-                  onPress={() =>
-                    setSelectedFurnishing((p) =>
-                      p === 'fully_furnished' ? '' : 'fully_furnished'
-                    )
-                  }
-                >
-                  <Text
-                    style={[
-                      styles.popChipText,
-                      selectedFurnishing === 'fully_furnished' && styles.popChipTextActive,
-                    ]}
-                  >
-                    Fully Furnished
-                  </Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.popChip, under20k && styles.popChipActive]}
+                  style={[styles.budgetBoxBtn, under20k && styles.budgetBoxBtnActive]}
                   onPress={() => setUnder20k((v) => !v)}
                 >
-                  <Text style={[styles.popChipText, under20k && styles.popChipTextActive]}>
-                    Under ₹20,000
+                  <Text style={[styles.budgetBoxText, under20k && styles.budgetBoxTextActive]}>
+                    ≤ ₹20k
                   </Text>
                 </Pressable>
-                <Pressable
-                  style={[styles.popChip, styles.popChipActive]}
-                  onPress={() => router.push('/flats')}
-                >
-                  <Text style={[styles.popChipText, styles.popChipTextActive]}>
-                    View all flats →
-                  </Text>
-                </Pressable>
-              </ScrollView>
+              </View>
 
               <View style={styles.ctaRow}>
                 <Pressable style={styles.aiOutlineBtn} onPress={openAiSearch}>
@@ -293,6 +264,10 @@ export default function HomeScreen() {
                   <Text style={styles.ctaBtnText}>Search Flats</Text>
                 </Pressable>
               </View>
+
+              <Pressable style={styles.browseAllInline} onPress={() => router.push('/flats')}>
+                <Text style={styles.browseAllInlineText}>View all verified flats →</Text>
+              </Pressable>
             </View>
           )}
 
@@ -474,8 +449,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heroBanner: {
-    height: 236,
-    borderRadius: 18,
+    height: 316,
+    borderRadius: 20,
     overflow: 'hidden',
     backgroundColor: '#161514',
     justifyContent: 'flex-end',
@@ -487,24 +462,40 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
   },
-  heroScrim: {
+  heroScrimSoft: {
     position: 'absolute',
-    top: 0,
     right: 0,
     bottom: 0,
     left: 0,
+    height: '64%',
+    backgroundColor: 'rgba(16, 14, 12, 0.22)',
+  },
+  heroScrimMid: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    left: 0,
+    height: '46%',
     backgroundColor: 'rgba(16, 14, 12, 0.34)',
   },
+  heroScrimDeep: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    left: 0,
+    height: '30%',
+    backgroundColor: 'rgba(16, 14, 12, 0.42)',
+  },
   heroCopy: {
-    gap: 5,
-    maxWidth: 310,
+    gap: 6,
+    maxWidth: 320,
     paddingHorizontal: 18,
-    paddingBottom: 38,
+    paddingBottom: 42,
   },
   heroTitle: {
-    minHeight: 58,
-    fontSize: 25,
-    lineHeight: 29,
+    minHeight: 66,
+    fontSize: 28,
+    lineHeight: 32,
     fontWeight: '800',
     color: '#FFFFFF',
     textShadowColor: 'rgba(0, 0, 0, 0.35)',
@@ -587,20 +578,53 @@ const styles = StyleSheet.create({
     color: bhkColors.textPrimary,
     paddingVertical: 0,
   },
-  popChip: {
+  filterControlRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  bhkSegment: {
+    flex: 1,
+    flexDirection: 'row',
+    borderWidth: 1,
+    borderColor: bhkColors.border,
+    borderRadius: 6,
+    backgroundColor: bhkColors.surfaceCard,
+    overflow: 'hidden',
+  },
+  bhkSegBtn: {
+    flex: 1,
+    paddingVertical: 7,
+    alignItems: 'center',
+  },
+  bhkSegBtnActive: {
+    backgroundColor: bhkColors.surface,
+  },
+  bhkSegText: { fontSize: 12, fontWeight: '500', color: bhkColors.textSecondary },
+  bhkSegTextActive: { color: bhkColors.textPrimary, fontWeight: '700' },
+  budgetBoxBtn: {
     borderWidth: 1,
     borderColor: bhkColors.border,
     backgroundColor: bhkColors.surface,
-    borderRadius: 999,
+    borderRadius: 6,
     paddingHorizontal: 11,
-    paddingVertical: 5,
+    paddingVertical: 7,
   },
-  popChipActive: {
+  budgetBoxBtnActive: {
     backgroundColor: bhkColors.primarySoft,
     borderColor: bhkColors.primary,
   },
-  popChipText: { fontSize: 11, fontWeight: '600', color: bhkColors.textSecondary },
-  popChipTextActive: { color: bhkColors.primary },
+  budgetBoxText: { fontSize: 12, fontWeight: '600', color: bhkColors.textSecondary },
+  budgetBoxTextActive: { color: bhkColors.primary },
+  browseAllInline: {
+    alignSelf: 'flex-end',
+    paddingTop: 2,
+  },
+  browseAllInlineText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: bhkColors.primary,
+  },
   ctaRow: { flexDirection: 'row', gap: 8 },
   aiOutlineBtn: {
     flex: 0.75,

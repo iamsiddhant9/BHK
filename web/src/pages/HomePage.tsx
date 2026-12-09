@@ -85,7 +85,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBhk, setSelectedBhk] = useState('');
   const [selectedFurnishing, setSelectedFurnishing] = useState('');
-  const [under20k, setUnder20k] = useState(false);
+  const [maxRent, setMaxRent] = useState('');
   const [featuredFlats, setFeaturedFlats] = useState<PropertyItem[]>([]);
 
   useEffect(() => {
@@ -102,7 +102,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
     if (locality) params.set('locality', locality);
     if (selectedBhk) params.set('bhk_type', selectedBhk);
     if (selectedFurnishing) params.set('furnishing_status', selectedFurnishing);
-    if (under20k) params.set('max_rent', '20000');
+    if (maxRent) params.set('max_rent', maxRent);
     if (searchQuery.trim()) params.set('q', searchQuery.trim());
     const qs = params.toString();
     navigate(qs ? `/flats?${qs}` : '/flats');
@@ -112,17 +112,13 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
     const fallbackPrompt = [
       selectedBhk ? `${selectedBhk.toUpperCase()} flat` : '2BHK flat',
       locality ? `in ${locality.replace('-', ' ')}` : 'in Nerul or Seawoods',
-      under20k ? 'under ₹20000 total' : 'budget ₹10000 per person',
+      maxRent ? `under ₹${maxRent} total` : 'budget ₹10000 per person',
       searchQuery.trim(),
     ]
       .filter(Boolean)
       .join(' ');
     const q = searchQuery.trim().length >= 4 ? searchQuery.trim() : fallbackPrompt;
     navigate(`/flats?ai=1&q=${encodeURIComponent(q)}`);
-  };
-
-  const handleLandmarkChip = () => {
-    navigate('/flats?locality=nerul&q=DY+Patil');
   };
 
   return (
@@ -234,46 +230,56 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                 </div>
               </div>
 
-              <div className="bhk-ref-chips">
-                <span className="bhk-ref-popular-label">Popular:</span>
-                <button
-                  type="button"
-                  className={`bhk-ref-chip ${selectedBhk === '2bhk' ? 'active' : ''}`}
-                  onClick={() => setSelectedBhk((p) => (p === '2bhk' ? '' : '2bhk'))}
-                >
-                  2 BHK
-                </button>
-                <button
-                  type="button"
-                  className={`bhk-ref-chip ${selectedBhk === '1bhk' ? 'active' : ''}`}
-                  onClick={() => setSelectedBhk((p) => (p === '1bhk' ? '' : '1bhk'))}
-                >
-                  1 BHK
-                </button>
-                <button
-                  type="button"
-                  className={`bhk-ref-chip ${
-                    selectedFurnishing === 'fully_furnished' ? 'active' : ''
-                  }`}
-                  onClick={() =>
-                    setSelectedFurnishing((p) =>
-                      p === 'fully_furnished' ? '' : 'fully_furnished'
-                    )
-                  }
-                >
-                  Fully Furnished
-                </button>
-                <button
-                  type="button"
-                  className={`bhk-ref-chip ${under20k ? 'active' : ''}`}
-                  onClick={() => setUnder20k((v) => !v)}
-                >
-                  Under ₹20,000
-                </button>
-                <button type="button" className="bhk-ref-chip" onClick={handleLandmarkChip}>
-                  Near DY Patil Nerul
-                </button>
-                <Link to="/flats" className="bhk-ref-chip bhk-ref-chip-link">
+              <div className="bhk-ref-filter-row">
+                <div className="bhk-ref-filter-selects">
+                  <label htmlFor="home-bhk-select" className="sr-only">
+                    BHK configuration
+                  </label>
+                  <select
+                    id="home-bhk-select"
+                    className="bhk-ref-filter-select"
+                    value={selectedBhk}
+                    onChange={(e) => setSelectedBhk(e.target.value)}
+                  >
+                    <option value="">Any BHK</option>
+                    <option value="1rk">1 RK</option>
+                    <option value="1bhk">1 BHK</option>
+                    <option value="2bhk">2 BHK</option>
+                    <option value="3bhk">3 BHK</option>
+                  </select>
+
+                  <label htmlFor="home-rent-select" className="sr-only">
+                    Max monthly rent
+                  </label>
+                  <select
+                    id="home-rent-select"
+                    className="bhk-ref-filter-select"
+                    value={maxRent}
+                    onChange={(e) => setMaxRent(e.target.value)}
+                  >
+                    <option value="">Any Budget</option>
+                    <option value="15000">Up to ₹15,000</option>
+                    <option value="20000">Up to ₹20,000</option>
+                    <option value="25000">Up to ₹25,000</option>
+                  </select>
+
+                  <label htmlFor="home-furnishing-select" className="sr-only">
+                    Furnishing status
+                  </label>
+                  <select
+                    id="home-furnishing-select"
+                    className="bhk-ref-filter-select"
+                    value={selectedFurnishing}
+                    onChange={(e) => setSelectedFurnishing(e.target.value)}
+                  >
+                    <option value="">Any Furnishing</option>
+                    <option value="fully_furnished">Fully Furnished</option>
+                    <option value="semi_furnished">Semi-Furnished</option>
+                    <option value="unfurnished">Unfurnished</option>
+                  </select>
+                </div>
+
+                <Link to="/flats" className="bhk-ref-all-link">
                   View all flats →
                 </Link>
               </div>
