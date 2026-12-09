@@ -3,7 +3,6 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { discoverFlatmates, type SeekerCard } from '../../src/api/flatmates';
 import {
   fetchProperties,
   formatBhkLabel,
@@ -26,34 +25,6 @@ const NEIGHBOURHOODS = [
   { slug: 'juinagar', name: 'Juinagar', hint: 'DY Patil Area', image: require('../../assets/localities/juinagar.jpg') },
 ];
 
-const PREVIEW_FLATMATES = [
-  {
-    id: 'preview-1',
-    name: 'Rohan Kulkarni',
-    subtitle: 'SDE • Looking in Seawoods / Nerul',
-    score: 94,
-    summary: 'Early riser, non-smoker, prefers quiet weeknights and a shared evening cook.',
-    budget: 'Budget ≤ ₹16,000',
-  },
-  {
-    id: 'preview-2',
-    name: 'Ananya Deshmukh',
-    subtitle: 'NMIMS Architecture • Kharghar',
-    score: 91,
-    summary: 'Vegetarian, tidy common spaces, looking for a sunlit room in a 2 BHK.',
-    budget: '₹13,500/mo share',
-  },
-];
-
-function getInitials(name: string): string {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() || '')
-    .join('');
-}
-
 export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
@@ -65,23 +36,12 @@ export default function HomeScreen() {
   const [selectedFurnishing, setSelectedFurnishing] = useState('');
   const [under20k, setUnder20k] = useState(false);
   const [featured, setFeatured] = useState<PropertyItem[]>([]);
-  const [liveMatches, setLiveMatches] = useState<SeekerCard[] | null>(null);
 
   useEffect(() => {
     fetchProperties()
       .then((res) => setFeatured(res.results.slice(0, 4)))
       .catch(() => {});
   }, []);
-
-  useEffect(() => {
-    if (user && (user.role === 'seeker' || user.role === 'admin')) {
-      discoverFlatmates()
-        .then((res) => setLiveMatches(res.results.slice(0, 2)))
-        .catch(() => setLiveMatches([]));
-    } else {
-      setLiveMatches(null);
-    }
-  }, [user]);
 
   const openFilterSearch = () => {
     const params: Record<string, string> = {};
@@ -152,8 +112,7 @@ export default function HomeScreen() {
               Find your space.{'\n'}Feel your place.
             </Text>
             <Text style={styles.heroSub}>
-              Verified owner homes and habit-matched flatmates across Navi Mumbai — with true
-              all-in monthly costs upfront.
+              Verified zero-brokerage homes and compatible flatmates across Navi Mumbai.
             </Text>
           </View>
         </View>
@@ -339,178 +298,66 @@ export default function HomeScreen() {
           )}
         </View>
 
-        {/* 2. Verified Zero-Brokerage Flats */}
-        <View style={styles.sectionRow}>
-          <View style={styles.sectionHeadCopy}>
-            <Text style={styles.sectionRowTitle}>Verified zero-brokerage flats</Text>
-            <Text style={styles.sectionRowSub}>
-              Rent, Wi-Fi, and maid split calculated per person.
-            </Text>
-          </View>
-          <Pressable onPress={() => router.push('/flats')}>
-            <Text style={styles.seeAllText}>View all</Text>
-          </Pressable>
-        </View>
+        {/* 2. Spacious Verified Homes */}
+        {featured.length > 0 && (
+          <>
+            <View style={styles.sectionRow}>
+              <View style={styles.sectionHeadCopy}>
+                <Text style={styles.sectionRowTitle}>Verified homes in Navi Mumbai</Text>
+                <Text style={styles.sectionRowSub}>
+                  Direct from owners, all-in costs split upfront
+                </Text>
+              </View>
+              <Pressable onPress={() => router.push('/flats')}>
+                <Text style={styles.seeAllText}>View all</Text>
+              </Pressable>
+            </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View style={styles.horizontalRow}>
-            {featured.map((item, idx) => {
-              const primary = item.images.find((i) => i.is_primary) || item.images[0];
-              const fallback =
-                idx % 2 === 0
-                  ? require('../../assets/hero-living.jpg')
-                  : require('../../assets/hero-bedroom.jpg');
-              return (
-                <Pressable
-                  key={item.id}
-                  style={styles.featuredCard}
-                  onPress={() => router.push(`/flats/${item.id}`)}
-                >
-                  <Image
-                    source={primary ? { uri: primary.image_url } : fallback}
-                    style={styles.featuredImg}
-                  />
-                  <View style={styles.featuredBody}>
-                    <View style={styles.featuredMetaTop}>
-                      <View style={styles.zeroBadge}>
-                        <Text style={styles.zeroBadgeText}>0% Brokerage</Text>
-                      </View>
-                      <Text style={styles.featuredLoc}>{item.locality.name}</Text>
-                    </View>
-                    <Text style={styles.featuredTitle} numberOfLines={1}>
-                      {formatBhkLabel(item.bhk_type)} in {item.locality.name}
-                    </Text>
-                    <Text style={styles.featuredMeta} numberOfLines={1}>
-                      {formatFurnishingLabel(item.furnishing_status)} •{' '}
-                      {item.nearby_landmark || item.display_address}
-                    </Text>
-                    <View style={styles.featuredPriceRow}>
-                      <Text style={styles.featuredPrice}>
-                        {formatINR(item.cost_summary.monthly_rent_share)}/mo
-                      </Text>
-                      <Text style={styles.featuredAllIn}>
-                        All-in {formatINR(item.cost_summary.total_estimated_monthly_per_person)}
-                      </Text>
-                    </View>
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
-        </ScrollView>
-
-        {/* 3. Habit-Matched Flatmates */}
-        <View style={styles.sectionRow}>
-          <View style={styles.sectionHeadCopy}>
-            <Text style={styles.sectionRowTitle}>Habit-matched flatmates</Text>
-            <Text style={styles.sectionRowSub}>
-              Gender-safe profiles scored on sleep, food, and tidy habits.
-            </Text>
-          </View>
-          <Pressable onPress={() => router.push('/(tabs)/matches')}>
-            <Text style={styles.seeAllText}>Matches</Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.mateStack}>
-          {liveMatches !== null ? (
-            liveMatches.length > 0 ? (
-              liveMatches.map((mate) => (
-                <Pressable
-                  key={mate.id}
-                  style={styles.mateCard}
-                  onPress={() => router.push('/(tabs)/matches')}
-                >
-                  <View style={styles.mateTop}>
-                    <View style={styles.matePerson}>
-                      {mate.avatar_url ? (
-                        <Image source={{ uri: mate.avatar_url }} style={styles.mateAvatar} />
-                      ) : (
-                        <View style={styles.mateInitials}>
-                          <Text style={styles.mateInitialsText}>
-                            {getInitials(mate.full_name)}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={styles.spaciousRow}>
+                {featured.map((item, idx) => {
+                  const primary = item.images.find((i) => i.is_primary) || item.images[0];
+                  const fallback =
+                    idx % 2 === 0
+                      ? require('../../assets/hero-living.jpg')
+                      : require('../../assets/hero-bedroom.jpg');
+                  return (
+                    <Pressable
+                      key={item.id}
+                      style={styles.spaciousFlatCard}
+                      onPress={() => router.push(`/flats/${item.id}`)}
+                    >
+                      <Image
+                        source={primary ? { uri: primary.image_url } : fallback}
+                        style={styles.spaciousFlatImg}
+                      />
+                      <View style={styles.spaciousFlatBody}>
+                        <View style={styles.spaciousFlatTop}>
+                          <Text style={styles.spaciousFlatTitle} numberOfLines={1}>
+                            {formatBhkLabel(item.bhk_type)} in {item.locality.name}
+                          </Text>
+                          <Text style={styles.spaciousFlatPrice}>
+                            {formatINR(item.cost_summary.monthly_rent_share)}/mo
                           </Text>
                         </View>
-                      )}
-                      <View style={styles.mateNameWrap}>
-                        <Text style={styles.mateName}>{mate.full_name}</Text>
-                        <Text style={styles.mateSub} numberOfLines={1}>
-                          {mate.occupation || 'Verified Seeker'}
-                          {mate.preferred_localities.length > 0
-                            ? ` • ${mate.preferred_localities.slice(0, 2).join(', ')}`
-                            : ''}
+                        <Text style={styles.spaciousFlatSub} numberOfLines={1}>
+                          {formatFurnishingLabel(item.furnishing_status)} ·{' '}
+                          {item.nearby_landmark || item.display_address}
+                        </Text>
+                        <Text style={styles.spaciousFlatAllIn}>
+                          Est. {formatINR(item.cost_summary.total_estimated_monthly_per_person)}/mo
+                          all-in per person
                         </Text>
                       </View>
-                    </View>
-                    <View style={styles.matchPill}>
-                      <Text style={styles.matchPillText}>
-                        {Math.round(mate.compatibility.score)}% match
-                      </Text>
-                    </View>
-                  </View>
-                  <Text style={styles.mateBio} numberOfLines={2}>
-                    {mate.bio ||
-                      mate.compatibility.why_you_match[0] ||
-                      mate.lifestyle_tags.slice(0, 3).join(' • ') ||
-                      'Verified lifestyle profile ready to match.'}
-                  </Text>
-                  <View style={styles.mateFoot}>
-                    <Text style={styles.mateBudget}>
-                      {mate.monthly_budget_max
-                        ? `Budget ≤ ${formatINR(mate.monthly_budget_max)}`
-                        : 'Flexible budget'}
-                    </Text>
-                    <Text style={styles.sayHelloText}>Say hello</Text>
-                  </View>
-                </Pressable>
-              ))
-            ) : (
-              <Pressable
-                style={styles.mateCard}
-                onPress={() => router.push('/(tabs)/profile')}
-              >
-                <Text style={styles.mateName}>Unlock personalized flatmate matches</Text>
-                <Text style={styles.mateBio}>
-                  Set your sleep, cleanliness, and food habits in your profile to get matched.
-                </Text>
-              </Pressable>
-            )
-          ) : (
-            PREVIEW_FLATMATES.map((mate) => (
-              <Pressable
-                key={mate.id}
-                style={styles.mateCard}
-                onPress={() => router.push('/(tabs)/matches')}
-              >
-                <View style={styles.mateTop}>
-                  <View style={styles.matePerson}>
-                    <View style={styles.mateInitials}>
-                      <Text style={styles.mateInitialsText}>{getInitials(mate.name)}</Text>
-                    </View>
-                    <View style={styles.mateNameWrap}>
-                      <Text style={styles.mateName}>{mate.name}</Text>
-                      <Text style={styles.mateSub} numberOfLines={1}>
-                        {mate.subtitle}
-                      </Text>
-                    </View>
-                  </View>
-                  <View style={styles.matchPill}>
-                    <Text style={styles.matchPillText}>{mate.score}% match</Text>
-                  </View>
-                </View>
-                <Text style={styles.mateBio} numberOfLines={2}>
-                  {mate.summary}
-                </Text>
-                <View style={styles.mateFoot}>
-                  <Text style={styles.mateBudget}>{mate.budget}</Text>
-                  <Text style={styles.sayHelloText}>Say hello</Text>
-                </View>
-              </Pressable>
-            ))
-          )}
-        </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </ScrollView>
+          </>
+        )}
 
-        {/* 4. Explore Neighbourhoods */}
+        {/* 3. Spacious Neighbourhoods Rail */}
         <View style={styles.sectionRow}>
           <View style={styles.sectionHeadCopy}>
             <Text style={styles.sectionRowTitle}>Explore Navi Mumbai neighbourhoods</Text>
@@ -520,7 +367,7 @@ export default function HomeScreen() {
           </Pressable>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View style={styles.horizontalRow}>
+          <View style={styles.spaciousRow}>
             {NEIGHBOURHOODS.map((loc) => (
               <Pressable
                 key={loc.slug}
@@ -530,16 +377,14 @@ export default function HomeScreen() {
                 }
               >
                 <Image source={loc.image} style={styles.localityImg} />
-                <View style={styles.localityBody}>
-                  <Text style={styles.localityName}>{loc.name}</Text>
-                  <Text style={styles.localityHint}>{loc.hint}</Text>
-                </View>
+                <Text style={styles.localityName}>{loc.name}</Text>
+                <Text style={styles.localityHint}>{loc.hint}</Text>
               </Pressable>
             ))}
           </View>
         </ScrollView>
 
-        {/* 5. Deep Navy Bottom Value Banner */}
+        {/* 4. Deep Navy Bottom Value Banner */}
         <Pressable style={styles.bottomBanner} onPress={() => router.push('/flats')}>
           <Text style={styles.bottomBannerTitle}>
             Save a full month&apos;s brokerage, every time.
@@ -559,12 +404,12 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: bhkColors.canvas },
-  container: { padding: 16, paddingBottom: 34 },
+  container: { padding: 18, paddingBottom: 40 },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: 14,
   },
   logoImg: { width: 92, height: 28 },
   topRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -621,8 +466,8 @@ const styles = StyleSheet.create({
     maxWidth: 280,
   },
   heroTitle: {
-    fontSize: 22,
-    lineHeight: 26,
+    fontSize: 23,
+    lineHeight: 27,
     fontWeight: '800',
     color: '#FFFFFF',
   },
@@ -633,12 +478,12 @@ const styles = StyleSheet.create({
   },
   searchCard: {
     marginTop: -26,
-    marginHorizontal: 6,
+    marginHorizontal: 4,
     backgroundColor: bhkColors.surface,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: bhkColors.border,
-    padding: 12,
+    padding: 13,
     gap: 11,
     shadowColor: '#0F2442',
     shadowOpacity: 0.1,
@@ -742,127 +587,71 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-end',
     gap: 10,
-    marginTop: 22,
-    marginBottom: 10,
+    marginTop: 28,
+    marginBottom: 12,
   },
   sectionHeadCopy: { flex: 1, gap: 2 },
-  sectionRowTitle: { fontSize: 16, fontWeight: '700', color: bhkColors.textPrimary },
+  sectionRowTitle: { fontSize: 17, fontWeight: '700', color: bhkColors.textPrimary },
   sectionRowSub: { fontSize: 12, color: bhkColors.textSecondary },
   seeAllText: { fontSize: 12, fontWeight: '700', color: bhkColors.primary },
-  horizontalRow: { flexDirection: 'row', gap: 11 },
-  featuredCard: {
-    width: 232,
-    backgroundColor: bhkColors.surface,
-    borderWidth: 1,
-    borderColor: bhkColors.border,
+  spaciousRow: { flexDirection: 'row', gap: 14 },
+  spaciousFlatCard: {
+    width: 256,
+    gap: 9,
+  },
+  spaciousFlatImg: {
+    width: '100%',
+    height: 154,
     borderRadius: 14,
-    overflow: 'hidden',
+    backgroundColor: bhkColors.surfaceMuted,
   },
-  featuredImg: { width: '100%', height: 132, backgroundColor: bhkColors.surfaceMuted },
-  featuredBody: { padding: 12, gap: 4 },
-  featuredMetaTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  zeroBadge: {
-    backgroundColor: bhkColors.verifiedBg,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 999,
-  },
-  zeroBadgeText: { fontSize: 10, fontWeight: '700', color: bhkColors.verifiedText },
-  featuredLoc: { fontSize: 11, color: bhkColors.textSecondary },
-  featuredTitle: { fontSize: 14, fontWeight: '700', color: bhkColors.textPrimary },
-  featuredMeta: { fontSize: 11, color: bhkColors.textSecondary },
-  featuredPriceRow: {
+  spaciousFlatBody: { gap: 3, paddingHorizontal: 2 },
+  spaciousFlatTop: {
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'space-between',
-    borderTopWidth: 1,
-    borderTopColor: bhkColors.border,
-    paddingTop: 8,
-    marginTop: 4,
-  },
-  featuredPrice: { fontSize: 15, fontWeight: '700', color: bhkColors.primary },
-  featuredAllIn: { fontSize: 11, color: bhkColors.textSecondary },
-  mateStack: { gap: 10 },
-  mateCard: {
-    backgroundColor: bhkColors.surface,
-    borderWidth: 1,
-    borderColor: bhkColors.border,
-    borderRadius: 14,
-    padding: 13,
     gap: 8,
   },
-  mateTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
+  spaciousFlatTitle: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: '700',
+    color: bhkColors.textPrimary,
   },
-  matePerson: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9 },
-  mateAvatar: { width: 34, height: 34, borderRadius: 17 },
-  mateInitials: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: bhkColors.calloutMatch,
-    alignItems: 'center',
-    justifyContent: 'center',
+  spaciousFlatPrice: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: bhkColors.primary,
   },
-  mateInitialsText: { fontSize: 12, fontWeight: '700', color: bhkColors.textPrimary },
-  mateNameWrap: { flex: 1 },
-  mateName: { fontSize: 14, fontWeight: '700', color: bhkColors.textPrimary },
-  mateSub: { fontSize: 11, color: bhkColors.textSecondary },
-  matchPill: {
-    backgroundColor: bhkColors.verifiedBg,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  matchPillText: { fontSize: 11, fontWeight: '700', color: bhkColors.verifiedText },
-  mateBio: { fontSize: 12, lineHeight: 17, color: bhkColors.textSecondary },
-  mateFoot: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    borderTopWidth: 1,
-    borderTopColor: bhkColors.border,
-    paddingTop: 8,
-  },
-  mateBudget: { fontSize: 11, color: bhkColors.textSecondary },
-  sayHelloText: { fontSize: 12, fontWeight: '700', color: bhkColors.primary },
+  spaciousFlatSub: { fontSize: 12, color: bhkColors.textSecondary },
+  spaciousFlatAllIn: { fontSize: 11, color: bhkColors.textSecondary },
   localityCard: {
-    backgroundColor: bhkColors.surface,
-    borderWidth: 1,
-    borderColor: bhkColors.border,
-    borderRadius: 10,
-    width: 148,
-    overflow: 'hidden',
+    width: 168,
+    gap: 6,
   },
   localityImg: {
     width: '100%',
-    height: 88,
+    height: 104,
+    borderRadius: 12,
     backgroundColor: bhkColors.surfaceMuted,
   },
-  localityBody: { padding: 9 },
-  localityName: { fontSize: 13, fontWeight: '700', color: bhkColors.textPrimary },
-  localityHint: { fontSize: 11, color: bhkColors.textSecondary, marginTop: 2 },
+  localityName: { fontSize: 14, fontWeight: '700', color: bhkColors.textPrimary },
+  localityHint: { fontSize: 11, color: bhkColors.textSecondary },
   bottomBanner: {
-    marginTop: 24,
+    marginTop: 32,
     backgroundColor: '#0F2442',
-    borderRadius: 14,
-    padding: 18,
+    borderRadius: 16,
+    padding: 20,
     gap: 8,
   },
-  bottomBannerTitle: { fontSize: 17, fontWeight: '700', color: '#FFFFFF' },
-  bottomBannerSub: { fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.8)' },
+  bottomBannerTitle: { fontSize: 18, fontWeight: '700', color: '#FFFFFF' },
+  bottomBannerSub: { fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.82)' },
   bottomBannerBtn: {
-    marginTop: 4,
+    marginTop: 6,
     alignSelf: 'flex-start',
     backgroundColor: bhkColors.primary,
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    borderRadius: 9,
+    paddingHorizontal: 15,
+    paddingVertical: 11,
   },
 });
