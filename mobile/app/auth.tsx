@@ -102,7 +102,7 @@ export default function AuthScreen() {
         </Pressable>
 
         <Text style={styles.title}>
-          {mode === 'login' ? 'Welcome back to BHK.' : 'Quick sign up.'}
+          {mode === 'login' ? 'Welcome back to findmeflats.' : 'Quick sign up.'}
         </Text>
         <Text style={styles.subtitle}>
           Verified zero-brokerage homes across Navi Mumbai.

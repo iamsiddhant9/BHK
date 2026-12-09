@@ -24,7 +24,7 @@ class MessageSerializer(serializers.ModelSerializer):
 
     def get_sender_name(self, obj: Message) -> str:
         prof = getattr(obj.sender, "profile", None)
-        return prof.full_name if prof and prof.full_name else "BHK User"
+        return prof.full_name if prof and prof.full_name else "findmeflats User"
 
 
 class MessageCreateSerializer(serializers.Serializer):
@@ -138,4 +138,4 @@ class UserBlockSerializer(serializers.ModelSerializer):
 
     def get_blocked_name(self, obj: UserBlock) -> str:
         prof = getattr(obj.blocked, "profile", None)
-        return prof.full_name if prof and prof.full_name else "BHK User"
+        return prof.full_name if prof and prof.full_name else "findmeflats User"

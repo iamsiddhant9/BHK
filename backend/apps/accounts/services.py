@@ -107,14 +107,14 @@ def create_otp_challenge(
 
 def _dispatch_email_otp(target: str, raw_code: str) -> tuple[bool, str | None]:
     """Dispatch email OTP over HTTPS API (Resend) or Django EMAIL_BACKEND."""
-    subject = "Your BHK verification code"
+    subject = "Your findmeflats verification code"
     text_body = (
-        f"Your BHK verification code is {raw_code}.\n"
+        f"Your findmeflats verification code is {raw_code}.\n"
         f"It expires in {OTP_TTL_MINUTES} minutes."
     )
     html_body = (
         '<div style="font-family:sans-serif;background:#F7F1EB;padding:24px;border-radius:12px;">'
-        '<h2 style="color:#0F2442;margin:0 0 12px;">bhk. verification code</h2>'
+        '<h2 style="color:#0F2442;margin:0 0 12px;">findmeflats. verification code</h2>'
         '<p style="color:#252326;font-size:15px;">Your 6-digit verification code is:</p>'
         f'<p style="font-size:28px;font-weight:700;letter-spacing:4px;color:#E65A24;margin:12px 0;">{raw_code}</p>'
         f'<p style="color:#6F686B;font-size:13px;">This code expires in {OTP_TTL_MINUTES} minutes.</p>'
@@ -123,7 +123,7 @@ def _dispatch_email_otp(target: str, raw_code: str) -> tuple[bool, str | None]:
     from_email = (
         getattr(settings, "RESEND_FROM_EMAIL", "").strip()
         or getattr(settings, "DEFAULT_FROM_EMAIL", "").strip()
-        or "BHK <onboarding@resend.dev>"
+        or "findmeflats <onboarding@resend.dev>"
     )
 
     resend_key = getattr(settings, "RESEND_API_KEY", "").strip()
@@ -145,7 +145,7 @@ def _dispatch_email_otp(target: str, raw_code: str) -> tuple[bool, str | None]:
                     "Authorization": f"Bearer {resend_key}",
                     "Content-Type": "application/json",
                     "Accept": "application/json",
-                    "User-Agent": "BHK-Backend/1.0",
+                    "User-Agent": "findmeflats-Backend/1.0",
                 },
                 method="POST",
             )
@@ -263,7 +263,7 @@ def _dispatch_sms_otp(target: str, raw_code: str) -> None:
     token = getattr(settings, "TWILIO_AUTH_TOKEN", "")
     from_number = getattr(settings, "TWILIO_FROM_NUMBER", "")
     webhook_url = getattr(settings, "OTP_SMS_WEBHOOK_URL", "")
-    message_text = f"Your BHK verification code is {raw_code}. Valid for {OTP_TTL_MINUTES} minutes."
+    message_text = f"Your findmeflats verification code is {raw_code}. Valid for {OTP_TTL_MINUTES} minutes."
 
     if sid and token and from_number:
         try:

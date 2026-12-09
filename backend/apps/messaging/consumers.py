@@ -121,7 +121,7 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             last_read_at=now
         )
         prof = getattr(msg.sender, "profile", None)
-        sender_name = prof.full_name if prof and prof.full_name else "BHK User"
+        sender_name = prof.full_name if prof and prof.full_name else "findmeflats User"
         return (
             {
                 "id": str(msg.id),

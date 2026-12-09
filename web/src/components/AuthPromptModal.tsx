@@ -109,7 +109,7 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
     >
       <div className="bhk-modal-card">
         <div className="bhk-modal-top">
-          <img src={logoHorizontal} alt="bhk." style={{ height: 26, width: 'auto' }} />
+          <img src={logoHorizontal} alt="findmeflats." style={{ height: 24, width: 'auto' }} />
           <button
             type="button"
             className="bhk-modal-close"
@@ -121,7 +121,7 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
         </div>
 
         <h2 id="auth-modal-title" style={{ margin: '0 0 4px', fontSize: 22 }}>
-          {mode === 'login' ? 'Sign in to BHK' : 'Quick sign up'}
+          {mode === 'login' ? 'Sign in to findmeflats' : 'Quick sign up'}
         </h2>
         <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
           Save Navi Mumbai flats, check flatmate matches, and chat with owners.

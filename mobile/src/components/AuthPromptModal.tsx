@@ -136,7 +136,7 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
           </View>
 
           <Text style={styles.title}>
-            {mode === 'login' ? 'Sign in to BHK' : 'Quick sign up'}
+            {mode === 'login' ? 'Sign in to findmeflats' : 'Quick sign up'}
           </Text>
           <Text style={styles.sub}>
             Save Navi Mumbai flats, check flatmate matches, and chat with owners.
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 4,
   },
-  logo: { width: 88, height: 26 },
+  logo: { width: 126, height: 24 },
   closeBtn: {
     width: 30,
     height: 30,

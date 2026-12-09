@@ -421,7 +421,7 @@ def test_resend_email_otp_dispatch(client, settings, monkeypatch):
 
     settings.DEBUG = True
     settings.RESEND_API_KEY = "re_test_key"
-    settings.RESEND_FROM_EMAIL = "BHK <onboarding@resend.dev>"
+    settings.RESEND_FROM_EMAIL = "findmeflats <onboarding@resend.dev>"
 
     captured: dict[str, object] = {}
 
@@ -450,7 +450,7 @@ def test_resend_email_otp_dispatch(client, settings, monkeypatch):
     assert "dev_code" not in req_resp.json()
     assert captured["url"] == "https://api.resend.com/emails"
     assert captured["auth"] == "Bearer re_test_key"
-    assert captured["user_agent"] == "BHK-Backend/1.0"
+    assert captured["user_agent"] == "findmeflats-Backend/1.0"
     assert captured["payload"]["to"] == ["otpresend@example.com"]
     assert "verification code" in captured["payload"]["text"]
 

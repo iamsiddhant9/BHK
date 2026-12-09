@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "BHK",
+    "name": "findmeflats",
     "slug": "bhk-app",
     "version": "0.1.0",
     "scheme": "bhk",
@@ -31,7 +31,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow BHK to access your photos to upload avatars and flat photos."
+          "photosPermission": "Allow findmeflats to access your photos to upload avatars and flat photos."
         }
       ],
       "expo-notifications"

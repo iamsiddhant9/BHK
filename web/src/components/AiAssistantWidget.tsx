@@ -90,7 +90,7 @@ export function AiAssistantWidget() {
           text:
             err instanceof Error
               ? err.message
-              : 'Could not reach BHK AI right now. Try again in a few seconds.',
+              : 'Could not reach findmeflats AI right now. Try again in a few seconds.',
         },
       ]);
     } finally {
@@ -106,10 +106,10 @@ export function AiAssistantWidget() {
   return (
     <div className="bhk-ai-widget-root" aria-live="polite">
       {open && (
-        <div className="bhk-ai-drawer" role="dialog" aria-label="BHK AI Search Chat">
+        <div className="bhk-ai-drawer" role="dialog" aria-label="findmeflats AI Search Chat">
           <div className="bhk-ai-drawer-head">
             <div>
-              <div style={{ fontWeight: 700, fontSize: 15 }}>BHK AI Chat</div>
+              <div style={{ fontWeight: 700, fontSize: 15 }}>findmeflats AI Chat</div>
               <div style={{ fontSize: 11, opacity: 0.85 }}>
                 Ask in plain words to find the best flats &amp; flatmates for you
               </div>
@@ -204,7 +204,7 @@ export function AiAssistantWidget() {
             {loading && (
               <div className="bhk-ai-msg ai">
                 <span style={{ fontSize: 12, color: 'var(--bhk-text-secondary)' }}>
-                  BHK AI is finding the best matches for you...
+                  findmeflats AI is finding the best matches for you...
                 </span>
               </div>
             )}
@@ -239,7 +239,7 @@ export function AiAssistantWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
-        <span>{open ? 'Hide AI Chat' : 'Ask BHK AI'}</span>
+        <span>{open ? 'Hide AI Chat' : 'Ask findmeflats AI'}</span>
       </button>
     </div>
   );

@@ -90,7 +90,7 @@ export function AuthPage() {
     <section className="bhk-auth-wrapper">
       <div className="bhk-hero" style={{ marginBottom: 20 }}>
         <h1 className="bhk-hero-title">
-          {mode === 'login' ? 'Welcome back to BHK.' : 'Quick sign up.'}
+          {mode === 'login' ? 'Welcome back to findmeflats.' : 'Quick sign up.'}
         </h1>
         <p className="bhk-hero-subtitle">
           Verified zero-brokerage homes across Navi Mumbai.

@@ -112,7 +112,7 @@ export default function HomeScreen() {
             source={require('../../assets/logo-horizontal.png')}
             style={styles.logoImg}
             resizeMode="contain"
-            accessibilityLabel="bhk."
+            accessibilityLabel="findmeflats."
           />
           <View style={styles.topRight}>
             <View style={styles.cityPill}>
@@ -404,7 +404,7 @@ export default function HomeScreen() {
             Save a full month&apos;s brokerage, every time.
           </Text>
           <Text style={styles.bottomBannerSub}>
-            Every BHK home splits rent, deposit, Wi-Fi, electricity, and maid share per person
+            Every findmeflats home splits rent, deposit, Wi-Fi, electricity, and maid share per person
             before you even message the owner.
           </Text>
           <View style={styles.bottomBannerBtn}>
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 14,
   },
-  logoImg: { width: 92, height: 28 },
+  logoImg: { width: 132, height: 25 },
   topRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   cityPill: {
     flexDirection: 'row',

@@ -63,8 +63,8 @@ export function Layout() {
       <header className="bhk-navbar">
         <div className="bhk-navbar-inner">
           <div className="bhk-brand-group">
-            <Link to="/" className="bhk-brand-logo" aria-label="bhk home">
-              <img src={logoHorizontal} alt="bhk." className="bhk-logo-img" />
+            <Link to="/" className="bhk-brand-logo" aria-label="findmeflats home">
+              <img src={logoHorizontal} alt="findmeflats." className="bhk-logo-img" />
             </Link>
             <span className="bhk-badge-pill">Navi Mumbai</span>
           </div>
@@ -89,7 +89,7 @@ export function Layout() {
       </main>
 
       <footer className="bhk-footer">
-        <span>BHK — Bedroom, Hall, Kitchen</span>
+        <span>findmeflats. — Zero-Brokerage Flats &amp; Flatmates</span>
         <span>Nerul • Seawoods • Kharghar • CBD Belapur • Vashi • Sanpada • Juinagar</span>
       </footer>
 

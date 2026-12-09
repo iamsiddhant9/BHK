@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-const STAGE_W = 260;
-const STAGE_H = 136;
+const STAGE_W = 310;
+const STAGE_H = 59;
 
 let introFinished = false;
 const introListeners = new Set<() => void>();
@@ -26,35 +26,27 @@ function notifyIntroFinished() {
 }
 
 export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
-  const bStemScale = useRef(new Animated.Value(0)).current;
-  const bStemOp = useRef(new Animated.Value(0)).current;
+  // Geometric strokes forming "findmeflats." left-to-right across 310x59
+  const findBarScale = useRef(new Animated.Value(0)).current;
+  const findBarOp = useRef(new Animated.Value(0)).current;
 
-  const bBowlScale = useRef(new Animated.Value(0.35)).current;
-  const bBowlOp = useRef(new Animated.Value(0)).current;
+  const dBowlScale = useRef(new Animated.Value(0.35)).current;
+  const dBowlOp = useRef(new Animated.Value(0)).current;
 
-  const hBridgeScale = useRef(new Animated.Value(0)).current;
-  const hBridgeOp = useRef(new Animated.Value(0)).current;
+  const bridgeScale = useRef(new Animated.Value(0)).current;
+  const bridgeOp = useRef(new Animated.Value(0)).current;
 
-  const hStemScale = useRef(new Animated.Value(0)).current;
-  const hStemOp = useRef(new Animated.Value(0)).current;
-
-  const hArchOp = useRef(new Animated.Value(0)).current;
-  const hArchScale = useRef(new Animated.Value(0.5)).current;
-
-  const hLegScale = useRef(new Animated.Value(0)).current;
-  const hLegOp = useRef(new Animated.Value(0)).current;
-
-  const wedgeY = useRef(new Animated.Value(18)).current;
+  const wedgeY = useRef(new Animated.Value(10)).current;
   const wedgeOp = useRef(new Animated.Value(0)).current;
 
-  const kStemScale = useRef(new Animated.Value(0)).current;
-  const kStemOp = useRef(new Animated.Value(0)).current;
+  const mArchScale = useRef(new Animated.Value(0.45)).current;
+  const mArchOp = useRef(new Animated.Value(0)).current;
 
-  const kArmScale = useRef(new Animated.Value(0)).current;
-  const kArmOp = useRef(new Animated.Value(0)).current;
+  const flatsScale = useRef(new Animated.Value(0)).current;
+  const flatsOp = useRef(new Animated.Value(0)).current;
 
-  const kLegScale = useRef(new Animated.Value(0)).current;
-  const kLegOp = useRef(new Animated.Value(0)).current;
+  const dotScale = useRef(new Animated.Value(0)).current;
+  const dotOp = useRef(new Animated.Value(0)).current;
 
   const shapesOpacity = useRef(new Animated.Value(1)).current;
   const finalLogoOpacity = useRef(new Animated.Value(0)).current;
@@ -91,7 +83,6 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
       ]);
 
     const anim = Animated.parallel([
-      // Continuous fluid camera glide: soft breathe-in immediately flowing into dissolve zoom
       Animated.sequence([
         Animated.timing(stageScale, {
           toValue: 1,
@@ -121,49 +112,44 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
           useNativeDriver: true,
         }),
       ]),
-      // Overlapping calligraphic strokes forming the "bhk" wordmark
-      drawPiece(bStemOp, bStemScale, 280, 40),
-      drawPiece(bBowlOp, bBowlScale, 360, 150),
-      drawPiece(hBridgeOp, hBridgeScale, 280, 340),
-      drawPiece(hStemOp, hStemScale, 280, 410),
-      drawPiece(hArchOp, hArchScale, 260, 520),
-      drawPiece(hLegOp, hLegScale, 260, 610),
-      // Signature #E8531B house wedge rising smoothly under 'h'
+      // Overlapping sweeps assembling "findmeflats."
+      drawPiece(findBarOp, findBarScale, 320, 40),
+      drawPiece(dBowlOp, dBowlScale, 320, 180),
+      drawPiece(bridgeOp, bridgeScale, 280, 340),
       Animated.parallel([
         Animated.timing(wedgeOp, {
           toValue: 1,
           duration: 280,
-          delay: 720,
+          delay: 460,
           easing: fluidEase,
           useNativeDriver: true,
         }),
         Animated.timing(wedgeY, {
           toValue: 0,
-          duration: 340,
-          delay: 720,
+          duration: 320,
+          delay: 460,
           easing: strokeEase,
           useNativeDriver: true,
         }),
       ]),
-      drawPiece(kStemOp, kStemScale, 260, 820),
-      drawPiece(kArmOp, kArmScale, 240, 920),
-      drawPiece(kLegOp, kLegScale, 240, 990),
-      // Overlapping crossfade into crisp final wordmark with zero dead pause
+      drawPiece(mArchOp, mArchScale, 300, 560),
+      drawPiece(flatsOp, flatsScale, 380, 720),
+      drawPiece(dotOp, dotScale, 260, 940),
+      // Smooth crossfade to crisp pixel-aligned findmeflats. wordmark
       Animated.timing(finalLogoOpacity, {
         toValue: 1,
-        duration: 420,
-        delay: 1080,
+        duration: 440,
+        delay: 1060,
         easing: fluidEase,
         useNativeDriver: true,
       }),
       Animated.timing(shapesOpacity, {
         toValue: 0,
         duration: 380,
-        delay: 1160,
+        delay: 1140,
         easing: fluidEase,
         useNativeDriver: true,
       }),
-      // Seamless dissolve synced with camera zoom-out
       Animated.timing(overlayOpacity, {
         toValue: 0,
         duration: 540,
@@ -184,26 +170,20 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
       anim.stop();
     };
   }, [
-    bBowlOp,
-    bBowlScale,
-    bStemOp,
-    bStemScale,
+    bridgeOp,
+    bridgeScale,
+    dBowlOp,
+    dBowlScale,
+    dotOp,
+    dotScale,
     finalLogoOpacity,
+    findBarOp,
+    findBarScale,
+    flatsOp,
+    flatsScale,
     glowOpacity,
-    hArchOp,
-    hArchScale,
-    hBridgeOp,
-    hBridgeScale,
-    hLegOp,
-    hLegScale,
-    hStemOp,
-    hStemScale,
-    kArmOp,
-    kArmScale,
-    kLegOp,
-    kLegScale,
-    kStemOp,
-    kStemScale,
+    mArchOp,
+    mArchScale,
     onFinish,
     overlayOpacity,
     shapesOpacity,
@@ -218,54 +198,33 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
 
       <Animated.View style={[styles.centerWrap, { transform: [{ scale: stageScale }] }]}>
         <View style={styles.logoFrame}>
-          {/* Animated geometric letterforms assembling the bhk logo */}
+          {/* Animated geometric letterforms assembling findmeflats. */}
           <Animated.View style={[styles.vectorLayer, { opacity: shapesOpacity }]}>
-            {/* b vertical stem */}
+            {/* Left f-i-n baseline & stems */}
             <Animated.View
               style={[
-                styles.bStem,
-                { opacity: bStemOp, transform: [{ scaleY: bStemScale }] },
+                styles.findLeftBar,
+                { opacity: findBarOp, transform: [{ scaleX: findBarScale }] },
               ]}
             />
-            {/* b round bowl */}
+            {/* d circular bowl */}
             <Animated.View
               style={[
-                styles.bBowl,
-                { opacity: bBowlOp, transform: [{ scale: bBowlScale }] },
+                styles.dBowl,
+                { opacity: dBowlOp, transform: [{ scale: dBowlScale }] },
               ]}
             />
-            {/* b -> h diagonal sweeping bridge */}
+            {/* Signature d -> m diagonal bridge */}
             <Animated.View
               style={[
-                styles.hBridge,
+                styles.dmBridge,
                 {
-                  opacity: hBridgeOp,
-                  transform: [{ rotate: '-44deg' }, { scaleX: hBridgeScale }],
+                  opacity: bridgeOp,
+                  transform: [{ rotate: '-44deg' }, { scaleX: bridgeScale }],
                 },
               ]}
             />
-            {/* h upper stem */}
-            <Animated.View
-              style={[
-                styles.hStem,
-                { opacity: hStemOp, transform: [{ scaleY: hStemScale }] },
-              ]}
-            />
-            {/* h shoulder arch */}
-            <Animated.View
-              style={[
-                styles.hArch,
-                { opacity: hArchOp, transform: [{ scale: hArchScale }] },
-              ]}
-            />
-            {/* h right leg */}
-            <Animated.View
-              style={[
-                styles.hLeg,
-                { opacity: hLegOp, transform: [{ scaleY: hLegScale }] },
-              ]}
-            />
-            {/* Signature burnt-orange house wedge under h */}
+            {/* Signature burnt-orange house wedge */}
             <Animated.View
               style={[
                 styles.orangeWedgeWrap,
@@ -275,36 +234,30 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
               <View style={styles.orangeWedgeBase} />
               <View style={styles.orangeWedgeRoofCut} />
             </Animated.View>
-            {/* k vertical stem */}
+            {/* m twin arches */}
             <Animated.View
               style={[
-                styles.kStem,
-                { opacity: kStemOp, transform: [{ scaleY: kStemScale }] },
+                styles.mArch,
+                { opacity: mArchOp, transform: [{ scale: mArchScale }] },
               ]}
             />
-            {/* k upper diagonal arm */}
+            {/* e-f-l-a-t-s sweeping span */}
             <Animated.View
               style={[
-                styles.kUpperArm,
-                {
-                  opacity: kArmOp,
-                  transform: [{ rotate: '-40deg' }, { scaleX: kArmScale }],
-                },
+                styles.flatsRightSpan,
+                { opacity: flatsOp, transform: [{ scaleX: flatsScale }] },
               ]}
             />
-            {/* k lower diagonal leg */}
+            {/* Signature #E8531B trailing period */}
             <Animated.View
               style={[
-                styles.kLowerLeg,
-                {
-                  opacity: kLegOp,
-                  transform: [{ rotate: '56deg' }, { scaleX: kLegScale }],
-                },
+                styles.orangeDot,
+                { opacity: dotOp, transform: [{ scale: dotScale }] },
               ]}
             />
           </Animated.View>
 
-          {/* Pixel-crisp final wordmark crossfade */}
+          {/* Pixel-crisp final findmeflats. wordmark */}
           <Animated.View style={[styles.finalLayer, { opacity: finalLogoOpacity }]}>
             <Image
               source={require('../../assets/logo-dark-stage.png')}
@@ -342,8 +295,8 @@ const styles = StyleSheet.create({
   },
   glow: {
     position: 'absolute',
-    width: 300,
-    height: 180,
+    width: 340,
+    height: 150,
     borderRadius: 999,
     backgroundColor: 'rgba(232, 83, 27, 0.22)',
   },
@@ -376,74 +329,41 @@ const styles = StyleSheet.create({
     width: STAGE_W,
     height: STAGE_H,
   },
-  bStem: {
+  findLeftBar: {
     position: 'absolute',
-    left: 15,
-    top: 15,
-    width: 18,
-    height: 70,
-    backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 2,
-    borderTopRightRadius: 2,
-  },
-  bBowl: {
-    position: 'absolute',
-    left: 15,
-    top: 44,
-    width: 74,
-    height: 76,
-    borderRadius: 38,
-    borderWidth: 18,
-    borderColor: '#FFFFFF',
-  },
-  hBridge: {
-    position: 'absolute',
-    left: 60,
-    top: 84,
+    left: 10,
+    top: 25,
     width: 58,
-    height: 16,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 4,
-  },
-  hStem: {
-    position: 'absolute',
-    left: 97,
-    top: 15,
-    width: 18,
-    height: 58,
-    backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 2,
-    borderTopRightRadius: 2,
-  },
-  hArch: {
-    position: 'absolute',
-    left: 97,
-    top: 44,
-    width: 70,
-    height: 46,
-    borderTopLeftRadius: 34,
-    borderTopRightRadius: 34,
-    borderTopWidth: 18,
-    borderLeftWidth: 18,
-    borderRightWidth: 18,
+    height: 24,
+    borderRadius: 6,
+    borderWidth: 5,
     borderColor: '#FFFFFF',
   },
-  hLeg: {
+  dBowl: {
     position: 'absolute',
-    left: 149,
-    top: 72,
-    width: 18,
-    height: 47,
+    left: 72,
+    top: 24,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 6,
+    borderColor: '#FFFFFF',
+  },
+  dmBridge: {
+    position: 'absolute',
+    left: 93,
+    top: 34,
+    width: 24,
+    height: 6,
     backgroundColor: '#FFFFFF',
-    borderBottomLeftRadius: 2,
-    borderBottomRightRadius: 2,
+    borderRadius: 3,
   },
   orangeWedgeWrap: {
     position: 'absolute',
-    left: 97,
-    top: 88,
-    width: 18,
-    height: 31,
+    left: 104,
+    top: 36,
+    width: 9,
+    height: 15,
     overflow: 'hidden',
   },
   orangeWedgeBase: {
@@ -451,45 +371,50 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: 31,
+    height: 15,
     backgroundColor: '#E8531B',
-    borderRadius: 2,
+    borderRadius: 1,
   },
   orangeWedgeRoofCut: {
     position: 'absolute',
-    left: -6,
-    top: -12,
-    width: 22,
-    height: 18,
+    left: -3,
+    top: -6,
+    width: 12,
+    height: 10,
     backgroundColor: '#070B12',
     transform: [{ rotate: '-40deg' }],
   },
-  kStem: {
+  mArch: {
     position: 'absolute',
-    left: 176,
-    top: 15,
-    width: 18,
-    height: 104,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 2,
+    left: 112,
+    top: 24,
+    width: 34,
+    height: 26,
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
+    borderTopWidth: 6,
+    borderLeftWidth: 6,
+    borderRightWidth: 6,
+    borderColor: '#FFFFFF',
   },
-  kUpperArm: {
+  flatsRightSpan: {
     position: 'absolute',
-    left: 181,
-    top: 64,
-    width: 58,
-    height: 16,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 2,
+    left: 154,
+    top: 25,
+    width: 134,
+    height: 24,
+    borderRadius: 6,
+    borderWidth: 5,
+    borderColor: '#FFFFFF',
   },
-  kLowerLeg: {
+  orangeDot: {
     position: 'absolute',
-    left: 194,
-    top: 90,
-    width: 50,
-    height: 16,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 2,
+    left: 294,
+    top: 41,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#E8531B',
   },
   skipBtn: {
     position: 'absolute',

@@ -81,7 +81,7 @@ select {
 }
 
 .bhk-logo-img {
-  height: 30px;
+  height: 26px;
   width: auto;
   display: block;
 }
@@ -2720,8 +2720,8 @@ select {
 
 .bhk-intro-form-box {
   position: relative;
-  width: min(320px, 76vw);
-  aspect-ratio: 520 / 272;
+  width: min(480px, 88vw);
+  aspect-ratio: 1072 / 204;
   overflow: hidden;
 }
 
@@ -2737,43 +2737,47 @@ select {
 
 .bhk-stroke {
   stroke: #ffffff;
-  stroke-width: 34;
+  stroke-width: 24;
   stroke-linecap: butt;
   stroke-linejoin: round;
   stroke-dasharray: 102;
   stroke-dashoffset: 102;
 }
 
-.bhk-stroke-b-stem {
-  animation: bhkDrawStroke 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
+.bhk-stroke-f1 {
+  animation: bhkDrawStroke 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
 }
 
-.bhk-stroke-b-bowl {
-  stroke-width: 32;
-  animation: bhkDrawStroke 0.66s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards;
+.bhk-stroke-i {
+  animation: bhkDrawStroke 0.36s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
 }
 
-.bhk-stroke-h-stem {
-  animation: bhkDrawStroke 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.36s forwards;
+.bhk-stroke-n {
+  animation: bhkDrawStroke 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards;
 }
 
-.bhk-stroke-h-arch {
-  stroke-width: 32;
-  animation: bhkDrawStroke 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.46s forwards;
+.bhk-stroke-d {
+  animation: bhkDrawStroke 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.34s forwards;
 }
 
-.bhk-stroke-k-stem {
-  animation: bhkDrawStroke 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.66s forwards;
+.bhk-stroke-m {
+  animation: bhkDrawStroke 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.46s forwards;
 }
 
-.bhk-stroke-k-top {
-  stroke-width: 30;
-  animation: bhkDrawStroke 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.8s forwards;
+.bhk-stroke-e {
+  animation: bhkDrawStroke 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.62s forwards;
 }
 
-.bhk-stroke-k-leg {
-  stroke-width: 32;
-  animation: bhkDrawStroke 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.88s forwards;
+.bhk-stroke-fl {
+  animation: bhkDrawStroke 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.74s forwards;
+}
+
+.bhk-stroke-a {
+  animation: bhkDrawStroke 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.86s forwards;
+}
+
+.bhk-stroke-ts {
+  animation: bhkDrawStroke 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.96s forwards;
 }
 
 .bhk-intro-wedge {
@@ -2784,8 +2788,15 @@ select {
   stroke-dasharray: 102;
   stroke-dashoffset: 102;
   animation:
-    bhkDrawStroke 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.8s forwards,
-    bhkFillWedge 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.98s forwards;
+    bhkDrawStroke 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.54s forwards,
+    bhkFillWedge 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+}
+
+.bhk-intro-dot {
+  fill: #e8531b;
+  fill-opacity: 0;
+  transform-origin: 1032px 164px;
+  animation: bhkFillWedge 0.34s cubic-bezier(0.22, 1, 0.36, 1) 1.08s forwards;
 }
 
 .bhk-intro-final-logo {

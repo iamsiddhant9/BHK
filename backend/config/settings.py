@@ -254,8 +254,8 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "BHK — Flat & Flatmate Discovery API",
-    "DESCRIPTION": "Shared backend API for BHK Web and Expo mobile applications.",
+    "TITLE": "findmeflats — Flat & Flatmate Discovery API",
+    "DESCRIPTION": "Shared backend API for findmeflats Web and Expo mobile applications.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }

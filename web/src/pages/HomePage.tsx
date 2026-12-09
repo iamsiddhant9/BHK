@@ -234,7 +234,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                     type="button"
                     className="bhk-ref-ai-btn"
                     onClick={handleAiSearch}
-                    title="Parse natural language criteria with BHK AI Hunter"
+                    title="Parse natural language criteria with findmeflats AI Hunter"
                   >
                     Ask AI
                   </button>
@@ -449,7 +449,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
         <div className="bhk-ref-banner-copy">
           <h2>Save a full month&apos;s brokerage, every time.</h2>
           <p>
-            Every BHK home splits rent, deposit, Wi-Fi, electricity, and maid share per person
+            Every findmeflats home splits rent, deposit, Wi-Fi, electricity, and maid share per person
             before you even message the owner.
           </p>
         </div>

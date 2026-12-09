@@ -1,7 +1,7 @@
 {
-  "name": "BHK — Flat & Flatmate Discovery",
-  "short_name": "BHK",
-  "description": "Finding flats and flatmates, ab baaye haath ka khel.",
+  "name": "findmeflats — Flat & Flatmate Discovery",
+  "short_name": "findmeflats",
+  "description": "Verified zero-brokerage flats and compatible flatmates in Navi Mumbai.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFFFFF",

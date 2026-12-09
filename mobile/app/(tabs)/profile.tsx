@@ -104,7 +104,7 @@ export default function ProfileScreen() {
     return (
       <SafeAreaView edges={['top']} style={styles.container}>
         <View style={styles.card}>
-          <Text style={styles.title}>Your BHK Account</Text>
+          <Text style={styles.title}>Your findmeflats Account</Text>
           <Text style={styles.subtitle}>
             Sign in or create an account to save flats, set lifestyle preferences, and message
             flatmates or owners.

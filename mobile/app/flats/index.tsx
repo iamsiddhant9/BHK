@@ -121,7 +121,7 @@ export default function FlatsListScreen() {
               source={require('../../assets/logo-horizontal.png')}
               style={styles.logoImg}
               resizeMode="contain"
-              accessibilityLabel="bhk."
+              accessibilityLabel="findmeflats."
             />
           </Pressable>
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -390,8 +390,8 @@ const styles = StyleSheet.create({
   container: { padding: 16, gap: 14, paddingBottom: 32 },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   logoImg: {
-    width: 96,
-    height: 29,
+    width: 132,
+    height: 25,
   },
   refinePill: {
     backgroundColor: bhkColors.surface,
