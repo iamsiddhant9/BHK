@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Image,
   KeyboardAvoidingView,
@@ -33,8 +33,18 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
   const [otpHint, setOtpHint] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [delayElapsed, setDelayElapsed] = useState(false);
 
-  const visible = ready && !isLoading && !user && !dismissed;
+  useEffect(() => {
+    if (!ready) {
+      setDelayElapsed(false);
+      return;
+    }
+    const timer = setTimeout(() => setDelayElapsed(true), 2400);
+    return () => clearTimeout(timer);
+  }, [ready]);
+
+  const visible = ready && delayElapsed && !isLoading && !user && !dismissed;
 
   const handleRequestOtp = async () => {
     setError(null);

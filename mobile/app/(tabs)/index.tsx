@@ -137,9 +137,7 @@ export default function HomeScreen() {
             style={styles.heroImg}
             resizeMode="cover"
           />
-          <View style={styles.heroScrimSoft} />
-          <View style={styles.heroScrimMid} />
-          <View style={styles.heroScrimDeep} />
+          <View style={styles.heroScrim} />
           <View style={styles.heroCopy}>
             <Text style={styles.heroTitle}>
               {typedHeadline}
@@ -476,8 +474,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heroBanner: {
-    height: 316,
-    borderRadius: 20,
+    height: 236,
+    borderRadius: 18,
     overflow: 'hidden',
     backgroundColor: '#161514',
     justifyContent: 'flex-end',
@@ -489,40 +487,24 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
   },
-  heroScrimSoft: {
+  heroScrim: {
     position: 'absolute',
+    top: 0,
     right: 0,
     bottom: 0,
     left: 0,
-    height: '64%',
-    backgroundColor: 'rgba(16, 14, 12, 0.22)',
-  },
-  heroScrimMid: {
-    position: 'absolute',
-    right: 0,
-    bottom: 0,
-    left: 0,
-    height: '46%',
     backgroundColor: 'rgba(16, 14, 12, 0.34)',
   },
-  heroScrimDeep: {
-    position: 'absolute',
-    right: 0,
-    bottom: 0,
-    left: 0,
-    height: '30%',
-    backgroundColor: 'rgba(16, 14, 12, 0.42)',
-  },
   heroCopy: {
-    gap: 6,
-    maxWidth: 320,
+    gap: 5,
+    maxWidth: 310,
     paddingHorizontal: 18,
-    paddingBottom: 42,
+    paddingBottom: 38,
   },
   heroTitle: {
-    minHeight: 66,
-    fontSize: 28,
-    lineHeight: 32,
+    minHeight: 58,
+    fontSize: 25,
+    lineHeight: 29,
     fontWeight: '800',
     color: '#FFFFFF',
     textShadowColor: 'rgba(0, 0, 0, 0.35)',

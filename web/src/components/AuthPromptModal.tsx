@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import logoHorizontal from '../assets/logo-horizontal.png';
 import { requestOtpChallenge, type Gender } from '../api/client';
@@ -23,8 +23,18 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
   const [otpHint, setOtpHint] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [delayElapsed, setDelayElapsed] = useState(false);
 
-  if (!ready || isLoading || user || dismissed || location.pathname === '/auth') {
+  useEffect(() => {
+    if (!ready) {
+      setDelayElapsed(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setDelayElapsed(true), 2400);
+    return () => window.clearTimeout(timer);
+  }, [ready]);
+
+  if (!ready || !delayElapsed || isLoading || user || dismissed || location.pathname === '/auth') {
     return null;
   }
 
