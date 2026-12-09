@@ -106,7 +106,9 @@ export default function HomeScreen() {
             style={styles.heroImg}
             resizeMode="cover"
           />
-          <View style={styles.heroScrim} />
+          <View style={styles.heroScrimSoft} />
+          <View style={styles.heroScrimMid} />
+          <View style={styles.heroScrimDeep} />
           <View style={styles.heroCopy}>
             <Text style={styles.heroTitle}>
               Find your space.{'\n'}Feel your place.
@@ -436,13 +438,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heroBanner: {
-    height: 218,
-    borderRadius: 16,
+    height: 316,
+    borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: '#0F2442',
-    justifyContent: 'center',
+    backgroundColor: '#161514',
+    justifyContent: 'flex-end',
     paddingHorizontal: 18,
-    paddingBottom: 24,
+    paddingBottom: 42,
   },
   heroImg: {
     position: 'absolute',
@@ -453,28 +455,47 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  heroScrim: {
+  heroScrimSoft: {
     position: 'absolute',
-    top: 0,
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(11, 23, 41, 0.56)',
+    height: '64%',
+    backgroundColor: 'rgba(16, 14, 12, 0.22)',
+  },
+  heroScrimMid: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    left: 0,
+    height: '46%',
+    backgroundColor: 'rgba(16, 14, 12, 0.34)',
+  },
+  heroScrimDeep: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    left: 0,
+    height: '30%',
+    backgroundColor: 'rgba(16, 14, 12, 0.42)',
   },
   heroCopy: {
     gap: 6,
-    maxWidth: 280,
+    maxWidth: 290,
   },
   heroTitle: {
-    fontSize: 23,
-    lineHeight: 27,
+    fontSize: 28,
+    lineHeight: 32,
     fontWeight: '800',
     color: '#FFFFFF',
+    textShadowColor: 'rgba(0, 0, 0, 0.35)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 8,
   },
   heroSub: {
-    fontSize: 12,
-    lineHeight: 17,
-    color: 'rgba(255, 255, 255, 0.88)',
+    fontSize: 13,
+    lineHeight: 18,
+    color: 'rgba(255, 255, 255, 0.92)',
   },
   searchCard: {
     marginTop: -26,
@@ -639,13 +660,15 @@ const styles = StyleSheet.create({
   localityHint: { fontSize: 11, color: bhkColors.textSecondary },
   bottomBanner: {
     marginTop: 32,
-    backgroundColor: '#0F2442',
+    backgroundColor: '#FAF7F2',
+    borderWidth: 1,
+    borderColor: '#E6DFD5',
     borderRadius: 16,
     padding: 20,
     gap: 8,
   },
-  bottomBannerTitle: { fontSize: 18, fontWeight: '700', color: '#FFFFFF' },
-  bottomBannerSub: { fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.82)' },
+  bottomBannerTitle: { fontSize: 18, fontWeight: '700', color: bhkColors.textPrimary },
+  bottomBannerSub: { fontSize: 12, lineHeight: 18, color: bhkColors.textSecondary },
   bottomBannerBtn: {
     marginTop: 6,
     alignSelf: 'flex-start',
