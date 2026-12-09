@@ -30,12 +30,19 @@ import { bhkColors } from '../../src/theme/tokens';
 export default function FlatsListScreen() {
   const router = useRouter();
   const { user } = useAuth();
-  const params = useLocalSearchParams<{ ai?: string; q?: string; locality?: string }>();
+  const params = useLocalSearchParams<{
+    ai?: string;
+    q?: string;
+    locality?: string;
+    bhk_type?: string;
+    max_rent?: string;
+  }>();
 
   const [aiMode, setAiMode] = useState(params.ai === '1');
   const [query, setQuery] = useState(params.q || '');
   const [selectedLocality, setSelectedLocality] = useState(params.locality || '');
-  const [selectedBhk, setSelectedBhk] = useState('');
+  const [selectedBhk, setSelectedBhk] = useState(params.bhk_type || '');
+  const [maxRent] = useState(params.max_rent || '');
   const [showFilters, setShowFilters] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
 
@@ -79,6 +86,7 @@ export default function FlatsListScreen() {
           q: query.trim() || undefined,
           locality: selectedLocality || undefined,
           bhk_type: selectedBhk || undefined,
+          max_rent: maxRent || undefined,
         });
     req
       .then((res) => {
@@ -87,7 +95,7 @@ export default function FlatsListScreen() {
       })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [aiMode, query, selectedLocality, selectedBhk, savedOnly]);
+  }, [aiMode, query, selectedLocality, selectedBhk, maxRent, savedOnly]);
 
   const handleBookmark = async (item: PropertyItem) => {
     if (!user) {
