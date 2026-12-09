@@ -2480,31 +2480,6 @@ select {
   animation: bhkIntroFinalSwap 0.42s ease 1.32s forwards;
 }
 
-.bhk-intro-sheen {
-  position: absolute;
-  top: -20%;
-  left: -60%;
-  width: 36%;
-  height: 140%;
-  background: linear-gradient(
-    105deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.58) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  transform: skewX(-20deg);
-  animation: bhkIntroSheen 0.85s ease-in-out 1.42s forwards;
-}
-
-.bhk-intro-tagline {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.34em;
-  color: rgba(255, 255, 255, 0.82);
-  opacity: 0;
-  animation: bhkIntroTagline 0.55s ease 1.35s forwards;
-}
-
 .bhk-intro-skip {
   position: absolute;
   right: 22px;
@@ -2556,25 +2531,5 @@ select {
   100% {
     opacity: 0.35;
     transform: scale(1.85);
-  }
-}
-
-@keyframes bhkIntroSheen {
-  0% {
-    left: -60%;
-  }
-  100% {
-    left: 145%;
-  }
-}
-
-@keyframes bhkIntroTagline {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }

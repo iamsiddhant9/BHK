@@ -21,8 +21,8 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const fadeDelay = reduced ? 350 : 2150;
-    const doneDelay = reduced ? 700 : 2700;
+    const fadeDelay = reduced ? 350 : 1950;
+    const doneDelay = reduced ? 700 : 2500;
 
     const fadeTimer = window.setTimeout(() => setExiting(true), fadeDelay);
     const finishTimer = window.setTimeout(dismiss, doneDelay);
@@ -102,10 +102,7 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
 
           {/* Crisp pixel-aligned final mark crossfades cleanly once strokes form the logo */}
           <img src={logoDarkStage} alt="bhk" className="bhk-intro-final-logo" />
-          <span className="bhk-intro-sheen" aria-hidden="true" />
         </div>
-
-        <span className="bhk-intro-tagline">AB BAAYE HAATH KA KHEL</span>
       </div>
 
       <button

@@ -39,8 +39,6 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
   const finalLogoOpacity = useRef(new Animated.Value(0)).current;
   const stageScale = useRef(new Animated.Value(0.94)).current;
   const glowOpacity = useRef(new Animated.Value(0)).current;
-  const taglineOpacity = useRef(new Animated.Value(0)).current;
-  const taglineY = useRef(new Animated.Value(8)).current;
   const overlayOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -114,7 +112,7 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
         drawPiece(kArmOp, kArmScale, 220, 1020),
         drawPiece(kLegOp, kLegScale, 220, 1100),
       ]),
-      // 5. Crossfade assembled vector pieces to crisp final brand mark + tagline
+      // 5. Crossfade assembled vector pieces to crisp final brand mark
       Animated.parallel([
         Animated.timing(finalLogoOpacity, {
           toValue: 1,
@@ -129,22 +127,8 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
           easing: easeOut,
           useNativeDriver: true,
         }),
-        Animated.timing(taglineOpacity, {
-          toValue: 1,
-          duration: 360,
-          delay: 120,
-          easing: easeOut,
-          useNativeDriver: true,
-        }),
-        Animated.timing(taglineY, {
-          toValue: 0,
-          duration: 360,
-          delay: 120,
-          easing: easeOut,
-          useNativeDriver: true,
-        }),
       ]),
-      Animated.delay(480),
+      Animated.delay(340),
       // 6. Netflix-style forward zoom & dissolve into the app
       Animated.parallel([
         Animated.timing(stageScale, {
@@ -196,8 +180,6 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
     overlayOpacity,
     shapesOpacity,
     stageScale,
-    taglineOpacity,
-    taglineY,
     wedgeOp,
     wedgeY,
   ]);
@@ -303,15 +285,6 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
             />
           </Animated.View>
         </View>
-
-        <Animated.Text
-          style={[
-            styles.tagline,
-            { opacity: taglineOpacity, transform: [{ translateY: taglineY }] },
-          ]}
-        >
-          AB BAAYE HAATH KA KHEL
-        </Animated.Text>
       </Animated.View>
 
       <Pressable style={styles.skipBtn} onPress={onFinish}>
@@ -483,13 +456,6 @@ const styles = StyleSheet.create({
     height: 16,
     backgroundColor: '#FFFFFF',
     borderRadius: 2,
-  },
-  tagline: {
-    marginTop: 18,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 3.4,
-    color: 'rgba(255, 255, 255, 0.78)',
   },
   skipBtn: {
     position: 'absolute',
