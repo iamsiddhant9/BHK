@@ -148,7 +148,9 @@ export default function HomeScreen() {
           />
           <View style={styles.heroScrim} />
           <View style={styles.heroCopy}>
-            <Text style={styles.heroTitle}>Find your flat or flatmate, without brokerage.</Text>
+            <Text style={styles.heroTitle}>
+              Find your space.{'\n'}Feel your place.
+            </Text>
             <Text style={styles.heroSub}>
               Verified owner homes and habit-matched flatmates across Navi Mumbai — with true
               all-in monthly costs upfront.

@@ -140,11 +140,9 @@ export function HomePage() {
           <div className="bhk-ref-hero-scrim" />
           <div className="bhk-ref-hero-copy">
             <h1>
-              Find your flat
+              Find your space.
               <br />
-              or flatmate,
-              <br />
-              without brokerage.
+              Feel your place.
             </h1>
             <p>
               Verified owner homes and habit-matched flatmates across Kharghar, Seawoods, Nerul,
