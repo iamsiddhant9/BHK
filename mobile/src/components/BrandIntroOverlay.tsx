@@ -58,12 +58,14 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
 
   const shapesOpacity = useRef(new Animated.Value(1)).current;
   const finalLogoOpacity = useRef(new Animated.Value(0)).current;
-  const stageScale = useRef(new Animated.Value(0.94)).current;
+  const stageScale = useRef(new Animated.Value(0.92)).current;
   const glowOpacity = useRef(new Animated.Value(0)).current;
   const overlayOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    const easeOut = Easing.out(Easing.cubic);
+    const strokeEase = Easing.bezier(0.16, 1, 0.3, 1);
+    const fluidEase = Easing.bezier(0.22, 1, 0.36, 1);
+    const dissolveEase = Easing.bezier(0.4, 0, 0.2, 1);
 
     const drawPiece = (
       op: Animated.Value,
@@ -74,97 +76,101 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
       Animated.parallel([
         Animated.timing(op, {
           toValue: 1,
-          duration: Math.min(140, duration),
+          duration: Math.min(180, duration),
           delay,
-          easing: easeOut,
+          easing: fluidEase,
           useNativeDriver: true,
         }),
         Animated.timing(scale, {
           toValue: 1,
           duration,
           delay,
-          easing: easeOut,
+          easing: strokeEase,
           useNativeDriver: true,
         }),
       ]);
 
-    const anim = Animated.sequence([
-      Animated.parallel([
+    const anim = Animated.parallel([
+      // Continuous fluid camera glide: soft breathe-in immediately flowing into dissolve zoom
+      Animated.sequence([
         Animated.timing(stageScale, {
           toValue: 1,
-          duration: 1200,
-          easing: easeOut,
+          duration: 1480,
+          easing: fluidEase,
+          useNativeDriver: true,
+        }),
+        Animated.timing(stageScale, {
+          toValue: 1.85,
+          duration: 560,
+          easing: dissolveEase,
+          useNativeDriver: true,
+        }),
+      ]),
+      Animated.sequence([
+        Animated.timing(glowOpacity, {
+          toValue: 0.88,
+          duration: 920,
+          delay: 120,
+          easing: fluidEase,
           useNativeDriver: true,
         }),
         Animated.timing(glowOpacity, {
-          toValue: 0.9,
-          duration: 950,
-          delay: 180,
-          easing: easeOut,
+          toValue: 0.25,
+          duration: 780,
+          easing: dissolveEase,
           useNativeDriver: true,
         }),
-        // 1. Letter 'b' stem & bowl
-        drawPiece(bStemOp, bStemScale, 260, 60),
-        drawPiece(bBowlOp, bBowlScale, 340, 180),
-        // 2. Diagonal bridge & 'h' stem / arch / leg
-        drawPiece(hBridgeOp, hBridgeScale, 260, 420),
-        drawPiece(hStemOp, hStemScale, 260, 480),
-        drawPiece(hArchOp, hArchScale, 240, 600),
-        drawPiece(hLegOp, hLegScale, 250, 680),
-        // 3. Signature #E8531B house wedge under 'h'
-        Animated.parallel([
-          Animated.timing(wedgeOp, {
-            toValue: 1,
-            duration: 240,
-            delay: 820,
-            easing: easeOut,
-            useNativeDriver: true,
-          }),
-          Animated.timing(wedgeY, {
-            toValue: 0,
-            duration: 280,
-            delay: 820,
-            easing: Easing.out(Easing.back(1.4)),
-            useNativeDriver: true,
-          }),
-        ]),
-        // 4. Letter 'k' stem & arms
-        drawPiece(kStemOp, kStemScale, 250, 900),
-        drawPiece(kArmOp, kArmScale, 220, 1020),
-        drawPiece(kLegOp, kLegScale, 220, 1100),
       ]),
-      // 5. Crossfade assembled vector pieces to crisp final brand mark
+      // Overlapping calligraphic strokes forming the "bhk" wordmark
+      drawPiece(bStemOp, bStemScale, 280, 40),
+      drawPiece(bBowlOp, bBowlScale, 360, 150),
+      drawPiece(hBridgeOp, hBridgeScale, 280, 340),
+      drawPiece(hStemOp, hStemScale, 280, 410),
+      drawPiece(hArchOp, hArchScale, 260, 520),
+      drawPiece(hLegOp, hLegScale, 260, 610),
+      // Signature #E8531B house wedge rising smoothly under 'h'
       Animated.parallel([
-        Animated.timing(finalLogoOpacity, {
+        Animated.timing(wedgeOp, {
           toValue: 1,
           duration: 280,
-          easing: easeOut,
+          delay: 720,
+          easing: fluidEase,
           useNativeDriver: true,
         }),
-        Animated.timing(shapesOpacity, {
+        Animated.timing(wedgeY, {
           toValue: 0,
-          duration: 260,
-          delay: 80,
-          easing: easeOut,
+          duration: 340,
+          delay: 720,
+          easing: strokeEase,
           useNativeDriver: true,
         }),
       ]),
-      Animated.delay(340),
-      // 6. Netflix-style forward zoom & dissolve into the app
-      Animated.parallel([
-        Animated.timing(stageScale, {
-          toValue: 1.42,
-          duration: 460,
-          easing: Easing.inOut(Easing.cubic),
-          useNativeDriver: true,
-        }),
-        Animated.timing(overlayOpacity, {
-          toValue: 0,
-          duration: 460,
-          easing: easeOut,
-          useNativeDriver: true,
-        }),
-      ]),
+      drawPiece(kStemOp, kStemScale, 260, 820),
+      drawPiece(kArmOp, kArmScale, 240, 920),
+      drawPiece(kLegOp, kLegScale, 240, 990),
+      // Overlapping crossfade into crisp final wordmark with zero dead pause
+      Animated.timing(finalLogoOpacity, {
+        toValue: 1,
+        duration: 420,
+        delay: 1080,
+        easing: fluidEase,
+        useNativeDriver: true,
+      }),
+      Animated.timing(shapesOpacity, {
+        toValue: 0,
+        duration: 380,
+        delay: 1160,
+        easing: fluidEase,
+        useNativeDriver: true,
+      }),
+      // Seamless dissolve synced with camera zoom-out
+      Animated.timing(overlayOpacity, {
+        toValue: 0,
+        duration: 540,
+        delay: 1480,
+        easing: dissolveEase,
+        useNativeDriver: true,
+      }),
     ]);
 
     anim.start(({ finished }) => {

@@ -2677,7 +2677,8 @@ select {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  transition: opacity 0.55s ease;
+  transition: opacity 0.64s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity;
   cursor: pointer;
 }
 
@@ -2688,12 +2689,13 @@ select {
 
 .bhk-intro-glow {
   position: absolute;
-  width: 360px;
-  height: 360px;
+  width: 380px;
+  height: 380px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(232, 83, 27, 0.34) 0%, rgba(232, 83, 27, 0) 72%);
-  filter: blur(22px);
-  animation: bhkIntroGlowPulse 2.1s ease-out forwards;
+  filter: blur(24px);
+  will-change: transform, opacity;
+  animation: bhkIntroGlowPulse 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .bhk-intro-center {
@@ -2703,11 +2705,16 @@ select {
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  transition: transform 0.55s cubic-bezier(0.55, 0, 1, 0.45), opacity 0.45s ease;
+  will-change: transform, opacity;
+  animation: bhkIntroBreathe 1.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition:
+    transform 0.64s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.56s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .bhk-intro-center.is-zooming {
-  transform: scale(2.9);
+  animation: none;
+  transform: scale(2.25);
   opacity: 0;
 }
 
@@ -2723,8 +2730,9 @@ select {
   inset: 0;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 0 18px rgba(232, 83, 27, 0.35));
-  animation: bhkIntroSvgFade 0.45s ease 1.45s forwards;
+  filter: drop-shadow(0 0 18px rgba(232, 83, 27, 0.32));
+  will-change: opacity;
+  animation: bhkIntroSvgFade 0.52s cubic-bezier(0.22, 1, 0.36, 1) 1.3s forwards;
 }
 
 .bhk-stroke {
@@ -2737,35 +2745,35 @@ select {
 }
 
 .bhk-stroke-b-stem {
-  animation: bhkDrawStroke 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+  animation: bhkDrawStroke 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
 }
 
 .bhk-stroke-b-bowl {
   stroke-width: 32;
-  animation: bhkDrawStroke 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.24s forwards;
+  animation: bhkDrawStroke 0.66s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards;
 }
 
 .bhk-stroke-h-stem {
-  animation: bhkDrawStroke 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+  animation: bhkDrawStroke 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.36s forwards;
 }
 
 .bhk-stroke-h-arch {
   stroke-width: 32;
-  animation: bhkDrawStroke 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.56s forwards;
+  animation: bhkDrawStroke 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.46s forwards;
 }
 
 .bhk-stroke-k-stem {
-  animation: bhkDrawStroke 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.78s forwards;
+  animation: bhkDrawStroke 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.66s forwards;
 }
 
 .bhk-stroke-k-top {
   stroke-width: 30;
-  animation: bhkDrawStroke 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.96s forwards;
+  animation: bhkDrawStroke 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.8s forwards;
 }
 
 .bhk-stroke-k-leg {
   stroke-width: 32;
-  animation: bhkDrawStroke 0.38s cubic-bezier(0.22, 1, 0.36, 1) 1.06s forwards;
+  animation: bhkDrawStroke 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.88s forwards;
 }
 
 .bhk-intro-wedge {
@@ -2776,8 +2784,8 @@ select {
   stroke-dasharray: 102;
   stroke-dashoffset: 102;
   animation:
-    bhkDrawStroke 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.98s forwards,
-    bhkFillWedge 0.32s ease 1.18s forwards;
+    bhkDrawStroke 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.8s forwards,
+    bhkFillWedge 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.98s forwards;
 }
 
 .bhk-intro-final-logo {
@@ -2787,8 +2795,9 @@ select {
   height: 100%;
   object-fit: contain;
   opacity: 0;
-  filter: drop-shadow(0 0 22px rgba(232, 83, 27, 0.4));
-  animation: bhkIntroFinalSwap 0.42s ease 1.32s forwards;
+  filter: drop-shadow(0 0 22px rgba(232, 83, 27, 0.36));
+  will-change: opacity, transform;
+  animation: bhkIntroFinalSwap 0.5s cubic-bezier(0.22, 1, 0.36, 1) 1.2s forwards;
 }
 
 .bhk-intro-skip {
@@ -2804,6 +2813,15 @@ select {
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+}
+
+@keyframes bhkIntroBreathe {
+  0% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 @keyframes bhkDrawStroke {
@@ -2833,14 +2851,14 @@ select {
 @keyframes bhkIntroGlowPulse {
   0% {
     opacity: 0;
-    transform: scale(0.5);
+    transform: scale(0.6);
   }
-  60% {
-    opacity: 1;
-    transform: scale(1.25);
+  55% {
+    opacity: 0.92;
+    transform: scale(1.18);
   }
   100% {
-    opacity: 0.35;
-    transform: scale(1.85);
+    opacity: 0.3;
+    transform: scale(1.75);
   }
 }

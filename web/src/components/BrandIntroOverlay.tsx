@@ -21,8 +21,8 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const fadeDelay = reduced ? 350 : 1950;
-    const doneDelay = reduced ? 700 : 2500;
+    const fadeDelay = reduced ? 320 : 1720;
+    const doneDelay = reduced ? 650 : 2360;
 
     const fadeTimer = window.setTimeout(() => setExiting(true), fadeDelay);
     const finishTimer = window.setTimeout(dismiss, doneDelay);
