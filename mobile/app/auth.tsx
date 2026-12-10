@@ -18,7 +18,7 @@ export default function AuthScreen() {
   const router = useRouter();
   const { login, register } = useAuth();
 
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register'>('register');
   const [isOwner, setIsOwner] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Image,
   KeyboardAvoidingView,
@@ -19,26 +19,15 @@ import { GoogleSignInButton } from './GoogleSignInButton';
 export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
   const { user, isLoading, login, register } = useAuth();
 
-  const [dismissed, setDismissed] = useState(false);
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register'>('register');
   const [isOwner, setIsOwner] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [delayElapsed, setDelayElapsed] = useState(false);
 
-  useEffect(() => {
-    if (!ready) {
-      setDelayElapsed(false);
-      return;
-    }
-    const timer = setTimeout(() => setDelayElapsed(true), 2400);
-    return () => clearTimeout(timer);
-  }, [ready]);
-
-  const visible = ready && delayElapsed && !isLoading && !user && !dismissed;
+  const visible = ready && !isLoading && !user;
 
   const handleSubmit = async () => {
     setError(null);
@@ -54,7 +43,6 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
           role: isOwner ? 'owner' : 'seeker',
         });
       }
-      setDismissed(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.');
     } finally {
@@ -67,7 +55,7 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
       visible={visible}
       animationType="fade"
       transparent
-      onRequestClose={() => setDismissed(true)}
+      onRequestClose={() => {}}
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -80,25 +68,18 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
               style={styles.logo}
               resizeMode="contain"
             />
-            <Pressable
-              style={styles.closeBtn}
-              onPress={() => setDismissed(true)}
-              accessibilityLabel="Close sign in popup"
-            >
-              <Text style={styles.closeText}>✕</Text>
-            </Pressable>
           </View>
 
           <Text style={styles.title}>
-            {mode === 'login' ? 'Sign in to findmeflats' : 'Quick sign up'}
+            {mode === 'register' ? 'Sign up to enter findmeflats' : 'Sign in to findmeflats'}
           </Text>
           <Text style={styles.sub}>
-            Save Navi Mumbai flats, check flatmate matches, and chat with owners.
+            Create your account or sign in to explore Navi Mumbai flats, PGs, and flatmate matches.
           </Text>
 
           <GoogleSignInButton
             role={isOwner ? 'owner' : 'seeker'}
-            onSuccess={() => setDismissed(true)}
+            onSuccess={() => {}}
             onError={(msg) => setError(msg)}
           />
 
@@ -110,15 +91,6 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
 
           <View style={styles.segmented}>
             <Pressable
-              style={[styles.segBtn, mode === 'login' && styles.segBtnActive]}
-              onPress={() => {
-                setMode('login');
-                setError(null);
-              }}
-            >
-              <Text style={[styles.segText, mode === 'login' && styles.segTextActive]}>Sign in</Text>
-            </Pressable>
-            <Pressable
               style={[styles.segBtn, mode === 'register' && styles.segBtnActive]}
               onPress={() => {
                 setMode('register');
@@ -128,6 +100,15 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
               <Text style={[styles.segText, mode === 'register' && styles.segTextActive]}>
                 Sign up
               </Text>
+            </Pressable>
+            <Pressable
+              style={[styles.segBtn, mode === 'login' && styles.segBtnActive]}
+              onPress={() => {
+                setMode('login');
+                setError(null);
+              }}
+            >
+              <Text style={[styles.segText, mode === 'login' && styles.segTextActive]}>Sign in</Text>
             </Pressable>
           </View>
 
@@ -139,67 +120,63 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
             )}
 
             {mode === 'register' && (
-                  <TextInput
-                    style={styles.input}
-                    value={fullName}
-                    onChangeText={setFullName}
-                    placeholder="Full name (e.g. Aarav Mehta)"
-                    placeholderTextColor={bhkColors.textSecondary}
+              <TextInput
+                style={styles.input}
+                value={fullName}
+                onChangeText={setFullName}
+                placeholder="Full name (e.g. Aarav Mehta)"
+                placeholderTextColor={bhkColors.textSecondary}
+              />
+            )}
+
+            <TextInput
+              style={styles.input}
+              value={email}
+              onChangeText={setEmail}
+              placeholder="Email address"
+              autoCapitalize="none"
+              keyboardType="email-address"
+              placeholderTextColor={bhkColors.textSecondary}
+            />
+            <TextInput
+              style={styles.input}
+              value={password}
+              onChangeText={setPassword}
+              placeholder="Password (min 8 chars)"
+              secureTextEntry
+              placeholderTextColor={bhkColors.textSecondary}
+            />
+
+            {mode === 'register' && (
+              <>
+                <View style={styles.ownerSwitchRow}>
+                  <Text style={styles.ownerSwitchLabel}>I want to list a flat (Owner)</Text>
+                  <Switch
+                    value={isOwner}
+                    onValueChange={setIsOwner}
+                    trackColor={{ true: bhkColors.primary }}
                   />
-                )}
+                </View>
+                <Text style={styles.laterNote}>
+                  Add gender, habits, and phone number later in Profile.
+                </Text>
+              </>
+            )}
 
-                <TextInput
-                  style={styles.input}
-                  value={email}
-                  onChangeText={setEmail}
-                  placeholder="Email address"
-                  autoCapitalize="none"
-                  keyboardType="email-address"
-                  placeholderTextColor={bhkColors.textSecondary}
-                />
-                <TextInput
-                  style={styles.input}
-                  value={password}
-                  onChangeText={setPassword}
-                  placeholder="Password (min 8 chars)"
-                  secureTextEntry
-                  placeholderTextColor={bhkColors.textSecondary}
-                />
-
-                {mode === 'register' && (
-                  <>
-                    <View style={styles.ownerSwitchRow}>
-                      <Text style={styles.ownerSwitchLabel}>I want to list a flat (Owner)</Text>
-                      <Switch
-                        value={isOwner}
-                        onValueChange={setIsOwner}
-                        trackColor={{ true: bhkColors.primary }}
-                      />
-                    </View>
-                    <Text style={styles.laterNote}>
-                      Add gender, habits, and phone number later in Profile.
-                    </Text>
-                  </>
-                )}
-
-                <Pressable
-                  style={[styles.primaryBtn, submitting && { opacity: 0.7 }]}
-                  onPress={() => void handleSubmit()}
-                  disabled={submitting}
-                >
-                  <Text style={styles.primaryBtnText}>
-                    {submitting
-                      ? 'Please wait...'
-                      : mode === 'login'
-                        ? 'Sign in'
-                        : 'Create account'}
-                  </Text>
-                </Pressable>
+            <Pressable
+              style={[styles.primaryBtn, submitting && { opacity: 0.7 }]}
+              onPress={() => void handleSubmit()}
+              disabled={submitting}
+            >
+              <Text style={styles.primaryBtnText}>
+                {submitting
+                  ? 'Please wait...'
+                  : mode === 'register'
+                    ? 'Create account & enter'
+                    : 'Sign in'}
+              </Text>
+            </Pressable>
           </ScrollView>
-
-          <Pressable style={styles.guestBtn} onPress={() => setDismissed(true)}>
-            <Text style={styles.guestText}>Continue browsing as guest</Text>
-          </Pressable>
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -209,41 +186,30 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.58)',
+    backgroundColor: 'rgba(15, 36, 66, 0.92)',
     justifyContent: 'center',
     padding: 18,
   },
   sheet: {
     backgroundColor: bhkColors.surface,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: bhkColors.border,
     padding: 18,
-    gap: 8,
+    gap: 10,
   },
   topRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     alignItems: 'center',
-    marginBottom: 4,
   },
   logo: { width: 126, height: 24 },
-  closeBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 6,
-    backgroundColor: bhkColors.surfaceMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  closeText: { fontSize: 14, fontWeight: '700', color: bhkColors.textPrimary },
   title: { fontSize: 20, fontWeight: '700', color: bhkColors.textPrimary },
   sub: { fontSize: 12, color: bhkColors.textSecondary, marginBottom: 4 },
   dividerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginVertical: 2,
+    gap: 8,
   },
   dividerLine: { flex: 1, height: 1, backgroundColor: bhkColors.border },
   dividerText: { fontSize: 11, color: bhkColors.textSecondary },
@@ -251,26 +217,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: bhkColors.surfaceMuted,
     borderRadius: 8,
-    padding: 4,
-    marginBottom: 4,
+    padding: 3,
   },
   segBtn: { flex: 1, paddingVertical: 8, borderRadius: 6, alignItems: 'center' },
   segBtnActive: { backgroundColor: bhkColors.surface },
   segText: { fontSize: 13, fontWeight: '600', color: bhkColors.textSecondary },
   segTextActive: { color: bhkColors.textPrimary, fontWeight: '700' },
-  row: { flexDirection: 'row', gap: 8 },
-  methodChip: {
-    backgroundColor: bhkColors.surfaceCard,
-    borderWidth: 1,
-    borderColor: bhkColors.border,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  methodChipActive: { backgroundColor: bhkColors.primary, borderColor: bhkColors.primary },
-  methodChipText: { fontSize: 12, fontWeight: '600', color: bhkColors.textPrimary },
-  methodChipTextActive: { color: bhkColors.onPrimary, fontWeight: '700' },
-  label: { fontSize: 12, fontWeight: '600', color: bhkColors.textPrimary },
   input: {
     backgroundColor: bhkColors.surfaceMuted,
     borderWidth: 1,
@@ -283,24 +235,20 @@ const styles = StyleSheet.create({
   },
   ownerSwitchRow: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 2,
+    alignItems: 'center',
+    paddingVertical: 4,
   },
   ownerSwitchLabel: { fontSize: 13, color: bhkColors.textPrimary, fontWeight: '500' },
   laterNote: { fontSize: 11, color: bhkColors.textSecondary },
   primaryBtn: {
     backgroundColor: bhkColors.primary,
-    borderRadius: 8,
+    borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
     marginTop: 4,
   },
   primaryBtnText: { color: bhkColors.onPrimary, fontWeight: '700', fontSize: 14 },
-  guestBtn: { alignItems: 'center', paddingVertical: 6 },
-  guestText: { fontSize: 12, fontWeight: '600', color: bhkColors.textSecondary },
   errorBanner: { backgroundColor: bhkColors.dangerBg, borderRadius: 6, padding: 8 },
   errorText: { color: bhkColors.dangerText, fontSize: 12 },
-  successBanner: { backgroundColor: bhkColors.verifiedBg, borderRadius: 6, padding: 8 },
-  successText: { color: bhkColors.verifiedText, fontSize: 12 },
 });

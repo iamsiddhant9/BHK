@@ -5,7 +5,8 @@ import { BrandIntroOverlay } from './components/BrandIntroOverlay';
 import { LAUNCH_NOTICE_STORAGE_KEY, LaunchNoticeModal } from './components/LaunchNoticeModal';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { usePageAnalytics } from './hooks/usePageAnalytics';
 import { AdminPage } from './pages/AdminPage';
 import { AuthPage } from './pages/AuthPage';
 import { ChatsPage } from './pages/ChatsPage';
@@ -16,7 +17,10 @@ import { OwnerPage } from './pages/OwnerPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { PropertyDetailPage } from './pages/PropertyDetailPage';
 
-export function App() {
+function AppRoutes() {
+  const { user, isLoading } = useAuth();
+  usePageAnalytics();
+
   const [introDone, setIntroDone] = useState<boolean>(() => {
     if (typeof sessionStorage === 'undefined') return true;
     return sessionStorage.getItem('bhk_intro_played') === '1';
@@ -36,63 +40,93 @@ export function App() {
   };
 
   return (
+    <>
+      {!introDone && <BrandIntroOverlay onFinish={() => setIntroDone(true)} />}
+
+      {isLoading ? (
+        <div
+          style={{
+            minHeight: '100vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--bhk-text-secondary)',
+            fontSize: 14,
+          }}
+          role="status"
+        >
+          Loading findmeflats...
+        </div>
+      ) : !user ? (
+        <div style={{ minHeight: '100vh', backgroundColor: 'var(--bhk-canvas)' }}>
+          <AuthPromptModal ready={introDone} />
+        </div>
+      ) : (
+        <>
+          <LaunchNoticeModal
+            ready={introDone}
+            visible={!launchNoticeDone}
+            onDismiss={dismissLaunchNotice}
+          />
+          <Routes>
+            <Route element={<Layout />}>
+              <Route path="/" element={<HomePage introReady={introDone} />} />
+              <Route path="/auth" element={<AuthPage />} />
+              <Route path="/flats" element={<FlatsPage />} />
+              <Route path="/flats/:id" element={<PropertyDetailPage />} />
+              <Route
+                path="/matches"
+                element={
+                  <ProtectedRoute allowedRoles={['seeker', 'admin']}>
+                    <MatchesPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/chats"
+                element={
+                  <ProtectedRoute>
+                    <ChatsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner"
+                element={
+                  <ProtectedRoute allowedRoles={['owner', 'admin']}>
+                    <OwnerPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute allowedRoles={['admin']}>
+                    <AdminPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoute>
+                    <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+            </Route>
+          </Routes>
+        </>
+      )}
+    </>
+  );
+}
+
+export function App() {
+  return (
     <AuthProvider>
       <BrowserRouter>
-        {!introDone && <BrandIntroOverlay onFinish={() => setIntroDone(true)} />}
-        <LaunchNoticeModal
-          ready={introDone}
-          visible={!launchNoticeDone}
-          onDismiss={dismissLaunchNotice}
-        />
-        <AuthPromptModal ready={introDone && launchNoticeDone} />
-        <Routes>
-          <Route element={<Layout />}>
-            <Route path="/" element={<HomePage introReady={introDone} />} />
-            <Route path="/auth" element={<AuthPage />} />
-            <Route path="/flats" element={<FlatsPage />} />
-            <Route path="/flats/:id" element={<PropertyDetailPage />} />
-            <Route
-              path="/matches"
-              element={
-                <ProtectedRoute allowedRoles={['seeker', 'admin']}>
-                  <MatchesPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/chats"
-              element={
-                <ProtectedRoute>
-                  <ChatsPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/owner"
-              element={
-                <ProtectedRoute allowedRoles={['owner', 'admin']}>
-                  <OwnerPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin"
-              element={
-                <ProtectedRoute allowedRoles={['admin']}>
-                  <AdminPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <ProfilePage />
-                </ProtectedRoute>
-              }
-            />
-          </Route>
-        </Routes>
+        <AppRoutes />
       </BrowserRouter>
     </AuthProvider>
   );

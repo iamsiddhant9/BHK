@@ -1,33 +1,20 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useState, type FormEvent } from 'react';
 import logoHorizontal from '../assets/logo-horizontal.png';
 import { useAuth } from '../context/AuthContext';
 import { GoogleSignInButton } from './GoogleSignInButton';
 
 export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
-  const { user, isLoading, login, register } = useAuth();
-  const location = useLocation();
+  const { isLoading, user, login, register } = useAuth();
 
-  const [dismissed, setDismissed] = useState(false);
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register'>('register');
   const [isOwner, setIsOwner] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [delayElapsed, setDelayElapsed] = useState(false);
 
-  useEffect(() => {
-    if (!ready) {
-      setDelayElapsed(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setDelayElapsed(true), 2400);
-    return () => window.clearTimeout(timer);
-  }, [ready]);
-
-  if (!ready || !delayElapsed || isLoading || user || dismissed || location.pathname === '/auth') {
+  if (!ready || isLoading || user) {
     return null;
   }
 
@@ -46,7 +33,6 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
           role: isOwner ? 'owner' : 'seeker',
         });
       }
-      setDismissed(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.');
     } finally {
@@ -57,33 +43,26 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
   return (
     <div
       className="bhk-modal-backdrop"
+      style={{ backgroundColor: 'rgba(15, 36, 66, 0.92)' }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
       <div className="bhk-modal-card">
-        <div className="bhk-modal-top">
+        <div className="bhk-modal-top" style={{ justifyContent: 'flex-start' }}>
           <img src={logoHorizontal} alt="findmeflats." style={{ height: 24, width: 'auto' }} />
-          <button
-            type="button"
-            className="bhk-modal-close"
-            aria-label="Close sign in popup"
-            onClick={() => setDismissed(true)}
-          >
-            ✕
-          </button>
         </div>
 
         <h2 id="auth-modal-title" style={{ margin: '0 0 4px', fontSize: 22 }}>
-          {mode === 'login' ? 'Sign in to findmeflats' : 'Quick sign up'}
+          {mode === 'register' ? 'Sign up to enter findmeflats' : 'Sign in to findmeflats'}
         </h2>
         <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
-          Save Navi Mumbai flats, check flatmate matches, and chat with owners.
+          Create your account or sign in to explore Navi Mumbai flats, PGs, and flatmate matches.
         </p>
 
         <GoogleSignInButton
           role={isOwner ? 'owner' : 'seeker'}
-          onSuccess={() => setDismissed(true)}
+          onSuccess={() => {}}
           onError={(msg) => setError(msg)}
         />
 
@@ -94,16 +73,6 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
         <div className="bhk-segmented">
           <button
             type="button"
-            className={`bhk-segmented-btn ${mode === 'login' ? 'active' : ''}`}
-            onClick={() => {
-              setMode('login');
-              setError(null);
-            }}
-          >
-            Sign in
-          </button>
-          <button
-            type="button"
             className={`bhk-segmented-btn ${mode === 'register' ? 'active' : ''}`}
             onClick={() => {
               setMode('register');
@@ -111,6 +80,16 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
             }}
           >
             Sign up
+          </button>
+          <button
+            type="button"
+            className={`bhk-segmented-btn ${mode === 'login' ? 'active' : ''}`}
+            onClick={() => {
+              setMode('login');
+              setError(null);
+            }}
+          >
+            Sign in
           </button>
         </div>
 
@@ -122,78 +101,69 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
 
         <form onSubmit={handleSubmit} className="bhk-form">
           {mode === 'register' && (
-                <label className="bhk-field">
-                  <span className="bhk-label">Full name</span>
-                  <input
-                    type="text"
-                    className="bhk-input"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Aarav Mehta"
-                    required
-                    minLength={2}
-                  />
-                </label>
-              )}
+            <label className="bhk-field">
+              <span className="bhk-label">Full name</span>
+              <input
+                type="text"
+                className="bhk-input"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="e.g. Aarav Mehta"
+                required
+                minLength={2}
+              />
+            </label>
+          )}
 
-              <label className="bhk-field">
-                <span className="bhk-label">Email address</span>
+          <label className="bhk-field">
+            <span className="bhk-label">Email address</span>
+            <input
+              type="email"
+              className="bhk-input"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              required
+            />
+          </label>
+
+          <label className="bhk-field">
+            <span className="bhk-label">Password</span>
+            <input
+              type="password"
+              className="bhk-input"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Minimum 8 characters"
+              required
+              minLength={8}
+            />
+          </label>
+
+          {mode === 'register' && (
+            <>
+              <label className="bhk-owner-check">
                 <input
-                  type="email"
-                  className="bhk-input"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  required
+                  type="checkbox"
+                  checked={isOwner}
+                  onChange={(e) => setIsOwner(e.target.checked)}
                 />
+                <span>I want to list my flat (Flat Owner account)</span>
               </label>
+              <p className="bhk-auth-later-note">
+                You can add gender, flatmate habits, and phone number later in Profile.
+              </p>
+            </>
+          )}
 
-              <label className="bhk-field">
-                <span className="bhk-label">Password</span>
-                <input
-                  type="password"
-                  className="bhk-input"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimum 8 characters"
-                  required
-                  minLength={8}
-                />
-              </label>
-
-              {mode === 'register' && (
-                <>
-                  <label className="bhk-owner-check">
-                    <input
-                      type="checkbox"
-                      checked={isOwner}
-                      onChange={(e) => setIsOwner(e.target.checked)}
-                    />
-                    <span>I want to list my flat (Flat Owner account)</span>
-                  </label>
-                  <p className="bhk-auth-later-note">
-                    You can add gender, flatmate habits, and phone number later in Profile.
-                  </p>
-                </>
-              )}
-
-              <button type="submit" className="bhk-btn-primary" disabled={submitting}>
-                {submitting
-                  ? 'Please wait...'
-                  : mode === 'login'
-                    ? 'Sign in'
-                    : 'Create account'}
-              </button>
+          <button type="submit" className="bhk-btn-primary" disabled={submitting}>
+            {submitting
+              ? 'Please wait...'
+              : mode === 'register'
+                ? 'Create account & enter'
+                : 'Sign in'}
+          </button>
         </form>
-
-        <button
-          type="button"
-          className="bhk-link-center"
-          style={{ marginTop: 12 }}
-          onClick={() => setDismissed(true)}
-        >
-          Continue browsing as guest
-        </button>
       </div>
     </div>
   );

@@ -9,7 +9,7 @@ export function AuthPage() {
   const location = useLocation();
   const redirectTo = (location.state as { from?: string } | null)?.from || '/profile';
 
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register'>('register');
   const [isOwner, setIsOwner] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
