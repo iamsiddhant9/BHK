@@ -268,6 +268,10 @@ class PropertyWriteSerializer(serializers.ModelSerializer):
         elif self.instance is None:
             attrs["location"] = locality.center_point
 
+        if attrs.get("bhk_type") == Property.BHKType.PG:
+            attrs.setdefault("property_type", Property.PropertyType.PG_COLIVING)
+            attrs.setdefault("rent_basis", Property.RentBasis.PER_ROOM)
+
         if "availability_status" in attrs and attrs["availability_status"] == Property.AvailabilityStatus.REMOVED:
             raise serializers.ValidationError(
                 {"availability_status": "Owners cannot mark listings as removed directly."}

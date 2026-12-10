@@ -24,6 +24,7 @@ import {
   type Locality,
   type PropertyItem,
 } from '../../src/api/properties';
+import { BudgetSlider } from '../../src/components/BudgetSlider';
 import { useAuth } from '../../src/context/AuthContext';
 import { bhkColors } from '../../src/theme/tokens';
 
@@ -42,7 +43,10 @@ export default function FlatsListScreen() {
   const [query, setQuery] = useState(params.q || '');
   const [selectedLocality, setSelectedLocality] = useState(params.locality || '');
   const [selectedBhk, setSelectedBhk] = useState(params.bhk_type || '');
-  const [maxRent] = useState(params.max_rent || '');
+  const [sliderBudget, setSliderBudget] = useState<number | null>(
+    params.max_rent && Number(params.max_rent) < 100000 ? Number(params.max_rent) : null
+  );
+  const [maxRent, setMaxRent] = useState(params.max_rent || '');
   const [showFilters, setShowFilters] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
 
@@ -54,6 +58,13 @@ export default function FlatsListScreen() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setMaxRent(sliderBudget !== null && sliderBudget < 100000 ? String(sliderBudget) : '');
+    }, 180);
+    return () => clearTimeout(t);
+  }, [sliderBudget]);
 
   useEffect(() => {
     fetchLocalities().then(setLocalities).catch(() => {});
@@ -240,7 +251,7 @@ export default function FlatsListScreen() {
             </ScrollView>
 
             <View style={styles.chipRow}>
-              {['1bhk', '2bhk', '3bhk'].map((bhk) => {
+              {['pg', '1rk', '1bhk', '2bhk', '3bhk'].map((bhk) => {
                 const active = selectedBhk === bhk;
                 return (
                   <Pressable
@@ -258,6 +269,15 @@ export default function FlatsListScreen() {
                 );
               })}
             </View>
+
+            <BudgetSlider
+              value={sliderBudget}
+              onChange={(nextVal) => {
+                setAiMode(false);
+                setSliderBudget(nextVal);
+              }}
+              compact
+            />
           </View>
         )}
 

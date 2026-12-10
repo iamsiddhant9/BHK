@@ -15,7 +15,7 @@ KNOWN_NAVI_MUMBAI_LOCALITIES = {
     "juinagar": "juinagar",
 }
 
-BHKChoice = Literal["1rk", "1bhk", "2bhk", "3bhk", "4bhk_plus"]
+BHKChoice = Literal["pg", "1rk", "1bhk", "2bhk", "3bhk", "4bhk_plus"]
 FurnishingChoice = Literal["unfurnished", "semi_furnished", "fully_furnished"]
 TenantTypeChoice = Literal["any", "students", "working_professionals", "family"]
 BudgetScopeChoice = Literal["per_person", "entire_flat"]
@@ -56,12 +56,14 @@ class ExtractedRequirements(BaseModel):
     def normalize_bhk_types(cls, value):
         if not isinstance(value, list):
             return []
-        valid = {"1rk", "1bhk", "2bhk", "3bhk", "4bhk_plus"}
+        valid = {"pg", "1rk", "1bhk", "2bhk", "3bhk", "4bhk_plus"}
         out: list[str] = []
         for item in value:
             cleaned = str(item).strip().lower().replace(" ", "")
-            if cleaned == "4bhk" or cleaned == "4+bhk":
+            if cleaned in {"4bhk", "4+bhk"}:
                 cleaned = "4bhk_plus"
+            elif cleaned in {"pg/hostel", "pghostel", "hostel", "coliving", "co-living"}:
+                cleaned = "pg"
             if cleaned in valid and cleaned not in out:
                 out.append(cleaned)
         return out

@@ -12,26 +12,19 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { fetchAuthConfig, requestOtpChallenge } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { bhkColors } from '../theme/tokens';
 import { GoogleSignInButton } from './GoogleSignInButton';
 
 export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
-  const { user, isLoading, login, loginWithOtp, register } = useAuth();
+  const { user, isLoading, login, register } = useAuth();
 
   const [dismissed, setDismissed] = useState(false);
   const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [loginMethod, setLoginMethod] = useState<'password' | 'otp'>('password');
-  const [emailOtpEnabled, setEmailOtpEnabled] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [otpEmail, setOtpEmail] = useState('');
-  const [otpCode, setOtpCode] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
-  const [otpHint, setOtpHint] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [delayElapsed, setDelayElapsed] = useState(false);
@@ -45,53 +38,14 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
     return () => clearTimeout(timer);
   }, [ready]);
 
-  useEffect(() => {
-    fetchAuthConfig()
-      .then((cfg) => setEmailOtpEnabled(cfg.email_otp_enabled))
-      .catch(() => setEmailOtpEnabled(false));
-  }, []);
-
   const visible = ready && delayElapsed && !isLoading && !user && !dismissed;
-
-  const handleRequestOtp = async () => {
-    setError(null);
-    setOtpHint(null);
-    const cleaned = otpEmail.trim().toLowerCase();
-    if (!cleaned || !cleaned.includes('@')) {
-      setError('Enter your registered email address.');
-      return;
-    }
-    setSubmitting(true);
-    try {
-      const res = await requestOtpChallenge({ target: cleaned, purpose: 'login' });
-      setOtpSent(true);
-      setOtpHint(
-        res.dev_code
-          ? `OTP sent. Dev preview code: ${res.dev_code}`
-          : 'OTP sent to your email.'
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not send email OTP.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   const handleSubmit = async () => {
     setError(null);
     setSubmitting(true);
     try {
       if (mode === 'login') {
-        if (loginMethod === 'otp') {
-          if (!otpSent) {
-            setSubmitting(false);
-            await handleRequestOtp();
-            return;
-          }
-          await loginWithOtp(otpEmail.trim().toLowerCase(), otpCode.trim());
-        } else {
-          await login(email.trim(), password);
-        }
+        await login(email.trim(), password);
       } else {
         await register({
           email: email.trim(),
@@ -168,7 +122,6 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
               style={[styles.segBtn, mode === 'register' && styles.segBtnActive]}
               onPress={() => {
                 setMode('register');
-                setLoginMethod('password');
                 setError(null);
               }}
             >
@@ -179,96 +132,13 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
           </View>
 
           <ScrollView style={{ maxHeight: 340 }} contentContainerStyle={{ gap: 8 }}>
-            {mode === 'login' && emailOtpEnabled && (
-              <View style={styles.row}>
-                <Pressable
-                  style={[
-                    styles.methodChip,
-                    loginMethod === 'password' && styles.methodChipActive,
-                  ]}
-                  onPress={() => {
-                    setLoginMethod('password');
-                    setError(null);
-                  }}
-                >
-                  <Text
-                    style={[
-                      styles.methodChipText,
-                      loginMethod === 'password' && styles.methodChipTextActive,
-                    ]}
-                  >
-                    Password
-                  </Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.methodChip, loginMethod === 'otp' && styles.methodChipActive]}
-                  onPress={() => {
-                    setLoginMethod('otp');
-                    setError(null);
-                  }}
-                >
-                  <Text
-                    style={[
-                      styles.methodChipText,
-                      loginMethod === 'otp' && styles.methodChipTextActive,
-                    ]}
-                  >
-                    Email OTP
-                  </Text>
-                </Pressable>
-              </View>
-            )}
-
             {error && (
               <View style={styles.errorBanner}>
                 <Text style={styles.errorText}>{error}</Text>
               </View>
             )}
-            {otpHint && (
-              <View style={styles.successBanner}>
-                <Text style={styles.successText}>{otpHint}</Text>
-              </View>
-            )}
 
-            {mode === 'login' && loginMethod === 'otp' ? (
-              <>
-                <Text style={styles.label}>Registered email</Text>
-                <TextInput
-                  style={styles.input}
-                  value={otpEmail}
-                  onChangeText={setOtpEmail}
-                  placeholder="you@example.com"
-                  autoCapitalize="none"
-                  keyboardType="email-address"
-                  placeholderTextColor={bhkColors.textSecondary}
-                />
-                {otpSent && (
-                  <>
-                    <Text style={styles.label}>6-digit code</Text>
-                    <TextInput
-                      style={styles.input}
-                      value={otpCode}
-                      onChangeText={setOtpCode}
-                      placeholder="123456"
-                      keyboardType="number-pad"
-                      maxLength={6}
-                      placeholderTextColor={bhkColors.textSecondary}
-                    />
-                  </>
-                )}
-                <Pressable
-                  style={[styles.primaryBtn, submitting && { opacity: 0.7 }]}
-                  onPress={() => void handleSubmit()}
-                  disabled={submitting}
-                >
-                  <Text style={styles.primaryBtnText}>
-                    {submitting ? 'Please wait...' : otpSent ? 'Verify & Sign in' : 'Send email OTP'}
-                  </Text>
-                </Pressable>
-              </>
-            ) : (
-              <>
-                {mode === 'register' && (
+            {mode === 'register' && (
                   <TextInput
                     style={styles.input}
                     value={fullName}
@@ -325,8 +195,6 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
                         : 'Create account'}
                   </Text>
                 </Pressable>
-              </>
-            )}
           </ScrollView>
 
           <Pressable style={styles.guestBtn} onPress={() => setDismissed(true)}>

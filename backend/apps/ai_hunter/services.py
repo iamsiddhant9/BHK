@@ -27,7 +27,7 @@ Return ONLY a valid JSON object matching these fields:
 - localities: array of locality slugs from ["nerul", "seawoods", "kharghar", "cbd-belapur", "vashi", "sanpada", "juinagar"]
 - max_budget: integer in INR or null (e.g. 10000 for "₹10,000", 18000 for "18k")
 - budget_scope: "per_person" or "entire_flat" (default "per_person" if per person/bed or flatmate mentioned)
-- bhk_types: array from ["1rk", "1bhk", "2bhk", "3bhk", "4bhk_plus"]
+- bhk_types: array from ["pg", "1rk", "1bhk", "2bhk", "3bhk", "4bhk_plus"]
 - furnishing_status: "unfurnished" | "semi_furnished" | "fully_furnished" | null
 - preferred_tenant_type: "students" | "working_professionals" | "family" | "any" | null
 - move_in_date: YYYY-MM-DD or null (today is {today})
@@ -57,6 +57,8 @@ def parse_requirements_deterministically(raw_query: str) -> ExtractedRequirement
             code = "4bhk_plus"
         if code not in bhk_types:
             bhk_types.append(code)
+    if re.search(r"\b(?:pg|paying guest|hostel|co[\s-]?living)\b", lower) and "pg" not in bhk_types:
+        bhk_types.append("pg")
 
     max_budget: int | None = None
     budget_match = re.search(

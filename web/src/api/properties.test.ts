@@ -3,6 +3,7 @@ import { fetchProperties, formatBhkLabel, formatINR } from './properties';
 
 describe('properties API & formatters', () => {
   it('formats BHK labels and INR values cleanly', () => {
+    expect(formatBhkLabel('pg')).toBe('PG');
     expect(formatBhkLabel('2bhk')).toBe('2 BHK');
     expect(formatINR(11400)).toBe('₹11,400');
   });

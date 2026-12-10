@@ -47,6 +47,15 @@ export function FlatsPage() {
   const maxRent = searchParams.get('max_rent') || '';
   const ordering = searchParams.get('ordering') || '';
   const page = Number(searchParams.get('page') || '1') || 1;
+  const [sliderRent, setSliderRent] = useState<number>(
+    maxRent && Number(maxRent) < 100000 ? Math.max(2000, Number(maxRent)) : 100000
+  );
+
+  useEffect(() => {
+    setSliderRent(
+      maxRent && Number(maxRent) < 100000 ? Math.max(2000, Number(maxRent)) : 100000
+    );
+  }, [maxRent]);
 
   useEffect(() => {
     fetchLocalities().then(setLocalities).catch(() => {});
@@ -245,13 +254,14 @@ export function FlatsPage() {
             </label>
 
             <label className="bhk-field">
-              <span className="bhk-label">BHK configuration</span>
+              <span className="bhk-label">Flat / PG type</span>
               <select
                 className="bhk-input"
                 value={bhkType}
                 onChange={(e) => updateParam('bhk_type', e.target.value)}
               >
-                <option value="">Any BHK</option>
+                <option value="">Any BHK / PG</option>
+                <option value="pg">PG / Hostel</option>
                 <option value="1rk">1 RK</option>
                 <option value="1bhk">1 BHK</option>
                 <option value="2bhk">2 BHK</option>
@@ -274,16 +284,43 @@ export function FlatsPage() {
               </select>
             </label>
 
-            <label className="bhk-field">
-              <span className="bhk-label">Max monthly rent (total flat, ₹)</span>
+            <div className="bhk-field">
+              <div className="bhk-budget-slider-head" style={{ marginBottom: 4 }}>
+                <label htmlFor="flats-rent-range" className="bhk-label" style={{ margin: 0 }}>
+                  Budget range
+                </label>
+                <span>
+                  {sliderRent < 100000
+                    ? `Up to ${formatINR(sliderRent)}/mo`
+                    : 'Any (₹2k – ₹1L)'}
+                </span>
+              </div>
               <input
-                type="number"
-                className="bhk-input"
-                value={maxRent}
-                onChange={(e) => updateParam('max_rent', e.target.value)}
-                placeholder="e.g. 25000"
+                id="flats-rent-range"
+                type="range"
+                className="bhk-budget-range"
+                min={2000}
+                max={100000}
+                step={1000}
+                value={sliderRent}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  setSliderRent(val);
+                  updateParam('max_rent', val >= 100000 ? '' : String(val));
+                }}
               />
-            </label>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontSize: 10,
+                  color: 'var(--bhk-text-secondary)',
+                }}
+              >
+                <span>₹2,000</span>
+                <span>₹1,00,000</span>
+              </div>
+            </div>
 
             <label className="bhk-field">
               <span className="bhk-label">Sort by</span>

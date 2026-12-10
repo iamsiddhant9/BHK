@@ -31,7 +31,7 @@ import {
 } from '../src/api/properties';
 import { bhkColors } from '../src/theme/tokens';
 
-const BHK_OPTIONS = ['1rk', '1bhk', '2bhk', '3bhk'];
+const BHK_OPTIONS = ['pg', '1rk', '1bhk', '2bhk', '3bhk'];
 const FURNISHING_OPTIONS: { key: string; label: string }[] = [
   { key: 'fully_furnished', label: 'Fully furnished' },
   { key: 'semi_furnished', label: 'Semi-furnished' },

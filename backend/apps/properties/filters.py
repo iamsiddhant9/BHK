@@ -50,7 +50,12 @@ def filter_and_sort_properties(
     bhk_type = (params.get("bhk_type") or "").strip()
     if bhk_type:
         bhks = [b.strip().lower() for b in bhk_type.split(",") if b.strip()]
-        queryset = queryset.filter(bhk_type__in=bhks)
+        if "pg" in bhks:
+            queryset = queryset.filter(
+                Q(bhk_type__in=bhks) | Q(property_type=Property.PropertyType.PG_COLIVING)
+            )
+        else:
+            queryset = queryset.filter(bhk_type__in=bhks)
 
     property_type = (params.get("property_type") or "").strip()
     if property_type:

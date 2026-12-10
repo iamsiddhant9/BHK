@@ -14,6 +14,7 @@ import {
   isIntroFinished,
   subscribeIntroFinished,
 } from '../../src/components/BrandIntroOverlay';
+import { BudgetSlider } from '../../src/components/BudgetSlider';
 import { useAuth } from '../../src/context/AuthContext';
 import { bhkColors } from '../../src/theme/tokens';
 
@@ -40,7 +41,7 @@ export default function HomeScreen() {
   const [selectedLocality, setSelectedLocality] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBhk, setSelectedBhk] = useState('');
-  const [under20k, setUnder20k] = useState(false);
+  const [maxBudget, setMaxBudget] = useState<number | null>(null);
   const [featured, setFeatured] = useState<PropertyItem[]>([]);
   const [introReady, setIntroReady] = useState(isIntroFinished);
   const [typedHeadline, setTypedHeadline] = useState(heroTypedOnce ? HERO_HEADLINE : '');
@@ -77,16 +78,18 @@ export default function HomeScreen() {
     const params: Record<string, string> = {};
     if (selectedLocality) params.locality = selectedLocality;
     if (selectedBhk) params.bhk_type = selectedBhk;
-    if (under20k) params.max_rent = '20000';
+    if (maxBudget !== null && maxBudget < 100000) params.max_rent = String(maxBudget);
     if (searchQuery.trim()) params.q = searchQuery.trim();
     router.push({ pathname: '/flats', params });
   };
 
   const openAiSearch = () => {
     const fallbackPrompt = [
-      selectedBhk ? `${selectedBhk.toUpperCase()} flat` : '2BHK flat',
+      selectedBhk === 'pg' ? 'PG' : selectedBhk ? `${selectedBhk.toUpperCase()} flat` : '2BHK flat',
       selectedLocality ? `in ${selectedLocality.replace('-', ' ')}` : 'in Nerul or Seawoods',
-      under20k ? 'under ₹20000 total' : 'budget ₹10000 per person',
+      maxBudget !== null && maxBudget < 100000
+        ? `under ₹${maxBudget}`
+        : 'budget ₹10000 per person',
       searchQuery.trim(),
     ]
       .filter(Boolean)
@@ -224,38 +227,30 @@ export default function HomeScreen() {
                 />
               </View>
 
-              <View style={styles.filterControlRow}>
-                <View style={styles.bhkSegment}>
-                  {[
-                    { value: '', label: 'Any' },
-                    { value: '1bhk', label: '1BHK' },
-                    { value: '2bhk', label: '2BHK' },
-                    { value: '3bhk', label: '3BHK' },
-                  ].map((opt) => {
-                    const active = selectedBhk === opt.value;
-                    return (
-                      <Pressable
-                        key={opt.label}
-                        style={[styles.bhkSegBtn, active && styles.bhkSegBtnActive]}
-                        onPress={() => setSelectedBhk(opt.value)}
-                      >
-                        <Text style={[styles.bhkSegText, active && styles.bhkSegTextActive]}>
-                          {opt.label}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-
-                <Pressable
-                  style={[styles.budgetBoxBtn, under20k && styles.budgetBoxBtnActive]}
-                  onPress={() => setUnder20k((v) => !v)}
-                >
-                  <Text style={[styles.budgetBoxText, under20k && styles.budgetBoxTextActive]}>
-                    ≤ ₹20k
-                  </Text>
-                </Pressable>
+              <View style={styles.bhkSegment}>
+                {[
+                  { value: '', label: 'Any' },
+                  { value: 'pg', label: 'PG' },
+                  { value: '1bhk', label: '1BHK' },
+                  { value: '2bhk', label: '2BHK' },
+                  { value: '3bhk', label: '3BHK' },
+                ].map((opt) => {
+                  const active = selectedBhk === opt.value;
+                  return (
+                    <Pressable
+                      key={opt.label}
+                      style={[styles.bhkSegBtn, active && styles.bhkSegBtnActive]}
+                      onPress={() => setSelectedBhk(opt.value)}
+                    >
+                      <Text style={[styles.bhkSegText, active && styles.bhkSegTextActive]}>
+                        {opt.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
               </View>
+
+              <BudgetSlider value={maxBudget} onChange={setMaxBudget} compact />
 
               <View style={styles.ctaRow}>
                 <Pressable style={styles.aiOutlineBtn} onPress={openAiSearch}>
@@ -312,6 +307,14 @@ export default function HomeScreen() {
               </Pressable>
             </View>
           )}
+        </View>
+
+        {/* Temporary launch status strip */}
+        <View style={styles.launchNotice}>
+          <View style={styles.launchDot} />
+          <Text style={styles.launchNoticeText}>
+            Launching soon with original listings — previewing sample flats &amp; PGs right now.
+          </Text>
         </View>
 
         {/* 2. Spacious Verified Homes */}
@@ -647,6 +650,31 @@ const styles = StyleSheet.create({
   ctaBtnText: { color: bhkColors.onPrimary, fontSize: 13, fontWeight: '700' },
   intentTitle: { fontSize: 14, fontWeight: '700', color: bhkColors.textPrimary },
   intentDesc: { fontSize: 12, lineHeight: 18, color: bhkColors.textSecondary },
+  launchNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 18,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: bhkColors.primarySoft,
+    borderWidth: 1,
+    borderColor: bhkColors.border,
+  },
+  launchDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: bhkColors.primary,
+  },
+  launchNoticeText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 17,
+    fontWeight: '600',
+    color: bhkColors.textPrimary,
+  },
   sectionRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

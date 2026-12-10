@@ -59,6 +59,7 @@ class Property(UUIDTimeStampedModel):
         PG_COLIVING = "pg_coliving", "PG / Co-living"
 
     class BHKType(models.TextChoices):
+        PG = "pg", "PG"
         ONE_RK = "1rk", "1 RK"
         ONE_BHK = "1bhk", "1 BHK"
         TWO_BHK = "2bhk", "2 BHK"

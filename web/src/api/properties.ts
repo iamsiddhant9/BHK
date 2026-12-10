@@ -120,6 +120,7 @@ export interface PropertySearchParams {
 
 export function formatBhkLabel(bhk: string): string {
   const map: Record<string, string> = {
+    'pg': 'PG',
     '1rk': '1 RK',
     '1bhk': '1 BHK',
     '2bhk': '2 BHK',

@@ -2769,3 +2769,59 @@ select {
     transform: scale(1.55);
   }
 }
+
+/* Budget Range Slider (₹2,000 - ₹1,00,000) & Launching Soon Strip */
+.bhk-budget-slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 196px;
+  padding: 5px 10px;
+  border: 1px solid var(--bhk-border);
+  border-radius: 6px;
+  background-color: var(--bhk-surface);
+}
+
+.bhk-budget-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--bhk-text-secondary);
+}
+
+.bhk-budget-slider-head span {
+  font-weight: 700;
+  color: var(--bhk-primary);
+}
+
+.bhk-budget-range {
+  width: 100%;
+  accent-color: var(--bhk-primary);
+  cursor: pointer;
+  margin: 0;
+}
+
+.bhk-launch-notice {
+  align-self: center;
+  width: min(1320px, calc(100vw - 48px));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--bhk-border);
+  background-color: var(--bhk-primary-soft);
+  color: var(--bhk-text-primary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.bhk-launch-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--bhk-primary);
+  flex-shrink: 0;
+}

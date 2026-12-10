@@ -112,9 +112,15 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
 
   const handleAiSearch = () => {
     const fallbackPrompt = [
-      selectedBhk ? `${selectedBhk.toUpperCase()} flat` : '2BHK flat',
+      selectedBhk === 'pg'
+        ? 'PG'
+        : selectedBhk
+          ? `${selectedBhk.toUpperCase()} flat`
+          : '2BHK flat',
       locality ? `in ${locality.replace('-', ' ')}` : 'in Nerul or Seawoods',
-      maxRent ? `under ₹${maxRent} total` : 'budget ₹10000 per person',
+      maxRent && Number(maxRent) < 100000
+        ? `under ₹${maxRent} total`
+        : 'budget ₹10000 per person',
       searchQuery.trim(),
     ]
       .filter(Boolean)
@@ -255,27 +261,37 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                     value={selectedBhk}
                     onChange={(e) => setSelectedBhk(e.target.value)}
                   >
-                    <option value="">Any BHK</option>
+                    <option value="">Any BHK / PG</option>
+                    <option value="pg">PG / Hostel</option>
                     <option value="1rk">1 RK</option>
                     <option value="1bhk">1 BHK</option>
                     <option value="2bhk">2 BHK</option>
                     <option value="3bhk">3 BHK</option>
                   </select>
 
-                  <label htmlFor="home-rent-select" className="sr-only">
-                    Max monthly rent
-                  </label>
-                  <select
-                    id="home-rent-select"
-                    className="bhk-ref-filter-select"
-                    value={maxRent}
-                    onChange={(e) => setMaxRent(e.target.value)}
-                  >
-                    <option value="">Any Budget</option>
-                    <option value="15000">Up to ₹15,000</option>
-                    <option value="20000">Up to ₹20,000</option>
-                    <option value="25000">Up to ₹25,000</option>
-                  </select>
+                  <div className="bhk-budget-slider-group">
+                    <div className="bhk-budget-slider-head">
+                      <label htmlFor="home-rent-range">Budget</label>
+                      <span>
+                        {maxRent && Number(maxRent) < 100000
+                          ? `Up to ${formatINR(Number(maxRent))}/mo`
+                          : 'Any (₹2k – ₹1L)'}
+                      </span>
+                    </div>
+                    <input
+                      id="home-rent-range"
+                      type="range"
+                      className="bhk-budget-range"
+                      min={2000}
+                      max={100000}
+                      step={1000}
+                      value={maxRent ? Math.min(100000, Math.max(2000, Number(maxRent))) : 100000}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setMaxRent(val >= 100000 ? '' : String(val));
+                      }}
+                    />
+                  </div>
 
                   <label htmlFor="home-furnishing-select" className="sr-only">
                     Furnishing status
@@ -339,6 +355,15 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
         </div>
       </section>
 
+      {/* Temporary launch status strip */}
+      <div className="bhk-launch-notice" role="status">
+        <span className="bhk-launch-dot" aria-hidden="true" />
+        <span>
+          <strong>Launching soon with original listings</strong> — Currently previewing sample flats
+          &amp; PGs while we onboard verified Navi Mumbai owners.
+        </span>
+      </div>
+
       {/* 2. Spacious Verified Homes Grid (3-up Airbnb-style clean cards) */}
       <section className="bhk-section-block">
         <div className="bhk-section-header">
@@ -399,7 +424,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
             <div>
               <strong style={{ display: 'block', marginBottom: 4 }}>Browse all zero-brokerage flats</strong>
               <span style={{ fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
-                Compare verified 1RK, 1BHK, 2BHK, and 3BHK listings across Navi Mumbai.
+                Compare verified 1RK, 1BHK, 2BHK, 3BHK, and PG listings across Navi Mumbai.
               </span>
             </div>
             <Link to="/flats" className="bhk-btn-primary">

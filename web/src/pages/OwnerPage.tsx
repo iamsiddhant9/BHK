@@ -202,6 +202,7 @@ export function OwnerPage() {
                 value={bhkType}
                 onChange={(e) => setBhkType(e.target.value)}
               >
+                <option value="pg">PG / Hostel</option>
                 <option value="1rk">1 RK</option>
                 <option value="1bhk">1 BHK</option>
                 <option value="2bhk">2 BHK</option>
