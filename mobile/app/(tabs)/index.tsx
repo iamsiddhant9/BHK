@@ -309,14 +309,6 @@ export default function HomeScreen() {
           )}
         </View>
 
-        {/* Temporary launch status strip */}
-        <View style={styles.launchNotice}>
-          <View style={styles.launchDot} />
-          <Text style={styles.launchNoticeText}>
-            Launching soon with original listings — previewing sample flats &amp; PGs right now.
-          </Text>
-        </View>
-
         {/* 2. Spacious Verified Homes */}
         <View style={styles.sectionRow}>
           <View style={styles.sectionHeadCopy}>
@@ -650,31 +642,6 @@ const styles = StyleSheet.create({
   ctaBtnText: { color: bhkColors.onPrimary, fontSize: 13, fontWeight: '700' },
   intentTitle: { fontSize: 14, fontWeight: '700', color: bhkColors.textPrimary },
   intentDesc: { fontSize: 12, lineHeight: 18, color: bhkColors.textSecondary },
-  launchNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 18,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: bhkColors.primarySoft,
-    borderWidth: 1,
-    borderColor: bhkColors.border,
-  },
-  launchDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: bhkColors.primary,
-  },
-  launchNoticeText: {
-    flex: 1,
-    fontSize: 12,
-    lineHeight: 17,
-    fontWeight: '600',
-    color: bhkColors.textPrimary,
-  },
   sectionRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthPromptModal } from './components/AuthPromptModal';
 import { BrandIntroOverlay } from './components/BrandIntroOverlay';
+import { LAUNCH_NOTICE_STORAGE_KEY, LaunchNoticeModal } from './components/LaunchNoticeModal';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
@@ -20,12 +21,30 @@ export function App() {
     if (typeof sessionStorage === 'undefined') return true;
     return sessionStorage.getItem('bhk_intro_played') === '1';
   });
+  const [launchNoticeDone, setLaunchNoticeDone] = useState<boolean>(() => {
+    if (typeof sessionStorage === 'undefined') return true;
+    return sessionStorage.getItem(LAUNCH_NOTICE_STORAGE_KEY) === '1';
+  });
+
+  const dismissLaunchNotice = () => {
+    try {
+      sessionStorage.setItem(LAUNCH_NOTICE_STORAGE_KEY, '1');
+    } catch {
+      // Ignore storage restrictions
+    }
+    setLaunchNoticeDone(true);
+  };
 
   return (
     <AuthProvider>
       <BrowserRouter>
         {!introDone && <BrandIntroOverlay onFinish={() => setIntroDone(true)} />}
-        <AuthPromptModal ready={introDone} />
+        <LaunchNoticeModal
+          ready={introDone}
+          visible={!launchNoticeDone}
+          onDismiss={dismissLaunchNotice}
+        />
+        <AuthPromptModal ready={introDone && launchNoticeDone} />
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<HomePage introReady={introDone} />} />

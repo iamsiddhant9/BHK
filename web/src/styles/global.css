@@ -2802,26 +2802,3 @@ select {
   cursor: pointer;
   margin: 0;
 }
-
-.bhk-launch-notice {
-  align-self: center;
-  width: min(1320px, calc(100vw - 48px));
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  border: 1px solid var(--bhk-border);
-  background-color: var(--bhk-primary-soft);
-  color: var(--bhk-text-primary);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.bhk-launch-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background-color: var(--bhk-primary);
-  flex-shrink: 0;
-}

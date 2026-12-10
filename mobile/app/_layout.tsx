@@ -4,16 +4,23 @@ import { useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthPromptModal } from '../src/components/AuthPromptModal';
 import { BrandIntroOverlay } from '../src/components/BrandIntroOverlay';
+import { LaunchNoticeModal } from '../src/components/LaunchNoticeModal';
 import { AuthProvider } from '../src/context/AuthContext';
 
 export default function RootLayout() {
   const [introDone, setIntroDone] = useState(false);
+  const [launchNoticeDone, setLaunchNoticeDone] = useState(false);
 
   return (
     <SafeAreaProvider>
       <AuthProvider>
         <StatusBar style={introDone ? 'dark' : 'light'} />
-        <AuthPromptModal ready={introDone} />
+        <LaunchNoticeModal
+          ready={introDone}
+          visible={!launchNoticeDone}
+          onDismiss={() => setLaunchNoticeDone(true)}
+        />
+        <AuthPromptModal ready={introDone && launchNoticeDone} />
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="auth" options={{ presentation: 'modal' }} />

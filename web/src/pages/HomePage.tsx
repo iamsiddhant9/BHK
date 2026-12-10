@@ -355,15 +355,6 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
         </div>
       </section>
 
-      {/* Temporary launch status strip */}
-      <div className="bhk-launch-notice" role="status">
-        <span className="bhk-launch-dot" aria-hidden="true" />
-        <span>
-          <strong>Launching soon with original listings</strong> — Currently previewing sample flats
-          &amp; PGs while we onboard verified Navi Mumbai owners.
-        </span>
-      </div>
-
       {/* 2. Spacious Verified Homes Grid (3-up Airbnb-style clean cards) */}
       <section className="bhk-section-block">
         <div className="bhk-section-header">
