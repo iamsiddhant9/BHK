@@ -37,6 +37,9 @@ export interface NotificationItem {
 
 export interface AdminActivitySummary {
   total_users: number;
+  signed_in_accounts?: number;
+  all_time_visitors?: number;
+  total_page_views?: number;
   active_properties: number;
   expired_properties: number;
   verified_properties: number;
@@ -249,6 +252,7 @@ export interface AdminAnalyticsOverview {
   window_days: number;
   generated_at: string;
   summary: AdminActivitySummary & {
+    signed_in_accounts: number;
     seekers_count: number;
     owners_count: number;
     admins_count: number;
@@ -260,6 +264,11 @@ export interface AdminAnalyticsOverview {
     total_messages: number;
     total_ai_searches: number;
     total_page_views: number;
+    all_time_page_views: number;
+    unique_visitors: number;
+    signed_in_visitors: number;
+    guest_visitors: number;
+    all_time_visitors: number;
     avg_session_seconds: number;
     active_now_count: number;
   };
@@ -364,6 +373,8 @@ export interface AdminManagedUser {
   role: 'seeker' | 'owner' | 'admin';
   is_active: boolean;
   has_habits: boolean;
+  auth_method?: string;
+  last_login?: string | null;
   listings_count: number;
   enquiries_count: number;
   total_visits: number;

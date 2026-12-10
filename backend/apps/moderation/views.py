@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Count, Max, Q, Sum
+from django.db.models import Count, F, Max, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
@@ -252,9 +252,18 @@ class AdminActivitySummaryView(APIView):
     permission_classes = [IsAdminRole]
 
     def get(self, request):
+        all_time_visitors = len(
+            {
+                f"u:{uid}" if uid else f"g:{sid}"
+                for uid, sid in PageVisitEvent.objects.values_list("user_id", "session_id").distinct()
+            }
+        )
         return Response(
             {
                 "total_users": User.objects.count(),
+                "signed_in_accounts": User.objects.filter(last_login__isnull=False).count(),
+                "all_time_visitors": all_time_visitors,
+                "total_page_views": PageVisitEvent.objects.count(),
                 "active_properties": Property.objects.filter(
                     availability_status=Property.AvailabilityStatus.ACTIVE
                 ).count(),
@@ -376,7 +385,7 @@ class AdminUserListView(APIView):
         if active_param in {"true", "false"}:
             qs = qs.filter(is_active=(active_param == "true"))
 
-        users = list(qs.order_by("-created_at")[:150])
+        users = list(qs.order_by(F("last_login").desc(nulls_last=True), "-created_at")[:150])
         user_ids = [u.id for u in users]
         latest_page_by_user: dict[str, str] = {}
         for visit in (
@@ -402,6 +411,8 @@ class AdminUserListView(APIView):
                     "role": u.role,
                     "is_active": u.is_active,
                     "has_habits": has_habits,
+                    "auth_method": "Password" if u.has_usable_password() else "Google Sign-In",
+                    "last_login": u.last_login.isoformat() if u.last_login else None,
                     "listings_count": u.listings_count,
                     "enquiries_count": u.enquiries_count,
                     "total_visits": u.total_visits,

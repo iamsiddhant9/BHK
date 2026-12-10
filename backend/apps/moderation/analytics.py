@@ -646,8 +646,22 @@ def build_admin_overview(days: int = 14) -> dict:
         if v.last_heartbeat_at >= live_cutoff and v.exited_at is None
     ][:25]
 
+    all_time_keys = {
+        f"u:{uid}" if uid else f"g:{sid}"
+        for uid, sid in PageVisitEvent.objects.values_list("user_id", "session_id").distinct()
+    }
+    all_time_visitors = len(all_time_keys)
+    all_time_page_views = PageVisitEvent.objects.count()
+
+    page_stats = _build_page_stats(visits, live_cutoff)
+    user_journeys = _build_user_journeys(visits, live_cutoff)
+    unique_visitors = len(user_journeys)
+    signed_in_visitors = sum(1 for j in user_journeys if j["role"] != "guest")
+    guest_visitors = max(unique_visitors - signed_in_visitors, 0)
+
     summary = {
         "total_users": User.objects.count(),
+        "signed_in_accounts": User.objects.filter(last_login__isnull=False).count(),
         "seekers_count": User.objects.filter(role=User.Role.SEEKER).count(),
         "owners_count": User.objects.filter(role=User.Role.OWNER).count(),
         "admins_count": User.objects.filter(role=User.Role.ADMIN).count(),
@@ -672,12 +686,15 @@ def build_admin_overview(days: int = 14) -> dict:
         "total_messages": Message.objects.count(),
         "total_ai_searches": AISearchQuery.objects.count(),
         "total_page_views": total_pv,
+        "all_time_page_views": all_time_page_views,
+        "unique_visitors": unique_visitors,
+        "signed_in_visitors": signed_in_visitors,
+        "guest_visitors": guest_visitors,
+        "all_time_visitors": all_time_visitors,
         "avg_session_seconds": round(total_stay / total_pv) if total_pv else 0,
         "active_now_count": len(active_visitors_now),
     }
 
-    page_stats = _build_page_stats(visits, live_cutoff)
-    user_journeys = _build_user_journeys(visits, live_cutoff)
     funnel = _build_funnel()
     locality_insights = _build_locality_insights(visits)
     ai_insights = _build_ai_insights(avg_rent)

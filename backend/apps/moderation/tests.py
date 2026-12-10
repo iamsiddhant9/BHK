@@ -248,6 +248,9 @@ def test_page_visit_telemetry_and_admin_bi_dashboard(client):
     assert overview.status_code == 200
     data = overview.json()
     assert data["summary"]["total_page_views"] >= 1
+    assert data["summary"]["unique_visitors"] >= 1
+    assert data["summary"]["all_time_visitors"] >= 1
+    assert "signed_in_accounts" in data["summary"]
     assert len(data["trends"]) == 14
     assert any(p["page_name"] == "Flats Discovery" and p["avg_seconds"] == 95 for p in data["page_stats"])
     assert any(j["email"] == "bi_seeker@example.com" and j["total_stay_seconds"] == 95 for j in data["user_journeys"])

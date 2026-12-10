@@ -86,6 +86,9 @@ export interface ReportItem {
 
 export interface AdminActivitySummary {
   total_users: number;
+  signed_in_accounts?: number;
+  all_time_visitors?: number;
+  total_page_views?: number;
   active_properties: number;
   expired_properties: number;
   verified_properties: number;
@@ -93,6 +96,19 @@ export interface AdminActivitySummary {
   open_reports: number;
   active_matches: number;
   total_groups: number;
+}
+
+export interface AdminUserItem {
+  id: string;
+  email: string;
+  full_name: string;
+  role: 'seeker' | 'owner' | 'admin';
+  is_active: boolean;
+  auth_method?: string;
+  last_login?: string | null;
+  total_visits: number;
+  last_page: string;
+  created_at: string;
 }
 
 export async function markAllNotificationsRead(): Promise<void> {
@@ -114,6 +130,13 @@ export async function fetchAdminActivity(): Promise<AdminActivitySummary> {
   const resp = await authorizedFetch('/moderation/admin/activity/', { method: 'GET' });
   if (!resp.ok) throw new Error('Admin access required.');
   return (await resp.json()) as AdminActivitySummary;
+}
+
+export async function fetchAdminUsers(): Promise<AdminUserItem[]> {
+  const resp = await authorizedFetch('/moderation/admin/users/', { method: 'GET' });
+  if (!resp.ok) throw new Error('Could not load signed-in accounts.');
+  const data = (await resp.json()) as { results: AdminUserItem[] };
+  return data.results;
 }
 
 export async function fetchAdminVerifications(): Promise<VerificationItem[]> {

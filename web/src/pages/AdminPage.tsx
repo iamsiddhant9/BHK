@@ -115,6 +115,7 @@ export function AdminPage() {
   const [userSearch, setUserSearch] = useState('');
   const [debouncedUserSearch, setDebouncedUserSearch] = useState('');
   const [userRoleFilter, setUserRoleFilter] = useState('');
+  const [onlySignedInUsers, setOnlySignedInUsers] = useState(false);
   const [propSearch, setPropSearch] = useState('');
   const [debouncedPropSearch, setDebouncedPropSearch] = useState('');
   const [propStatusFilter, setPropStatusFilter] = useState('');
@@ -340,20 +341,30 @@ export function AdminPage() {
           {summary && (
             <div className="bhk-admin-kpi-grid">
               <div className="bhk-admin-kpi-card">
+                <span className="bhk-admin-kpi-label">Total People Visited ({daysWindow}d)</span>
+                <span className="bhk-admin-kpi-value">{summary.unique_visitors}</span>
+                <span className="bhk-admin-kpi-sub">
+                  {summary.all_time_visitors} all-time · {summary.signed_in_visitors} signed-in ·{' '}
+                  {summary.guest_visitors} guests
+                </span>
+              </div>
+              <div className="bhk-admin-kpi-card">
                 <span className="bhk-admin-kpi-label">Live Active Visitors</span>
                 <span className="bhk-admin-kpi-value">
                   <span className="bhk-live-dot" />
                   {summary.active_now_count}
                 </span>
                 <span className="bhk-admin-kpi-sub">
-                  {summary.total_page_views} views · avg {formatDuration(summary.avg_session_seconds)} / page
+                  {summary.total_page_views} views ({summary.all_time_page_views} total) · avg{' '}
+                  {formatDuration(summary.avg_session_seconds)}
                 </span>
               </div>
               <div className="bhk-admin-kpi-card">
-                <span className="bhk-admin-kpi-label">Users &amp; Onboarding</span>
+                <span className="bhk-admin-kpi-label">Sign-In Accounts</span>
                 <span className="bhk-admin-kpi-value">{summary.total_users}</span>
                 <span className="bhk-admin-kpi-sub">
-                  {summary.seekers_count} seekers · {summary.owners_count} owners · {habitPct}% habits set
+                  {summary.signed_in_accounts} signed in · {summary.seekers_count} seekers ·{' '}
+                  {summary.owners_count} owners · {habitPct}% habits
                 </span>
               </div>
               <div className="bhk-admin-kpi-card">
@@ -395,7 +406,7 @@ export function AdminPage() {
                 ['bi', 'Business Health & SWOT'],
                 ['trends', 'Trends & Page Dwell'],
                 ['journeys', 'User Stay & Journeys'],
-                ['manage', 'Manage Everything'],
+                ['manage', `Accounts & Listings (${users.length})`],
                 ['moderation', `Moderation (${(summary?.pending_verifications || 0) + (summary?.open_reports || 0)})`],
               ] as Array<[AdminTab, string]>
             ).map(([key, label]) => (
@@ -511,6 +522,61 @@ export function AdminPage() {
                   </table>
                 </div>
               </div>
+
+              <div className="bhk-card">
+                <div className="bhk-list-header" style={{ marginBottom: 10 }}>
+                  <div>
+                    <h2 style={{ margin: '0 0 4px', fontSize: 18 }}>
+                      Sign-In Accounts ({users.length})
+                    </h2>
+                    <p style={{ margin: 0, fontSize: 12, color: 'var(--bhk-text-secondary)' }}>
+                      Accounts ordered by most recent sign-in ({summary?.signed_in_accounts ?? 0} signed in)
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="bhk-btn-outline"
+                    onClick={() => setActiveTab('manage')}
+                  >
+                    Manage all accounts →
+                  </button>
+                </div>
+                <div className="bhk-table-wrap">
+                  <table className="bhk-admin-table">
+                    <thead>
+                      <tr>
+                        <th>Account</th>
+                        <th>Role</th>
+                        <th>Method</th>
+                        <th>Last Sign-In</th>
+                        <th>Visits &amp; Stay</th>
+                        <th>Last Seen</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {users.slice(0, 12).map((u) => (
+                        <tr key={u.id}>
+                          <td>
+                            <strong>{u.full_name}</strong>
+                            <div style={{ fontSize: 12, color: 'var(--bhk-text-secondary)' }}>{u.email}</div>
+                          </td>
+                          <td><span className="bhk-tag-warm">{u.role}</span></td>
+                          <td style={{ fontSize: 12 }}>{u.auth_method || 'Password'}</td>
+                          <td style={{ fontSize: 12 }}>
+                            <strong>{formatRelativeTime(u.last_login ?? null)}</strong>
+                          </td>
+                          <td style={{ fontSize: 12 }}>
+                            {u.total_visits}x · {formatDuration(u.total_stay_seconds)}
+                          </td>
+                          <td style={{ fontSize: 12 }}>
+                            {u.last_page} ({formatRelativeTime(u.last_seen_at)})
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           )}
 
@@ -594,6 +660,61 @@ export function AdminPage() {
                           <td>{formatDuration(p.max_seconds)}</td>
                           <td>{formatDuration(p.total_seconds)}</td>
                           <td>{p.bounce_rate_pct}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="bhk-card">
+                <div className="bhk-list-header" style={{ marginBottom: 10 }}>
+                  <div>
+                    <h2 style={{ margin: '0 0 4px', fontSize: 18 }}>
+                      Sign-In Accounts ({users.length})
+                    </h2>
+                    <p style={{ margin: 0, fontSize: 12, color: 'var(--bhk-text-secondary)' }}>
+                      Accounts ordered by most recent sign-in ({summary?.signed_in_accounts ?? 0} signed in)
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="bhk-btn-outline"
+                    onClick={() => setActiveTab('manage')}
+                  >
+                    Manage all accounts →
+                  </button>
+                </div>
+                <div className="bhk-table-wrap">
+                  <table className="bhk-admin-table">
+                    <thead>
+                      <tr>
+                        <th>Account</th>
+                        <th>Role</th>
+                        <th>Method</th>
+                        <th>Last Sign-In</th>
+                        <th>Visits &amp; Stay</th>
+                        <th>Last Seen</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {users.slice(0, 12).map((u) => (
+                        <tr key={u.id}>
+                          <td>
+                            <strong>{u.full_name}</strong>
+                            <div style={{ fontSize: 12, color: 'var(--bhk-text-secondary)' }}>{u.email}</div>
+                          </td>
+                          <td><span className="bhk-tag-warm">{u.role}</span></td>
+                          <td style={{ fontSize: 12 }}>{u.auth_method || 'Password'}</td>
+                          <td style={{ fontSize: 12 }}>
+                            <strong>{formatRelativeTime(u.last_login ?? null)}</strong>
+                          </td>
+                          <td style={{ fontSize: 12 }}>
+                            {u.total_visits}x · {formatDuration(u.total_stay_seconds)}
+                          </td>
+                          <td style={{ fontSize: 12 }}>
+                            {u.last_page} ({formatRelativeTime(u.last_seen_at)})
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -756,6 +877,61 @@ export function AdminPage() {
                   </table>
                 </div>
               </div>
+
+              <div className="bhk-card">
+                <div className="bhk-list-header" style={{ marginBottom: 10 }}>
+                  <div>
+                    <h2 style={{ margin: '0 0 4px', fontSize: 18 }}>
+                      Sign-In Accounts ({users.length})
+                    </h2>
+                    <p style={{ margin: 0, fontSize: 12, color: 'var(--bhk-text-secondary)' }}>
+                      Accounts ordered by most recent sign-in ({summary?.signed_in_accounts ?? 0} signed in)
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="bhk-btn-outline"
+                    onClick={() => setActiveTab('manage')}
+                  >
+                    Manage all accounts →
+                  </button>
+                </div>
+                <div className="bhk-table-wrap">
+                  <table className="bhk-admin-table">
+                    <thead>
+                      <tr>
+                        <th>Account</th>
+                        <th>Role</th>
+                        <th>Method</th>
+                        <th>Last Sign-In</th>
+                        <th>Visits &amp; Stay</th>
+                        <th>Last Seen</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {users.slice(0, 12).map((u) => (
+                        <tr key={u.id}>
+                          <td>
+                            <strong>{u.full_name}</strong>
+                            <div style={{ fontSize: 12, color: 'var(--bhk-text-secondary)' }}>{u.email}</div>
+                          </td>
+                          <td><span className="bhk-tag-warm">{u.role}</span></td>
+                          <td style={{ fontSize: 12 }}>{u.auth_method || 'Password'}</td>
+                          <td style={{ fontSize: 12 }}>
+                            <strong>{formatRelativeTime(u.last_login ?? null)}</strong>
+                          </td>
+                          <td style={{ fontSize: 12 }}>
+                            {u.total_visits}x · {formatDuration(u.total_stay_seconds)}
+                          </td>
+                          <td style={{ fontSize: 12 }}>
+                            {u.last_page} ({formatRelativeTime(u.last_seen_at)})
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           )}
 
@@ -781,6 +957,13 @@ export function AdminPage() {
                       {r || 'All Roles'}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    className={`bhk-chip-btn ${onlySignedInUsers ? 'active' : ''}`}
+                    onClick={() => setOnlySignedInUsers((v) => !v)}
+                  >
+                    Only Signed-In ({users.filter((u) => Boolean(u.last_login)).length})
+                  </button>
                 </div>
                 <div className="bhk-table-wrap">
                   <table className="bhk-admin-table">
@@ -788,6 +971,7 @@ export function AdminPage() {
                       <tr>
                         <th>User</th>
                         <th>Role</th>
+                        <th>Sign-In &amp; Method</th>
                         <th>Status</th>
                         <th>Habits / Phone</th>
                         <th>Activity</th>
@@ -796,7 +980,9 @@ export function AdminPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {users.map((u) => (
+                      {users
+                        .filter((u) => !onlySignedInUsers || Boolean(u.last_login))
+                        .map((u) => (
                         <tr key={u.id}>
                           <td>
                             <strong>{u.full_name}</strong>
@@ -817,6 +1003,10 @@ export function AdminPage() {
                               <option value="owner">owner</option>
                               <option value="admin">admin</option>
                             </select>
+                          </td>
+                          <td style={{ fontSize: 12 }}>
+                            <strong>{formatRelativeTime(u.last_login ?? null)}</strong>
+                            <div style={{ color: 'var(--bhk-text-muted)' }}>{u.auth_method || 'Password'}</div>
                           </td>
                           <td>
                             <span

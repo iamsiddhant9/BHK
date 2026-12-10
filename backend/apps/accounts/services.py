@@ -26,7 +26,9 @@ MAX_OTP_ATTEMPTS = 5
 
 
 def issue_jwt_tokens_for_user(user: User) -> dict[str, str]:
-    """Return a fresh access and refresh token pair for the given user."""
+    """Return a fresh access and refresh token pair and record login timestamp."""
+    user.last_login = timezone.now()
+    user.save(update_fields=["last_login"])
     refresh = RefreshToken.for_user(user)
     refresh["role"] = user.role
     return {

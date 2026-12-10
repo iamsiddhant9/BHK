@@ -12,10 +12,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   fetchAdminActivity,
   fetchAdminReports,
+  fetchAdminUsers,
   fetchAdminVerifications,
   resolveAdminReport,
   reviewVerification,
   type AdminActivitySummary,
+  type AdminUserItem,
   type ReportItem,
   type VerificationItem,
 } from '../src/api/moderation';
@@ -24,6 +26,7 @@ import { bhkColors } from '../src/theme/tokens';
 export default function AdminModerationScreen() {
   const router = useRouter();
   const [activity, setActivity] = useState<AdminActivitySummary | null>(null);
+  const [users, setUsers] = useState<AdminUserItem[]>([]);
   const [verifications, setVerifications] = useState<VerificationItem[]>([]);
   const [reports, setReports] = useState<ReportItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,12 +36,14 @@ export default function AdminModerationScreen() {
     setLoading(true);
     setError(null);
     try {
-      const [act, vers, reps] = await Promise.all([
+      const [act, usr, vers, reps] = await Promise.all([
         fetchAdminActivity(),
+        fetchAdminUsers(),
         fetchAdminVerifications(),
         fetchAdminReports(),
       ]);
       setActivity(act);
+      setUsers(usr);
       setVerifications(vers);
       setReports(reps);
     } catch (err) {
@@ -103,17 +108,48 @@ export default function AdminModerationScreen() {
           <>
             {activity && (
               <View style={styles.card}>
-                <Text style={styles.heading}>Platform Snapshot</Text>
-                <Text style={styles.sub}>
-                  {activity.active_properties} active listings · {activity.verified_properties} verified ·{' '}
-                  {activity.pending_verifications} pending reviews
+                <Text style={styles.heading}>Site Visitors &amp; Snapshot</Text>
+                <Text style={styles.itemTitle}>
+                  {activity.all_time_visitors ?? 0} people visited · {activity.total_page_views ?? 0}{' '}
+                  page views
                 </Text>
                 <Text style={styles.sub}>
-                  {activity.total_users} users · {activity.active_matches} matches ·{' '}
-                  {activity.open_reports} open reports
+                  {activity.signed_in_accounts ?? 0} signed in · {activity.total_users} total
+                  accounts
+                </Text>
+                <Text style={styles.sub}>
+                  {activity.active_properties} active listings · {activity.verified_properties}{' '}
+                  verified · {activity.pending_verifications} pending reviews
                 </Text>
               </View>
             )}
+
+            <View style={styles.card}>
+              <Text style={styles.heading}>Sign-In Accounts ({users.length})</Text>
+              {users.length === 0 ? (
+                <Text style={styles.sub}>No accounts found.</Text>
+              ) : (
+                users.slice(0, 20).map((u) => (
+                  <View key={u.id} style={styles.rowItem}>
+                    <Text style={styles.itemTitle}>
+                      {u.full_name} · {u.role}
+                    </Text>
+                    <Text style={styles.sub}>
+                      {u.email} · {u.auth_method || 'Password'}
+                    </Text>
+                    <Text style={styles.sub}>
+                      {u.last_login
+                        ? `Last sign-in: ${new Date(u.last_login).toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                          })}`
+                        : 'Not signed in yet'}{' '}
+                      · {u.total_visits} visits
+                    </Text>
+                  </View>
+                ))
+              )}
+            </View>
 
             <View style={styles.card}>
               <Text style={styles.heading}>Verification Queue ({verifications.length})</Text>
