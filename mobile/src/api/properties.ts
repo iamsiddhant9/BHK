@@ -37,6 +37,8 @@ export interface CostSummary {
   total_initial_payment_per_person: number;
 }
 
+export const DEFAULT_CONTACT_PHONE = '+91 96992 01559';
+
 export interface PropertyItem {
   id: string;
   title: string;
@@ -71,6 +73,7 @@ export interface PropertyItem {
     full_name: string;
     avatar_url: string | null;
     is_verified: boolean;
+    contact_phone?: string;
   };
 }
 

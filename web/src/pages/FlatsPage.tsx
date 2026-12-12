@@ -7,6 +7,7 @@ import {
 } from '../api/aiHunter';
 import type { SeekerCard } from '../api/flatmates';
 import {
+  DEFAULT_CONTACT_PHONE,
   fetchLocalities,
   fetchProperties,
   fetchSavedProperties,
@@ -463,6 +464,15 @@ export function FlatsPage() {
                       <span>{reason}</span>
                     </div>
                   )}
+
+                  <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 10 }}>
+                    <a
+                      href={`tel:${(item.owner_summary.contact_phone || DEFAULT_CONTACT_PHONE).replace(/\s+/g, '')}`}
+                      style={{ color: 'var(--bhk-primary)' }}
+                    >
+                      Call to enquire: {item.owner_summary.contact_phone || DEFAULT_CONTACT_PHONE}
+                    </a>
+                  </div>
 
                   <div className="bhk-property-actions">
                     <Link to={`/flats/${item.id}`} className="bhk-btn-outline" style={{ flex: 1 }}>

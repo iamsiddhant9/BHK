@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { runAIFlatHunter, type AIRecommendedProperty, type ExtractedRequirements } from '../../src/api/aiHunter';
 import type { SeekerCard } from '../../src/api/flatmates';
 import {
+  DEFAULT_CONTACT_PHONE,
   fetchLocalities,
   fetchProperties,
   fetchSavedProperties,
@@ -404,6 +406,21 @@ export default function FlatsListScreen() {
                       <Text style={styles.reasonText}>✓ {reason}</Text>
                     </View>
                   )}
+
+                  <Pressable
+                    onPress={() => {
+                      const phone = (item.owner_summary.contact_phone || DEFAULT_CONTACT_PHONE).replace(
+                        /\s+/g,
+                        ''
+                      );
+                      void Linking.openURL(`tel:${phone}`);
+                    }}
+                    style={{ marginBottom: 4 }}
+                  >
+                    <Text style={{ fontSize: 12.5, fontWeight: '700', color: bhkColors.primary }}>
+                      Call to enquire: {item.owner_summary.contact_phone || DEFAULT_CONTACT_PHONE}
+                    </Text>
+                  </Pressable>
 
                   <View style={styles.btnRow}>
                     <Pressable

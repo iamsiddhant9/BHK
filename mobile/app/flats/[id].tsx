@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { createPropertyEnquiry } from '../../src/api/messaging';
 import { fetchCostBreakdown, submitPropertyReport } from '../../src/api/moderation';
 import {
+  DEFAULT_CONTACT_PHONE,
   fetchPropertyDetail,
   formatBhkLabel,
   formatFurnishingLabel,
@@ -307,15 +308,31 @@ export default function PropertyDetailScreen() {
               {property.owner_summary.is_verified ? 'Verified property owner' : 'Property owner'}
             </Text>
             <Text style={styles.subtitle}>
-              Direct enquiry · Message safely via findmeflats
+              Contact: {property.owner_summary.contact_phone || DEFAULT_CONTACT_PHONE}
             </Text>
           </View>
-          <Pressable
-            style={styles.warmPill}
-            onPress={() => void handleEnquiry()}
-          >
-            <Text style={styles.warmPillText}>Contact owner</Text>
-          </Pressable>
+          <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+            <Pressable
+              style={styles.warmPill}
+              onPress={() => {
+                const phone = (property.owner_summary.contact_phone || DEFAULT_CONTACT_PHONE).replace(
+                  /\s+/g,
+                  ''
+                );
+                void Linking.openURL(`tel:${phone}`);
+              }}
+            >
+              <Text style={styles.warmPillText}>
+                Call {property.owner_summary.contact_phone || DEFAULT_CONTACT_PHONE}
+              </Text>
+            </Pressable>
+            <Pressable
+              style={styles.warmPill}
+              onPress={() => void handleEnquiry()}
+            >
+              <Text style={styles.warmPillText}>Message</Text>
+            </Pressable>
+          </View>
         </View>
 
         {notice && (

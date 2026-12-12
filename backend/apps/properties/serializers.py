@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.gis.geos import Point
 from django.utils import timezone
 from rest_framework import serializers
@@ -61,6 +62,7 @@ class PropertyOwnerSummarySerializer(serializers.Serializer):
     full_name = serializers.CharField()
     avatar_url = serializers.CharField(allow_null=True)
     is_verified = serializers.BooleanField()
+    contact_phone = serializers.CharField(required=False)
 
 
 class PropertyListSerializer(serializers.ModelSerializer):
@@ -155,11 +157,13 @@ class PropertyListSerializer(serializers.ModelSerializer):
     def get_owner_summary(self, obj: Property) -> dict:
         profile = getattr(obj.owner, "profile", None)
         is_verified = bool(profile and profile.is_verified)
+        contact_phone = getattr(settings, "LISTING_CONTACT_PHONE", "+91 96992 01559")
         return {
             "id": str(obj.owner_id),
             "full_name": "Verified property owner" if is_verified else "Property owner",
             "avatar_url": None,
             "is_verified": is_verified,
+            "contact_phone": contact_phone,
         }
 
     def _can_see_exact_location(self, obj: Property) -> bool:

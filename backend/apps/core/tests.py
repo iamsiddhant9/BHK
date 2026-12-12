@@ -95,6 +95,7 @@ def test_seed_verified_listings_command_is_idempotent(client, tmp_path, settings
     assert payload["video_url"]
     assert payload["owner_summary"]["full_name"] == "Verified property owner"
     assert payload["owner_summary"]["avatar_url"] is None
+    assert payload["owner_summary"]["contact_phone"] == "+91 96992 01559"
     assert "Anjali" not in detail_resp.content.decode("utf-8")
 
     belpada = Property.objects.filter(

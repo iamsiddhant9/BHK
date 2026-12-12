@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { createPropertyEnquiry } from '../api/messaging';
 import { fetchCostBreakdown, submitReport } from '../api/moderation';
 import {
+  DEFAULT_CONTACT_PHONE,
   fetchPropertyDetail,
   formatBhkLabel,
   formatFurnishingLabel,
@@ -353,18 +354,27 @@ export function PropertyDetailPage() {
               {property.owner_summary.is_verified ? 'Verified property owner' : 'Property owner'}
             </strong>
             <span style={{ fontSize: 12, color: 'var(--bhk-text-secondary)' }}>
-              Direct enquiry · Message safely inside findmeflats
+              Contact: {property.owner_summary.contact_phone || DEFAULT_CONTACT_PHONE}
             </span>
           </div>
         </div>
 
-        <button
-          type="button"
-          className="bhk-chip"
-          onClick={handleOpenEnquiry}
-        >
-          Contact owner
-        </button>
+        <div className="bhk-inline-badges">
+          <a
+            href={`tel:${(property.owner_summary.contact_phone || DEFAULT_CONTACT_PHONE).replace(/\s+/g, '')}`}
+            className="bhk-btn-primary"
+            style={{ padding: '7px 14px', fontSize: 12 }}
+          >
+            Call {property.owner_summary.contact_phone || DEFAULT_CONTACT_PHONE}
+          </a>
+          <button
+            type="button"
+            className="bhk-chip"
+            onClick={handleOpenEnquiry}
+          >
+            Message
+          </button>
+        </div>
       </div>
 
       {showEnquiryForm && (
