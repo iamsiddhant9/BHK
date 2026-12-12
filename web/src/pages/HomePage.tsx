@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import heroBedroom from '../assets/hero-bedroom.jpg';
+import heroBuilding from '../assets/hero-building.jpg';
 import heroLiving from '../assets/hero-living.jpg';
 import naviMumbaiHero from '../assets/navi-mumbai-hero.jpg';
 import naviMumbaiHero2kWebp from '../assets/navi-mumbai-hero-2k.webp';
@@ -35,6 +36,49 @@ const NEIGHBOURHOODS = [
 
 const HERO_HEADLINE = 'Find your space.\nFeel your place.';
 const HERO_TYPED_STORAGE_KEY = 'bhk_hero_typed';
+
+const HERO_FEATURE_SLIDES = [
+  {
+    id: 'verified',
+    label: 'Verified Homes',
+    eyebrow: '01 · Verified Flats & PGs',
+    description:
+      'Owner-checked flats and PGs across Kharghar, Seawoods, Nerul, and Vashi with real room videos.',
+    image: naviMumbaiHero,
+    alt: 'Palm Beach Road and NMMC Belapur skyline in Navi Mumbai',
+    isSkyline: true,
+  },
+  {
+    id: 'costs',
+    label: 'Cost Split',
+    eyebrow: '02 · Per-Person Cost Split',
+    description:
+      'Rent, deposit, brokerage, Wi-Fi, and electricity broken down clearly per person before you visit.',
+    image: heroLiving,
+    alt: 'Sunlit furnished living room included in findmeflats homes',
+    isSkyline: false,
+  },
+  {
+    id: 'flatmates',
+    label: 'Habit Match',
+    eyebrow: '03 · Gender-Safe Flatmates',
+    description:
+      'Match on sleep schedule, food preferences, work or college timings, and cleanliness habits.',
+    image: heroBedroom,
+    alt: 'Private furnished bedroom ready for habit-matched flatmates',
+    isSkyline: false,
+  },
+  {
+    id: 'ai',
+    label: 'AI & Chats',
+    eyebrow: '04 · AI Hunter & Direct Chat',
+    description:
+      'Search in plain English with AI Flat Hunter, shortlist homes with your squad, and enquire directly.',
+    image: heroBuilding,
+    alt: 'Modern residential apartment building in Navi Mumbai',
+    isSkyline: false,
+  },
+];
 
 export function HomePage({ introReady = true }: { introReady?: boolean }) {
   const navigate = useNavigate();
@@ -89,6 +133,25 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
   const [selectedFurnishing, setSelectedFurnishing] = useState('');
   const [maxRent, setMaxRent] = useState('');
   const [featuredFlats, setFeaturedFlats] = useState<PropertyItem[]>([]);
+  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+
+  useEffect(() => {
+    if (heroPaused) return;
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setActiveSlideIdx((prev) => (prev + 1) % HERO_FEATURE_SLIDES.length);
+    }, 4800);
+    return () => window.clearInterval(timer);
+  }, [heroPaused]);
+
+  const activeSlide = HERO_FEATURE_SLIDES[activeSlideIdx] || HERO_FEATURE_SLIDES[0];
 
   useEffect(() => {
     fetchProperties({ ordering: 'recently_confirmed' })
@@ -131,28 +194,64 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
 
   return (
     <div className="bhk-landing">
-      {/* 1. Navi Mumbai Aerial Hero + Overlapping Search Card */}
+      {/* 1. Navi Mumbai Aerial Feature Slideshow Hero + Overlapping Search Card */}
       <section className="bhk-ref-hero-wrap">
-        <div className="bhk-ref-hero-banner">
-          <picture className="bhk-ref-hero-picture">
-            <source
-              srcSet={`${naviMumbaiHero2kWebp} 1920w, ${naviMumbaiHeroWebp} 3840w`}
-              sizes="(max-width: 768px) 100vw, 1320px"
-              type="image/webp"
-            />
-            <img
-              src={naviMumbaiHero}
-              width={3840}
-              height={2160}
-              alt="Palm Beach Road and NMMC Belapur skyline in Navi Mumbai"
-              className="bhk-ref-hero-img"
-              loading="eager"
-              decoding="async"
-              fetchPriority="high"
-            />
-          </picture>
+        <div
+          className="bhk-ref-hero-banner"
+          onMouseEnter={() => setHeroPaused(true)}
+          onMouseLeave={() => setHeroPaused(false)}
+          onFocusCapture={() => setHeroPaused(true)}
+          onBlurCapture={() => setHeroPaused(false)}
+        >
+          <div className="bhk-hero-slides" aria-hidden="true">
+            {HERO_FEATURE_SLIDES.map((slide, idx) => {
+              const isActive = idx === activeSlideIdx;
+              if (slide.isSkyline) {
+                return (
+                  <picture
+                    key={slide.id}
+                    className={`bhk-ref-hero-picture bhk-hero-slide ${isActive ? 'is-active' : ''}`}
+                  >
+                    <source
+                      srcSet={`${naviMumbaiHero2kWebp} 1920w, ${naviMumbaiHeroWebp} 3840w`}
+                      sizes="(max-width: 768px) 100vw, 1320px"
+                      type="image/webp"
+                    />
+                    <img
+                      src={slide.image}
+                      width={3840}
+                      height={2160}
+                      alt={slide.alt}
+                      className="bhk-ref-hero-img"
+                      loading="eager"
+                      decoding="async"
+                      fetchPriority="high"
+                    />
+                  </picture>
+                );
+              }
+              return (
+                <div
+                  key={slide.id}
+                  className={`bhk-ref-hero-picture bhk-hero-slide ${isActive ? 'is-active' : ''}`}
+                >
+                  <img
+                    src={slide.image}
+                    alt={slide.alt}
+                    className="bhk-ref-hero-img"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
+              );
+            })}
+          </div>
           <div className="bhk-ref-hero-scrim" />
           <div className="bhk-ref-hero-copy">
+            <div className="bhk-hero-feature-pill" key={activeSlide.id}>
+              <span className="bhk-hero-feature-dot" aria-hidden="true" />
+              <span>{activeSlide.eyebrow}</span>
+            </div>
             <h1 aria-label="Find your space. Feel your place.">
               {typedHeadline.split('\n').map((line, idx, arr) => (
                 <span key={idx}>
@@ -162,10 +261,21 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
               ))}
               {isTyping && <span className="bhk-type-caret" aria-hidden="true" />}
             </h1>
-            <p>
-              Verified zero-brokerage homes and compatible flatmates across Kharghar, Seawoods,
-              Nerul, and Vashi.
-            </p>
+            <p className="bhk-hero-feature-desc">{activeSlide.description}</p>
+            <div className="bhk-hero-slide-nav" role="tablist" aria-label="Platform features slideshow">
+              {HERO_FEATURE_SLIDES.map((slide, idx) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === activeSlideIdx}
+                  className={`bhk-hero-slide-pill ${idx === activeSlideIdx ? 'active' : ''}`}
+                  onClick={() => setActiveSlideIdx(idx)}
+                >
+                  {slide.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

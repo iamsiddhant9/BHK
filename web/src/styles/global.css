@@ -538,6 +538,28 @@ select {
   display: block;
 }
 
+.bhk-hero-slides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.bhk-hero-slide {
+  opacity: 0;
+  transform: scale(1.03);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 4.8s ease-out;
+  pointer-events: none;
+}
+
+.bhk-hero-slide.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
 .bhk-ref-hero-img {
   position: absolute;
   inset: 0;
@@ -552,18 +574,54 @@ select {
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    14deg,
-    rgba(16, 14, 12, 0.78) 0%,
-    rgba(16, 14, 12, 0.42) 40%,
-    rgba(16, 14, 12, 0.02) 76%
+    18deg,
+    rgba(12, 16, 22, 0.84) 0%,
+    rgba(12, 16, 22, 0.5) 45%,
+    rgba(12, 16, 22, 0.12) 82%
   );
 }
 
 .bhk-ref-hero-copy {
   position: relative;
   z-index: 2;
-  max-width: 560px;
+  max-width: 610px;
   color: #ffffff;
+}
+
+.bhk-hero-feature-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: rgba(15, 36, 66, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  animation: bhkFeatureFadeIn 0.32s ease-out;
+}
+
+.bhk-hero-feature-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--bhk-primary);
+  flex-shrink: 0;
+}
+
+@keyframes bhkFeatureFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .bhk-ref-hero-copy h1 {
@@ -603,8 +661,40 @@ select {
   font-size: 15px;
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.92);
-  max-width: 440px;
+  max-width: 470px;
+  min-height: 46px;
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.3);
+}
+
+.bhk-hero-slide-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.bhk-hero-slide-pill {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 20, 28, 0.54);
+  color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.bhk-hero-slide-pill:hover {
+  background: rgba(15, 36, 66, 0.78);
+  color: #ffffff;
+}
+
+.bhk-hero-slide-pill.active {
+  background: var(--bhk-primary);
+  border-color: var(--bhk-primary);
+  color: #ffffff;
 }
 
 .bhk-ref-search-card {
@@ -1021,6 +1111,21 @@ select {
 
   .bhk-ref-hero-copy h1 {
     font-size: 32px;
+  }
+
+  .bhk-ref-hero-copy p {
+    min-height: 62px;
+    font-size: 13.5px;
+  }
+
+  .bhk-hero-slide-nav {
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .bhk-hero-slide-pill {
+    padding: 5px 9px;
+    font-size: 11px;
   }
 
   .bhk-ref-search-card {

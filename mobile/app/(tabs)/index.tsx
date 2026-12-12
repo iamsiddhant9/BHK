@@ -21,6 +21,41 @@ import { bhkColors } from '../../src/theme/tokens';
 const HERO_HEADLINE = 'Find your space.\nFeel your place.';
 let heroTypedOnce = false;
 
+const HERO_FEATURE_SLIDES = [
+  {
+    id: 'verified',
+    label: 'Verified',
+    eyebrow: '01 · Verified Flats & PGs',
+    description:
+      'Owner-checked flats and PGs across Kharghar, Seawoods, Nerul, and Vashi with room videos.',
+    image: require('../../assets/navi-mumbai-hero.jpg'),
+  },
+  {
+    id: 'costs',
+    label: 'Cost Split',
+    eyebrow: '02 · Per-Person Cost Split',
+    description:
+      'Rent, deposit, brokerage, Wi-Fi, and electricity split clearly per person upfront.',
+    image: require('../../assets/hero-living.jpg'),
+  },
+  {
+    id: 'flatmates',
+    label: 'Habit Match',
+    eyebrow: '03 · Gender-Safe Flatmates',
+    description:
+      'Match on sleep schedule, food preferences, and cleanliness with compatible roommates.',
+    image: require('../../assets/hero-bedroom.jpg'),
+  },
+  {
+    id: 'ai',
+    label: 'AI & Chat',
+    eyebrow: '04 · AI Hunter & Squad Chat',
+    description:
+      'Search in plain English with AI Flat Hunter and chat directly with verified owners.',
+    image: require('../../assets/hero-building.jpg'),
+  },
+];
+
 type HomeIntent = 'flats' | 'flatmates' | 'owner';
 
 const NEIGHBOURHOODS = [
@@ -46,6 +81,16 @@ export default function HomeScreen() {
   const [introReady, setIntroReady] = useState(isIntroFinished);
   const [typedHeadline, setTypedHeadline] = useState(heroTypedOnce ? HERO_HEADLINE : '');
   const [isTyping, setIsTyping] = useState(false);
+  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveSlideIdx((prev) => (prev + 1) % HERO_FEATURE_SLIDES.length);
+    }, 4800);
+    return () => clearInterval(timer);
+  }, []);
+
+  const activeSlide = HERO_FEATURE_SLIDES[activeSlideIdx] || HERO_FEATURE_SLIDES[0];
 
   useEffect(() => {
     if (introReady) return;
@@ -132,25 +177,51 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* 1. Navi Mumbai Aerial Hero + Floating Search Card */}
+        {/* 1. Navi Mumbai Aerial Feature Slideshow Hero + Floating Search Card */}
         <View style={styles.heroBanner}>
           <Image
-            source={require('../../assets/navi-mumbai-hero.jpg')}
+            key={activeSlide.id}
+            source={activeSlide.image}
             style={styles.heroImg}
             resizeMode="cover"
-            fadeDuration={120}
+            fadeDuration={320}
           />
           <View style={styles.heroScrimSoft} />
           <View style={styles.heroScrimMid} />
           <View style={styles.heroScrimDeep} />
           <View style={styles.heroCopy}>
+            <View style={styles.heroFeaturePill}>
+              <View style={styles.heroFeatureDot} />
+              <Text style={styles.heroFeaturePillText}>{activeSlide.eyebrow}</Text>
+            </View>
             <Text style={styles.heroTitle}>
               {typedHeadline}
               {isTyping ? <Text style={{ color: bhkColors.primary }}>|</Text> : null}
             </Text>
-            <Text style={styles.heroSub}>
-              Verified zero-brokerage homes and compatible flatmates across Navi Mumbai.
+            <Text style={styles.heroSub} numberOfLines={2}>
+              {activeSlide.description}
             </Text>
+            <View style={styles.heroSlideNav}>
+              {HERO_FEATURE_SLIDES.map((slide, idx) => {
+                const selected = idx === activeSlideIdx;
+                return (
+                  <Pressable
+                    key={slide.id}
+                    onPress={() => setActiveSlideIdx(idx)}
+                    style={[styles.heroSlidePill, selected && styles.heroSlidePillActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.heroSlidePillText,
+                        selected && styles.heroSlidePillTextActive,
+                      ]}
+                    >
+                      {slide.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
         </View>
 
@@ -445,7 +516,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heroBanner: {
-    height: 316,
+    height: 344,
     borderRadius: 20,
     overflow: 'hidden',
     backgroundColor: '#374450',
@@ -457,36 +528,62 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
+    width: '100%',
+    height: '100%',
   },
   heroScrimSoft: {
     position: 'absolute',
     right: 0,
     bottom: 0,
     left: 0,
-    height: '64%',
-    backgroundColor: 'rgba(16, 14, 12, 0.22)',
+    height: '70%',
+    backgroundColor: 'rgba(16, 14, 12, 0.25)',
   },
   heroScrimMid: {
     position: 'absolute',
     right: 0,
     bottom: 0,
     left: 0,
-    height: '46%',
-    backgroundColor: 'rgba(16, 14, 12, 0.34)',
+    height: '52%',
+    backgroundColor: 'rgba(16, 14, 12, 0.38)',
   },
   heroScrimDeep: {
     position: 'absolute',
     right: 0,
     bottom: 0,
     left: 0,
-    height: '30%',
-    backgroundColor: 'rgba(16, 14, 12, 0.42)',
+    height: '36%',
+    backgroundColor: 'rgba(16, 14, 12, 0.48)',
   },
   heroCopy: {
     gap: 6,
-    maxWidth: 320,
+    maxWidth: 340,
     paddingHorizontal: 18,
     paddingBottom: 42,
+  },
+  heroFeaturePill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(15, 36, 66, 0.78)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginBottom: 2,
+  },
+  heroFeatureDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: bhkColors.primary,
+  },
+  heroFeaturePillText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '700',
   },
   heroTitle: {
     minHeight: 66,
@@ -499,9 +596,37 @@ const styles = StyleSheet.create({
     textShadowRadius: 8,
   },
   heroSub: {
+    minHeight: 36,
     fontSize: 13,
     lineHeight: 18,
     color: 'rgba(255, 255, 255, 0.92)',
+  },
+  heroSlideNav: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 4,
+  },
+  heroSlidePill: {
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.28)',
+    backgroundColor: 'rgba(15, 20, 28, 0.56)',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+  },
+  heroSlidePillActive: {
+    backgroundColor: bhkColors.primary,
+    borderColor: bhkColors.primary,
+  },
+  heroSlidePillText: {
+    color: 'rgba(255, 255, 255, 0.88)',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  heroSlidePillTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '700',
   },
   searchCard: {
     marginTop: -26,
