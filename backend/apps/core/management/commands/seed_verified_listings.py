@@ -1,0 +1,200 @@
+from datetime import timedelta
+from pathlib import Path
+
+from django.contrib.gis.geos import Point
+from django.core.files.base import ContentFile
+from django.core.management import call_command
+from django.core.management.base import BaseCommand
+from django.utils import timezone
+
+from apps.accounts.models import User, UserProfile
+from apps.properties.models import Locality, Property, PropertyAmenity, PropertyImage
+
+DEMO_ASSETS_DIR = Path(__file__).resolve().parents[2] / "demo_assets"
+
+VERIFIED_LISTING_SPECS = [
+    {
+        "owner_email": "anjali.owner@bhk.local",
+        "owner_phone": "+919820011002",
+        "owner_name": "Anjali Kulkarni",
+        "owner_org": "Kharghar & Vashi Homes",
+        "owner_localities": ["kharghar", "vashi", "cbd-belapur"],
+        "owner_bio": "Zero-brokerage landlord managing airy apartments near Kharghar and Vashi stations.",
+        "title": "Sector 3 Kharghar Fully Furnished 2 BHK (Opp. Bharti Vidyapeeth)",
+        "locality_slug": "kharghar",
+        "lon": 73.0637,
+        "lat": 19.0308,
+        "property_type": Property.PropertyType.APARTMENT,
+        "rent_basis": Property.RentBasis.ENTIRE_FLAT,
+        "bhk_type": Property.BHKType.TWO_BHK,
+        "furnishing_status": Property.FurnishingStatus.FULLY_FURNISHED,
+        "monthly_rent": 16000,
+        "security_deposit": 20000,
+        "brokerage_amount": 9000,
+        "maintenance_monthly": 0,
+        "electricity_monthly_estimate": 1200,
+        "wifi_monthly_estimate": 600,
+        "estimated_moving_cost": 1000,
+        "available_rooms": 2,
+        "total_rooms": 2,
+        "current_occupants": 0,
+        "max_occupants": 2,
+        "preferred_tenant_type": Property.PreferredTenantType.ANY,
+        "preferred_gender": Property.PreferredGender.FEMALE,
+        "address_line": "Opposite Bharti Vidyapeeth, Sector 3, Kharghar, Navi Mumbai",
+        "approx": "Sector 3, Kharghar (Opp. Bharti Vidyapeeth)",
+        "landmark": "Opposite Bharti Vidyapeeth College, Sector 3 Kharghar",
+        "description": (
+            "Looking for female roommates to share this fully furnished 2 BHK flat opposite "
+            "Bharti Vidyapeeth in Sector 3, Kharghar. Requirement of 2 flatmates who will share "
+            "the hall and small bedroom. Includes fridge, washing machine, geyser, bed, cupboard, "
+            "sofa, gas pipeline, gas stove, RO water filter, and 2 separate washrooms (Western & Indian). "
+            "Rent ₹8,000 each · Deposit ₹20,000 · Brokerage ₹9,000. Clean, friendly, vegetarian roommates preferred."
+        ),
+        "house_rules": [
+            "Females only (2 flatmates required)",
+            "Vegetarian roommates preferred",
+            "Share hall and small bedroom",
+            "2 separate washrooms (Western & Indian style)",
+            "Rent ₹8,000 each · Deposit ₹20,000 · Brokerage ₹9,000",
+        ],
+        "amenities": [
+            "fridge",
+            "washing-machine",
+            "geyser",
+            "bed-mattress",
+            "wardrobe",
+            "sofa",
+            "gas-pipeline",
+            "modular-kitchen",
+            "water-purifier",
+        ],
+        "is_verified": True,
+        "images": [
+            "kharghar_bv_01_living.jpg",
+            "kharghar_bv_02_bedroom.jpg",
+            "kharghar_bv_03_hall_bed.jpg",
+            "kharghar_bv_04_kitchen.jpg",
+            "kharghar_bv_05_tv_wall.jpg",
+            "kharghar_bv_06_dressing.jpg",
+            "kharghar_bv_07_corridor.jpg",
+            "kharghar_bv_08_washroom.jpg",
+        ],
+    }
+]
+
+
+def attach_demo_images(prop: Property, filenames: list[str]) -> None:
+    """Attach demo/curated images to a property only if it has none yet."""
+    if prop.images.exists():
+        return
+    for idx, fname in enumerate(filenames):
+        src = DEMO_ASSETS_DIR / fname
+        if not src.exists():
+            continue
+        PropertyImage.objects.create(
+            property=prop,
+            image=ContentFile(src.read_bytes(), name=f"{prop.id}-{idx}-{fname}"),
+            caption=prop.title,
+            display_order=idx,
+            is_primary=(idx == 0),
+        )
+
+
+def _get_or_create_listing_owner(spec: dict) -> User:
+    user, created = User.objects.get_or_create(
+        email=spec["owner_email"],
+        defaults={
+            "phone_number": spec["owner_phone"],
+            "phone_verified": True,
+            "role": User.Role.OWNER,
+            "is_active": True,
+        },
+    )
+    if created:
+        user.set_unusable_password()
+        user.save(update_fields=["password"])
+        UserProfile.objects.get_or_create(
+            user=user,
+            defaults={
+                "full_name": spec["owner_name"],
+                "gender": UserProfile.Gender.FEMALE,
+                "occupation": UserProfile.Occupation.WORKING_PROFESSIONAL,
+                "organization_name": spec["owner_org"],
+                "preferred_localities": spec["owner_localities"],
+                "bio": spec["owner_bio"],
+                "is_verified": True,
+            },
+        )
+    return user
+
+
+def seed_verified_listings(*, update_existing: bool = False) -> list[Property]:
+    """Ensure onboarded real verified listings exist without overwriting live edits."""
+    localities = {loc.slug: loc for loc in Locality.objects.all()}
+    amenities = {am.slug: am for am in PropertyAmenity.objects.all()}
+    seeded: list[Property] = []
+
+    for spec in VERIFIED_LISTING_SPECS:
+        owner = _get_or_create_listing_owner(spec)
+        loc = localities[spec["locality_slug"]]
+        defaults = {
+            "description": spec["description"],
+            "property_type": spec["property_type"],
+            "rent_basis": spec["rent_basis"],
+            "bhk_type": spec["bhk_type"],
+            "furnishing_status": spec["furnishing_status"],
+            "monthly_rent": spec["monthly_rent"],
+            "security_deposit": spec["security_deposit"],
+            "brokerage_amount": spec["brokerage_amount"],
+            "maintenance_monthly": spec["maintenance_monthly"],
+            "electricity_monthly_estimate": spec["electricity_monthly_estimate"],
+            "wifi_monthly_estimate": spec["wifi_monthly_estimate"],
+            "estimated_moving_cost": spec["estimated_moving_cost"],
+            "available_rooms": spec["available_rooms"],
+            "total_rooms": spec["total_rooms"],
+            "current_occupants": spec["current_occupants"],
+            "max_occupants": spec["max_occupants"],
+            "preferred_tenant_type": spec["preferred_tenant_type"],
+            "preferred_gender": spec["preferred_gender"],
+            "house_rules": spec["house_rules"],
+            "locality": loc,
+            "address_line": spec["address_line"],
+            "approximate_location_label": spec["approx"],
+            "nearby_landmark": spec["landmark"],
+            "location": Point(spec["lon"], spec["lat"], srid=4326),
+            "availability_status": Property.AvailabilityStatus.ACTIVE,
+            "is_verified": spec["is_verified"],
+            "last_confirmed_at": timezone.now() + timedelta(minutes=10),
+            "expires_at": timezone.now() + timedelta(days=30),
+        }
+
+        if update_existing:
+            prop, _ = Property.objects.update_or_create(
+                owner=owner,
+                title=spec["title"],
+                defaults=defaults,
+            )
+            prop.amenities.set([amenities[slug] for slug in spec["amenities"] if slug in amenities])
+        else:
+            prop, created = Property.objects.get_or_create(
+                owner=owner,
+                title=spec["title"],
+                defaults=defaults,
+            )
+            if created:
+                prop.amenities.set([amenities[slug] for slug in spec["amenities"] if slug in amenities])
+
+        attach_demo_images(prop, spec["images"])
+        seeded.append(prop)
+
+    return seeded
+
+
+class Command(BaseCommand):
+    help = "Seed onboarded verified real listings idempotently on production/local startup."
+
+    def handle(self, *args, **options) -> None:
+        call_command("seed_reference_data")
+        seeded = seed_verified_listings(update_existing=False)
+        self.stdout.write(self.style.SUCCESS(f"Ensured {len(seeded)} verified real listing(s)."))

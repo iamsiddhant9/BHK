@@ -1,8 +1,6 @@
 from datetime import timedelta
-from pathlib import Path
 
 from django.contrib.gis.geos import Point
-from django.core.files.base import ContentFile
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.utils import timezone
@@ -10,6 +8,10 @@ from django.utils import timezone
 from apps.accounts.models import User, UserProfile
 from apps.ai_hunter.models import AISearchQuery
 from apps.compatibility.models import LifestylePreference
+from apps.core.management.commands.seed_verified_listings import (
+    attach_demo_images,
+    seed_verified_listings,
+)
 from apps.flatmates.models import FlatmateInterest, FlatmateMatch
 from apps.groups.models import FlatGroup, FlatGroupMember
 from apps.messaging.models import Conversation, ConversationParticipant, Message
@@ -20,11 +22,9 @@ from apps.properties.models import (
     Property,
     PropertyAmenity,
     PropertyEnquiry,
-    PropertyImage,
 )
 
 DEMO_PASSWORD = "bhkdemo123"
-DEMO_ASSETS_DIR = Path(__file__).resolve().parents[2] / "demo_assets"
 
 
 class Command(BaseCommand):
@@ -1025,70 +1025,6 @@ class Command(BaseCommand):
                 "is_verified": True,
                 "images": ["apt_building.jpg", "apt_bedroom.jpg"],
             },
-            {
-                "owner": owner_anjali,
-                "title": "Sector 3 Kharghar Fully Furnished 2 BHK (Opp. Bharti Vidyapeeth)",
-                "locality_slug": "kharghar",
-                "lon": 73.0637,
-                "lat": 19.0308,
-                "property_type": Property.PropertyType.APARTMENT,
-                "rent_basis": Property.RentBasis.ENTIRE_FLAT,
-                "bhk_type": Property.BHKType.TWO_BHK,
-                "furnishing_status": Property.FurnishingStatus.FULLY_FURNISHED,
-                "monthly_rent": 16000,
-                "security_deposit": 20000,
-                "brokerage_amount": 9000,
-                "maintenance_monthly": 0,
-                "electricity_monthly_estimate": 1200,
-                "wifi_monthly_estimate": 600,
-                "estimated_moving_cost": 1000,
-                "available_rooms": 2,
-                "total_rooms": 2,
-                "current_occupants": 0,
-                "max_occupants": 2,
-                "preferred_tenant_type": Property.PreferredTenantType.ANY,
-                "preferred_gender": Property.PreferredGender.FEMALE,
-                "address_line": "Opposite Bharti Vidyapeeth, Sector 3, Kharghar, Navi Mumbai",
-                "approx": "Sector 3, Kharghar (Opp. Bharti Vidyapeeth)",
-                "landmark": "Opposite Bharti Vidyapeeth College, Sector 3 Kharghar",
-                "description": (
-                    "Looking for female roommates to share this fully furnished 2 BHK flat opposite "
-                    "Bharti Vidyapeeth in Sector 3, Kharghar. Requirement of 2 flatmates who will share "
-                    "the hall and small bedroom. Includes fridge, washing machine, geyser, bed, cupboard, "
-                    "sofa, gas pipeline, gas stove, RO water filter, and 2 separate washrooms (Western & Indian). "
-                    "Rent ₹8,000 each · Deposit ₹20,000 · Brokerage ₹9,000. Clean, friendly, vegetarian roommates preferred."
-                ),
-                "house_rules": [
-                    "Females only (2 flatmates required)",
-                    "Vegetarian roommates preferred",
-                    "Share hall and small bedroom",
-                    "2 separate washrooms (Western & Indian style)",
-                    "Rent ₹8,000 each · Deposit ₹20,000 · Brokerage ₹9,000",
-                ],
-                "amenities": [
-                    "fridge",
-                    "washing-machine",
-                    "geyser",
-                    "bed-mattress",
-                    "wardrobe",
-                    "sofa",
-                    "gas-pipeline",
-                    "modular-kitchen",
-                    "water-purifier",
-                ],
-                "is_verified": True,
-                "last_confirmed_at": timezone.now() + timedelta(minutes=10),
-                "images": [
-                    "kharghar_bv_01_living.jpg",
-                    "kharghar_bv_02_bedroom.jpg",
-                    "kharghar_bv_03_hall_bed.jpg",
-                    "kharghar_bv_04_kitchen.jpg",
-                    "kharghar_bv_05_tv_wall.jpg",
-                    "kharghar_bv_06_dressing.jpg",
-                    "kharghar_bv_07_corridor.jpg",
-                    "kharghar_bv_08_washroom.jpg",
-                ],
-            },
         ]
 
         created_props: list[Property] = []
@@ -1129,8 +1065,10 @@ class Command(BaseCommand):
                 },
             )
             prop.amenities.set([amenities[slug] for slug in spec["amenities"] if slug in amenities])
-            self._attach_demo_images(prop, spec["images"])
+            attach_demo_images(prop, spec["images"])
             created_props.append(prop)
+
+        created_props.extend(seed_verified_listings(update_existing=True))
 
         # 4. Seed Same-Gender Flatmate Interests, Mutual Matches, Groups & Chats
         # Clear any legacy cross-gender demo match between aarav (male) & priya (female)
@@ -1335,21 +1273,6 @@ class Command(BaseCommand):
 
     def _upsert_lifestyle(self, user: User, **kwargs) -> None:
         LifestylePreference.objects.update_or_create(user=user, defaults=kwargs)
-
-    def _attach_demo_images(self, prop: Property, filenames: list[str]) -> None:
-        if prop.images.exists():
-            return
-        for idx, fname in enumerate(filenames):
-            src = DEMO_ASSETS_DIR / fname
-            if not src.exists():
-                continue
-            PropertyImage.objects.create(
-                property=prop,
-                image=ContentFile(src.read_bytes(), name=f"{prop.id}-{idx}-{fname}"),
-                caption=prop.title,
-                display_order=idx,
-                is_primary=(idx == 0),
-            )
 
     def _seed_demo_analytics(
         self,

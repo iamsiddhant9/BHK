@@ -28,7 +28,7 @@ def test_seed_reference_data_command_populates_navi_mumbai():
 
     call_command("seed_reference_data")
     assert Locality.objects.filter(city="Navi Mumbai", is_active=True).count() == 7
-    assert PropertyAmenity.objects.count() == 15
+    assert PropertyAmenity.objects.count() == 17
     assert CompatibilityWeightConfig.objects.filter(is_active=True).count() == 14
 
 
@@ -64,3 +64,26 @@ def test_cloudinary_media_storage_upload_and_url(settings, monkeypatch):
     assert b"bhk/avatars/pic123" in captured["body"]
     assert saved_name == "bhk/avatars/pic123.png"
     assert storage.url(saved_name) == "https://res.cloudinary.com/demo_cloud/image/upload/bhk/avatars/pic123.png"
+
+
+@pytest.mark.django_db
+def test_seed_verified_listings_command_is_idempotent(tmp_path, settings):
+    from django.core.management import call_command
+
+    from apps.properties.models import Property
+
+    settings.MEDIA_ROOT = tmp_path
+    call_command("seed_verified_listings")
+    call_command("seed_verified_listings")
+
+    props = Property.objects.filter(
+        title="Sector 3 Kharghar Fully Furnished 2 BHK (Opp. Bharti Vidyapeeth)"
+    )
+    assert props.count() == 1
+    prop = props.first()
+    assert prop is not None
+    assert prop.bhk_type == Property.BHKType.TWO_BHK
+    assert prop.preferred_gender == Property.PreferredGender.FEMALE
+    assert prop.monthly_rent == 16000
+    assert prop.brokerage_amount == 9000
+    assert prop.images.count() == 8

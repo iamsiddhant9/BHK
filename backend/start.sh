@@ -19,6 +19,7 @@ PY
 
 python manage.py migrate --noinput
 python manage.py seed_reference_data
+python manage.py seed_verified_listings
 
 RUN_DEMO_VAL="$(printf '%s' "${RUN_DEMO_SEED:-False}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
 echo "Boot config: RUN_DEMO_SEED=${RUN_DEMO_VAL}"
