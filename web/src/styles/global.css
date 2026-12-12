@@ -46,6 +46,9 @@ select {
 
 .bhk-app-shell {
   min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
 }
@@ -120,11 +123,15 @@ select {
   flex: 1;
   max-width: 1120px;
   width: 100%;
+  min-width: 0;
   margin: 0 auto;
   padding: 36px 24px 96px;
 }
 
 .bhk-landing {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 56px;
@@ -357,17 +364,27 @@ select {
 }
 
 .bhk-section-block {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
 .bhk-section-header {
+  width: 100%;
+  min-width: 0;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.bhk-section-header > div {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .bhk-section-title {
@@ -928,12 +945,18 @@ select {
 }
 
 .bhk-spacious-flats-grid {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
 
 .bhk-spacious-flat-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -960,6 +983,8 @@ select {
 }
 
 .bhk-spacious-flat-body {
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -967,13 +992,17 @@ select {
 }
 
 .bhk-spacious-flat-top {
+  width: 100%;
+  min-width: 0;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
 }
 
 .bhk-spacious-flat-top strong {
+  min-width: 0;
   font-size: 16px;
   font-weight: 700;
   color: var(--bhk-text-primary);
@@ -995,6 +1024,9 @@ select {
 
 .bhk-spacious-flat-sub {
   margin: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   font-size: 13px;
   color: var(--bhk-text-secondary);
   white-space: nowrap;
@@ -1008,6 +1040,9 @@ select {
 }
 
 .bhk-spacious-locality-rail {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   display: flex;
   gap: 18px;
   overflow-x: auto;
@@ -1198,7 +1233,12 @@ select {
   }
 
   .bhk-spacious-flats-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .bhk-spacious-locality-card {
+    flex: 0 0 180px;
   }
 
   .bhk-ref-bottom-banner {
