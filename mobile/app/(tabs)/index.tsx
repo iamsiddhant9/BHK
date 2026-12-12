@@ -21,42 +21,62 @@ import { bhkColors } from '../../src/theme/tokens';
 const HERO_HEADLINE = 'Find your space.\nFeel your place.';
 let heroTypedOnce = false;
 
-const HERO_FEATURE_SLIDES = [
+const SIH_BANNER_SLIDES = [
   {
-    id: 'verified',
-    label: 'Verified',
-    eyebrow: '01 · VERIFIED FLATS & PGS',
-    headline: 'Real room photos & video tours',
+    id: 'launch',
+    theme: 'navy' as const,
+    kicker: 'NAVI MUMBAI HOUSING · VERIFIED LISTINGS',
+    isMainHeadline: true,
+    headline: HERO_HEADLINE,
     description:
-      'Owner-checked flats and PGs across Kharghar, Seawoods, Nerul, and Vashi with real walkthrough videos.',
-    highlights: ['Video Tours', 'Females Only', 'Zero Spam'],
+      'Verified flats, PGs, and shared apartments across Kharghar, Seawoods, Nerul, and Vashi with real room videos.',
+    ctaLabel: 'Explore Verified Flats →',
+    ctaRoute: '/flats' as const,
+    ctaParams: undefined,
+    cardTitle: 'Verified Listing Spotlight',
+    cardMeta: 'Sector 3, Kharghar · 2 BHK · ₹8,000/person',
   },
   {
-    id: 'costs',
-    label: 'Cost Split',
-    eyebrow: '02 · PER-PERSON COST SPLIT',
-    headline: 'Every rupee broken down upfront',
+    id: 'calculator',
+    theme: 'light' as const,
+    kicker: 'TRANSPARENT RENTAL CALCULATOR',
+    isMainHeadline: false,
+    headline: 'Know your true monthly\nand move-in cost upfront.',
     description:
-      'Rent, security deposit, brokerage, Wi-Fi, and electricity split clearly per roommate before you visit.',
-    highlights: ['Rent Share', 'Deposit & Brokerage', 'Utilities'],
+      'Rent, security deposit, brokerage, Wi-Fi, and electricity split transparently per flatmate before visiting.',
+    ctaLabel: 'Compare Flat Costs →',
+    ctaRoute: '/flats' as const,
+    ctaParams: undefined,
+    cardTitle: 'Per-Person Move-In Ledger',
+    cardMeta: 'Rent share · Deposit share · Utilities split upfront',
   },
   {
-    id: 'flatmates',
-    label: 'Habit Match',
-    eyebrow: '03 · GENDER-SAFE FLATMATES',
-    headline: 'Match on lifestyle, not guesswork',
+    id: 'females',
+    theme: 'orange' as const,
+    kicker: 'GENDER-SAFE & HABIT MATCHING',
+    isMainHeadline: false,
+    headline: 'Females-only filter and\nhabit-scored roommates.',
     description:
-      'Females-safe and habit-scored roommate discovery across sleep schedule, food habits, and cleanliness.',
-    highlights: ['Gender-Safe', 'Sleep & Food', 'Cleanliness'],
+      'Filter verified female-only flats in one tap and match on sleep schedule, food habits, and cleanliness.',
+    ctaLabel: 'View Females-Only Flats →',
+    ctaRoute: '/flats' as const,
+    ctaParams: { preferred_gender: 'female' },
+    cardTitle: 'Safe Roommate Matching',
+    cardMeta: 'Females-only filter · Sleep, food & cleanliness match',
   },
   {
-    id: 'ai',
-    label: 'AI & Chat',
-    eyebrow: '04 · AI HUNTER & SQUAD CHAT',
-    headline: 'Search naturally & team up faster',
+    id: 'ai-chat',
+    theme: 'navy' as const,
+    kicker: 'AI FLAT HUNTER & DIRECT ENQUIRY',
+    isMainHeadline: false,
+    headline: 'Search in plain English.\nMessage owners directly.',
     description:
-      'Describe what you need in plain English with AI Flat Hunter and chat directly with verified owners.',
-    highlights: ['AI Flat Hunter', 'Group Shortlist', 'Direct Chat'],
+      'Ask AI Flat Hunter by college, metro, or budget and chat with verified property contacts in-app.',
+    ctaLabel: 'Try AI Flat Hunter →',
+    ctaRoute: '/flats' as const,
+    ctaParams: { ai: '1', q: 'Flat in Kharghar for females' },
+    cardTitle: 'AI Search & Direct Chat',
+    cardMeta: 'Natural language search · Group shortlist · Live chat',
   },
 ];
 
@@ -93,13 +113,13 @@ export default function HomeScreen() {
   useEffect(() => {
     const timer = setInterval(() => {
       setActiveSlideIdx((prev) => {
-        const next = (prev + 1) % HERO_FEATURE_SLIDES.length;
+        const next = (prev + 1) % SIH_BANNER_SLIDES.length;
         if (sliderWidth > 0) {
           sliderRef.current?.scrollTo({ x: next * sliderWidth, animated: true });
         }
         return next;
       });
-    }, 4500);
+    }, 5000);
     return () => clearInterval(timer);
   }, [sliderWidth]);
 
@@ -197,80 +217,137 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* 1. Editorial Feature Slider Hero (No Hero Images) + Floating Search Card */}
-        <View style={styles.heroBanner}>
-          <View style={styles.heroCopy}>
-            <View style={styles.heroFeaturePill}>
-              <View style={styles.heroFeatureDot} />
-              <Text style={styles.heroFeaturePillText}>Navi Mumbai · Flats, PGs &amp; Flatmates</Text>
-            </View>
-            <Text style={styles.heroTitle}>
-              {typedHeadline}
-              {isTyping ? <Text style={{ color: bhkColors.primary }}>|</Text> : null}
-            </Text>
-          </View>
-
-          <View
-            style={styles.heroSliderCard}
-            onLayout={(e) => {
-              const w = Math.floor(e.nativeEvent.layout.width);
-              if (w > 0 && w !== sliderWidth) setSliderWidth(w);
+        {/* 1. SIH-Style Full-Width Banner Carousel + Clean Search Card */}
+        <View
+          style={styles.sihCarousel}
+          onLayout={(e) => {
+            const w = Math.floor(e.nativeEvent.layout.width);
+            if (w > 0 && w !== sliderWidth) setSliderWidth(w);
+          }}
+        >
+          <ScrollView
+            ref={sliderRef}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={(e) => {
+              if (sliderWidth > 0) {
+                const next = Math.round(e.nativeEvent.contentOffset.x / sliderWidth);
+                if (next >= 0 && next < SIH_BANNER_SLIDES.length) {
+                  setActiveSlideIdx(next);
+                }
+              }
             }}
           >
-            <ScrollView
-              ref={sliderRef}
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={(e) => {
-                if (sliderWidth > 0) {
-                  const next = Math.round(e.nativeEvent.contentOffset.x / sliderWidth);
-                  if (next >= 0 && next < HERO_FEATURE_SLIDES.length) {
-                    setActiveSlideIdx(next);
-                  }
-                }
-              }}
-            >
-              {HERO_FEATURE_SLIDES.map((slide) => (
+            {SIH_BANNER_SLIDES.map((slide) => {
+              const isLight = slide.theme === 'light';
+              const isOrange = slide.theme === 'orange';
+              const headlineText = slide.isMainHeadline ? typedHeadline : slide.headline;
+              return (
                 <View
                   key={slide.id}
-                  style={[styles.heroSlidePanel, sliderWidth ? { width: sliderWidth } : null]}
+                  style={[
+                    styles.sihSlide,
+                    isLight
+                      ? styles.sihSlideLight
+                      : isOrange
+                        ? styles.sihSlideOrange
+                        : styles.sihSlideNavy,
+                    sliderWidth ? { width: sliderWidth } : null,
+                  ]}
                 >
-                  <Text style={styles.heroSlideEyebrow}>{slide.eyebrow}</Text>
-                  <Text style={styles.heroSlideHeadline}>{slide.headline}</Text>
-                  <Text style={styles.heroSub}>{slide.description}</Text>
-                  <View style={styles.heroSlideTags}>
-                    {slide.highlights.map((tag) => (
-                      <View key={tag} style={styles.heroSlideTag}>
-                        <Text style={styles.heroSlideTagText}>{tag}</Text>
-                      </View>
-                    ))}
-                  </View>
-                </View>
-              ))}
-            </ScrollView>
+                  <Text
+                    style={[
+                      styles.sihKicker,
+                      isLight
+                        ? { color: bhkColors.primary }
+                        : isOrange
+                          ? { color: 'rgba(255,255,255,0.92)' }
+                          : { color: '#FF9C73' },
+                    ]}
+                  >
+                    {slide.kicker}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.sihTitle,
+                      isLight ? { color: '#0F2442' } : { color: '#FFFFFF' },
+                    ]}
+                  >
+                    {headlineText}
+                    {slide.isMainHeadline && isTyping ? (
+                      <Text style={{ color: bhkColors.primary }}>|</Text>
+                    ) : null}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.sihDesc,
+                      isLight
+                        ? { color: bhkColors.textSecondary }
+                        : { color: 'rgba(255,255,255,0.9)' },
+                    ]}
+                  >
+                    {slide.description}
+                  </Text>
 
-            <View style={styles.heroSlideNav}>
-              {HERO_FEATURE_SLIDES.map((slide, idx) => {
-                const selected = idx === activeSlideIdx;
-                return (
-                  <Pressable
-                    key={slide.id}
-                    onPress={() => selectSlide(idx)}
-                    style={[styles.heroSlidePill, selected && styles.heroSlidePillActive]}
+                  <View
+                    style={[
+                      styles.sihBoard,
+                      isLight ? styles.sihBoardDark : styles.sihBoardLight,
+                    ]}
                   >
                     <Text
                       style={[
-                        styles.heroSlidePillText,
-                        selected && styles.heroSlidePillTextActive,
+                        styles.sihBoardTitle,
+                        isLight ? { color: '#FFFFFF' } : { color: '#0F2442' },
                       ]}
                     >
-                      {slide.label}
+                      {slide.cardTitle}
                     </Text>
+                    <Text
+                      style={[
+                        styles.sihBoardMeta,
+                        isLight
+                          ? { color: 'rgba(255,255,255,0.82)' }
+                          : { color: bhkColors.textSecondary },
+                      ]}
+                    >
+                      {slide.cardMeta}
+                    </Text>
+                  </View>
+
+                  <Pressable
+                    style={[
+                      styles.sihCtaBtn,
+                      isOrange ? { backgroundColor: '#0F2442' } : null,
+                    ]}
+                    onPress={() =>
+                      router.push(
+                        slide.ctaParams
+                          ? { pathname: slide.ctaRoute, params: slide.ctaParams }
+                          : slide.ctaRoute
+                      )
+                    }
+                  >
+                    <Text style={styles.sihCtaText}>{slide.ctaLabel}</Text>
                   </Pressable>
-                );
-              })}
-            </View>
+                </View>
+              );
+            })}
+          </ScrollView>
+
+          <View style={styles.sihDots}>
+            {SIH_BANNER_SLIDES.map((slide, idx) => {
+              const selected = idx === activeSlideIdx;
+              return (
+                <Pressable
+                  key={slide.id}
+                  onPress={() => selectSlide(idx)}
+                  style={[styles.sihDot, selected && styles.sihDotActive]}
+                  accessibilityLabel={`Slide ${idx + 1}`}
+                />
+              );
+            })}
           </View>
         </View>
 
@@ -575,128 +652,102 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroBanner: {
-    borderRadius: 20,
-    backgroundColor: '#0F2442',
-    paddingHorizontal: 18,
-    paddingTop: 22,
-    paddingBottom: 42,
-    gap: 14,
-  },
-  heroCopy: {
-    gap: 6,
-  },
-  heroFeaturePill: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    marginBottom: 2,
-  },
-  heroFeatureDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: bhkColors.primary,
-  },
-  heroFeaturePillText: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  heroTitle: {
-    minHeight: 64,
-    fontSize: 28,
-    lineHeight: 32,
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  heroSliderCard: {
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    paddingVertical: 14,
-    gap: 12,
+  sihCarousel: {
+    borderRadius: 16,
     overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: bhkColors.border,
   },
-  heroSlidePanel: {
-    paddingHorizontal: 14,
-    gap: 6,
+  sihSlide: {
+    paddingHorizontal: 18,
+    paddingTop: 20,
+    paddingBottom: 42,
+    gap: 10,
   },
-  heroSlideEyebrow: {
-    color: '#FF9C73',
-    fontSize: 10,
+  sihSlideNavy: {
+    backgroundColor: '#0F2442',
+  },
+  sihSlideLight: {
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 4,
+    borderTopColor: bhkColors.primary,
+  },
+  sihSlideOrange: {
+    backgroundColor: '#E65A24',
+  },
+  sihKicker: {
+    fontSize: 10.5,
     fontWeight: '800',
     letterSpacing: 0.7,
   },
-  heroSlideHeadline: {
-    color: '#FFFFFF',
-    fontSize: 17,
-    fontWeight: '700',
-    lineHeight: 22,
+  sihTitle: {
+    minHeight: 62,
+    fontSize: 24,
+    lineHeight: 29,
+    fontWeight: '800',
   },
-  heroSub: {
-    fontSize: 12.5,
+  sihDesc: {
+    fontSize: 13,
     lineHeight: 18,
-    color: 'rgba(255, 255, 255, 0.86)',
   },
-  heroSlideTags: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
+  sihBoard: {
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 3,
     marginTop: 2,
   },
-  heroSlideTag: {
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+  sihBoardLight: {
+    backgroundColor: '#FFFFFF',
   },
-  heroSlideTagText: {
-    color: '#FFFFFF',
-    fontSize: 10.5,
-    fontWeight: '600',
+  sihBoardDark: {
+    backgroundColor: '#0F2442',
   },
-  heroSlideNav: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.12)',
-  },
-  heroSlidePill: {
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.24)',
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-  },
-  heroSlidePillActive: {
-    backgroundColor: bhkColors.primary,
-    borderColor: bhkColors.primary,
-  },
-  heroSlidePillText: {
-    color: 'rgba(255, 255, 255, 0.86)',
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  heroSlidePillTextActive: {
-    color: '#FFFFFF',
+  sihBoardTitle: {
+    fontSize: 13,
     fontWeight: '700',
   },
+  sihBoardMeta: {
+    fontSize: 11.5,
+  },
+  sihCtaBtn: {
+    alignSelf: 'flex-start',
+    marginTop: 2,
+    backgroundColor: bhkColors.primary,
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  sihCtaText: {
+    color: '#FFFFFF',
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  sihDots: {
+    position: 'absolute',
+    bottom: 12,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: 'rgba(15, 24, 38, 0.35)',
+  },
+  sihDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255, 255, 255, 0.55)',
+  },
+  sihDotActive: {
+    width: 22,
+    backgroundColor: bhkColors.primary,
+  },
   searchCard: {
-    marginTop: -26,
-    marginHorizontal: 4,
+    marginTop: 14,
+    marginHorizontal: 2,
     backgroundColor: bhkColors.surface,
     borderRadius: 14,
     borderWidth: 1,
