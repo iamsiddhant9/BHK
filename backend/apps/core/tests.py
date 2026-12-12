@@ -96,3 +96,17 @@ def test_seed_verified_listings_command_is_idempotent(client, tmp_path, settings
     assert payload["owner_summary"]["full_name"] == "Verified property owner"
     assert payload["owner_summary"]["avatar_url"] is None
     assert "Anjali" not in detail_resp.content.decode("utf-8")
+
+    belpada = Property.objects.filter(
+        title="Sector 3 Belpada Kharghar 1 BHK (2 Hall Vacancies)"
+    )
+    assert belpada.count() == 1
+    belpada_prop = belpada.first()
+    assert belpada_prop is not None
+    assert belpada_prop.bhk_type == Property.BHKType.ONE_BHK
+    assert belpada_prop.preferred_gender == Property.PreferredGender.FEMALE
+    assert belpada_prop.monthly_rent == 26000
+    assert belpada_prop.security_deposit == 70000
+    assert belpada_prop.brokerage_amount == 26000
+    assert belpada_prop.images.count() == 1
+    assert bool(belpada_prop.video)

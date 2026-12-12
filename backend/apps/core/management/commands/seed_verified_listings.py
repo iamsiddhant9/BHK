@@ -81,7 +81,66 @@ VERIFIED_LISTING_SPECS = [
             "kharghar_bv_07_corridor.jpg",
             "kharghar_bv_08_washroom.jpg",
         ],
-    }
+    },
+    {
+        "owner_email": "anjali.owner@bhk.local",
+        "owner_phone": "+919820011002",
+        "owner_name": "Anjali Kulkarni",
+        "owner_org": "Kharghar & Vashi Homes",
+        "owner_localities": ["kharghar", "vashi", "cbd-belapur"],
+        "owner_bio": "Zero-brokerage landlord managing airy apartments near Kharghar and Vashi stations.",
+        "title": "Sector 3 Belpada Kharghar 1 BHK (2 Hall Vacancies)",
+        "locality_slug": "kharghar",
+        "lon": 73.0630,
+        "lat": 19.0247,
+        "property_type": Property.PropertyType.APARTMENT,
+        "rent_basis": Property.RentBasis.ENTIRE_FLAT,
+        "bhk_type": Property.BHKType.ONE_BHK,
+        "furnishing_status": Property.FurnishingStatus.SEMI_FURNISHED,
+        "monthly_rent": 26000,
+        "security_deposit": 70000,
+        "brokerage_amount": 26000,
+        "maintenance_monthly": 0,
+        "electricity_arrangement": Property.ElectricityArrangement.ACTUAL_METER,
+        "electricity_monthly_estimate": 0,
+        "wifi_monthly_estimate": 0,
+        "estimated_moving_cost": 0,
+        "available_rooms": 2,
+        "total_rooms": 2,
+        "current_occupants": 2,
+        "max_occupants": 4,
+        "preferred_tenant_type": Property.PreferredTenantType.ANY,
+        "preferred_gender": Property.PreferredGender.FEMALE,
+        "address_line": "Sector 3, Belpada, Kharghar, Navi Mumbai",
+        "approx": "Sector 3, Belpada, Kharghar",
+        "landmark": "Sector 3 Belpada, near Belpada Metro Station, Kharghar",
+        "description": (
+            "Looking for 2 female flatmates for shared hall occupancy in this ready-to-move 1 BHK "
+            "in Sector 3, Belpada, Kharghar. Total rent ₹26,000/month (₹7,000/person for bedroom, "
+            "₹6,000/person for hall). Security deposit ₹17,500 per person · Brokerage same as rent · "
+            "Maintenance & electricity excluded. Includes fridge, geyser, washing machine, and gas connection. "
+            "Students & working professionals (veg/non-veg both) welcome; smoking/drinking not allowed and cleanliness expected."
+        ),
+        "house_rules": [
+            "Females only · 2 vacancies in Hall (Ready to move)",
+            "Monthly rent ₹6,000/person (Hall) · ₹7,000/person (Bedroom) · Total ₹26,000/mo",
+            "Security deposit ₹17,500 per person · Brokerage same as rent",
+            "Maintenance & electricity excluded (extra)",
+            "Students & working professionals · Veg & Non-veg both welcome",
+            "Smoking & drinking not allowed · Cleanliness expected",
+        ],
+        "amenities": [
+            "fridge",
+            "geyser",
+            "washing-machine",
+            "gas-pipeline",
+        ],
+        "is_verified": True,
+        "video": "kharghar_belpada_tour.mp4",
+        "images": [
+            "kharghar_belpada_cover.jpg",
+        ],
+    },
 ]
 
 
@@ -159,6 +218,9 @@ def seed_verified_listings(*, update_existing: bool = False) -> list[Property]:
             "security_deposit": spec["security_deposit"],
             "brokerage_amount": spec["brokerage_amount"],
             "maintenance_monthly": spec["maintenance_monthly"],
+            "electricity_arrangement": spec.get(
+                "electricity_arrangement", Property.ElectricityArrangement.ACTUAL_METER
+            ),
             "electricity_monthly_estimate": spec["electricity_monthly_estimate"],
             "wifi_monthly_estimate": spec["wifi_monthly_estimate"],
             "estimated_moving_cost": spec["estimated_moving_cost"],
