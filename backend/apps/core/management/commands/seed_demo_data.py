@@ -1025,6 +1025,70 @@ class Command(BaseCommand):
                 "is_verified": True,
                 "images": ["apt_building.jpg", "apt_bedroom.jpg"],
             },
+            {
+                "owner": owner_anjali,
+                "title": "Sector 3 Kharghar Fully Furnished 2 BHK (Opp. Bharti Vidyapeeth)",
+                "locality_slug": "kharghar",
+                "lon": 73.0637,
+                "lat": 19.0308,
+                "property_type": Property.PropertyType.APARTMENT,
+                "rent_basis": Property.RentBasis.ENTIRE_FLAT,
+                "bhk_type": Property.BHKType.TWO_BHK,
+                "furnishing_status": Property.FurnishingStatus.FULLY_FURNISHED,
+                "monthly_rent": 16000,
+                "security_deposit": 20000,
+                "brokerage_amount": 9000,
+                "maintenance_monthly": 0,
+                "electricity_monthly_estimate": 1200,
+                "wifi_monthly_estimate": 600,
+                "estimated_moving_cost": 1000,
+                "available_rooms": 2,
+                "total_rooms": 2,
+                "current_occupants": 0,
+                "max_occupants": 2,
+                "preferred_tenant_type": Property.PreferredTenantType.ANY,
+                "preferred_gender": Property.PreferredGender.FEMALE,
+                "address_line": "Opposite Bharti Vidyapeeth, Sector 3, Kharghar, Navi Mumbai",
+                "approx": "Sector 3, Kharghar (Opp. Bharti Vidyapeeth)",
+                "landmark": "Opposite Bharti Vidyapeeth College, Sector 3 Kharghar",
+                "description": (
+                    "Looking for female roommates to share this fully furnished 2 BHK flat opposite "
+                    "Bharti Vidyapeeth in Sector 3, Kharghar. Requirement of 2 flatmates who will share "
+                    "the hall and small bedroom. Includes fridge, washing machine, geyser, bed, cupboard, "
+                    "sofa, gas pipeline, gas stove, RO water filter, and 2 separate washrooms (Western & Indian). "
+                    "Rent ₹8,000 each · Deposit ₹20,000 · Brokerage ₹9,000. Clean, friendly, vegetarian roommates preferred."
+                ),
+                "house_rules": [
+                    "Females only (2 flatmates required)",
+                    "Vegetarian roommates preferred",
+                    "Share hall and small bedroom",
+                    "2 separate washrooms (Western & Indian style)",
+                    "Rent ₹8,000 each · Deposit ₹20,000 · Brokerage ₹9,000",
+                ],
+                "amenities": [
+                    "fridge",
+                    "washing-machine",
+                    "geyser",
+                    "bed-mattress",
+                    "wardrobe",
+                    "sofa",
+                    "gas-pipeline",
+                    "modular-kitchen",
+                    "water-purifier",
+                ],
+                "is_verified": True,
+                "last_confirmed_at": timezone.now() + timedelta(minutes=10),
+                "images": [
+                    "kharghar_bv_01_living.jpg",
+                    "kharghar_bv_02_bedroom.jpg",
+                    "kharghar_bv_03_hall_bed.jpg",
+                    "kharghar_bv_04_kitchen.jpg",
+                    "kharghar_bv_05_tv_wall.jpg",
+                    "kharghar_bv_06_dressing.jpg",
+                    "kharghar_bv_07_corridor.jpg",
+                    "kharghar_bv_08_washroom.jpg",
+                ],
+            },
         ]
 
         created_props: list[Property] = []
@@ -1041,6 +1105,7 @@ class Command(BaseCommand):
                     "furnishing_status": spec["furnishing_status"],
                     "monthly_rent": spec["monthly_rent"],
                     "security_deposit": spec["security_deposit"],
+                    "brokerage_amount": spec.get("brokerage_amount", 0),
                     "maintenance_monthly": spec["maintenance_monthly"],
                     "electricity_monthly_estimate": spec["electricity_monthly_estimate"],
                     "wifi_monthly_estimate": spec["wifi_monthly_estimate"],
@@ -1059,7 +1124,7 @@ class Command(BaseCommand):
                     "location": Point(spec["lon"], spec["lat"], srid=4326),
                     "availability_status": Property.AvailabilityStatus.ACTIVE,
                     "is_verified": spec["is_verified"],
-                    "last_confirmed_at": timezone.now(),
+                    "last_confirmed_at": spec.get("last_confirmed_at") or timezone.now(),
                     "expires_at": timezone.now() + timezone.timedelta(days=30),
                 },
             )
