@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 from django.contrib.gis.geos import Point
@@ -141,6 +141,77 @@ VERIFIED_LISTING_SPECS = [
             "kharghar_belpada_cover.jpg",
         ],
     },
+    {
+        "owner_email": "anjali.owner@bhk.local",
+        "owner_phone": "+919820011002",
+        "owner_name": "Anjali Kulkarni",
+        "owner_org": "Kharghar & Vashi Homes",
+        "owner_localities": ["kharghar", "vashi", "cbd-belapur"],
+        "owner_bio": "Zero-brokerage landlord managing airy apartments near Kharghar and Vashi stations.",
+        "title": "Sector 13 Kharghar Aanya Height 1 BHK (1 Female Vacancy)",
+        "locality_slug": "kharghar",
+        "lon": 73.0672,
+        "lat": 19.0432,
+        "property_type": Property.PropertyType.APARTMENT,
+        "rent_basis": Property.RentBasis.ENTIRE_FLAT,
+        "bhk_type": Property.BHKType.ONE_BHK,
+        "furnishing_status": Property.FurnishingStatus.SEMI_FURNISHED,
+        "monthly_rent": 23000,
+        "security_deposit": 70000,
+        "brokerage_amount": 11500,
+        "maintenance_monthly": 0,
+        "electricity_arrangement": Property.ElectricityArrangement.ACTUAL_METER,
+        "electricity_monthly_estimate": 0,
+        "wifi_monthly_estimate": 0,
+        "estimated_moving_cost": 0,
+        "available_rooms": 1,
+        "total_rooms": 1,
+        "current_occupants": 1,
+        "max_occupants": 2,
+        "preferred_tenant_type": Property.PreferredTenantType.ANY,
+        "preferred_gender": Property.PreferredGender.FEMALE,
+        "available_from": date(2027, 1, 1),
+        "address_line": "Aanya Height Society, Shilp Chowk, Sector 13, Kharghar, Navi Mumbai",
+        "approx": "Sector 13, Shilp Chowk, Kharghar (Aanya Height)",
+        "landmark": "Shilp Chowk, Aanya Height Society, Sector 13 Kharghar",
+        "description": (
+            "Looking for 1 female flatmate for a shared-room vacancy in this bright 1 BHK at "
+            "Aanya Height Society, Shilp Chowk, Sector 13, Kharghar. Available from 1 Jan. "
+            "Monthly rent ₹12,000 per person (₹23,000 total) · Security deposit ₹35,000 per person "
+            "(₹70,000 total) · Brokerage ₹5,750. Includes window AC, sliding wardrobe with loft storage, "
+            "modular kitchen with piped gas connection, and geyser. Students & working professionals "
+            "(veg/non-veg flexible) welcome; no smoking/drinking and decent cleanliness expected."
+        ),
+        "house_rules": [
+            "Females only · 1 shared-room vacancy (Available from 1 Jan)",
+            "Rent ₹12,000/person (₹23,000 flat total)",
+            "Security deposit ₹35,000/person (₹70,000 total) · Brokerage ₹5,750",
+            "Students & working professionals · Veg & Non-veg flexible",
+            "No smoking or drinking · Decent cleanliness expected",
+        ],
+        "amenities": [
+            "ac",
+            "wardrobe",
+            "modular-kitchen",
+            "gas-pipeline",
+            "geyser",
+        ],
+        "is_verified": True,
+        "images": [
+            "kharghar_aanya_01_hall.jpg",
+            "kharghar_aanya_02_hall_entry.jpg",
+            "kharghar_aanya_03_hall_wide.jpg",
+            "kharghar_aanya_04_bedroom_ac.jpg",
+            "kharghar_aanya_05_bedroom_wardrobe.jpg",
+            "kharghar_aanya_06_bedroom_loft.jpg",
+            "kharghar_aanya_07_kitchen.jpg",
+            "kharghar_aanya_08_kitchen_gas.jpg",
+            "kharghar_aanya_09_utility_balcony.jpg",
+            "kharghar_aanya_10_corridor.jpg",
+            "kharghar_aanya_11_washroom_geyser.jpg",
+            "kharghar_aanya_12_washroom_wc.jpg",
+        ],
+    },
 ]
 
 
@@ -238,6 +309,7 @@ def seed_verified_listings(*, update_existing: bool = False) -> list[Property]:
             "location": Point(spec["lon"], spec["lat"], srid=4326),
             "availability_status": Property.AvailabilityStatus.ACTIVE,
             "is_verified": spec["is_verified"],
+            "available_from": spec.get("available_from") or timezone.localdate(),
             "last_confirmed_at": timezone.now() + timedelta(minutes=10),
             "expires_at": timezone.now() + timedelta(days=30),
         }

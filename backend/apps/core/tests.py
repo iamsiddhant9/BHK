@@ -110,3 +110,17 @@ def test_seed_verified_listings_command_is_idempotent(client, tmp_path, settings
     assert belpada_prop.brokerage_amount == 26000
     assert belpada_prop.images.count() == 1
     assert bool(belpada_prop.video)
+
+    aanya = Property.objects.filter(
+        title="Sector 13 Kharghar Aanya Height 1 BHK (1 Female Vacancy)"
+    )
+    assert aanya.count() == 1
+    aanya_prop = aanya.first()
+    assert aanya_prop is not None
+    assert aanya_prop.bhk_type == Property.BHKType.ONE_BHK
+    assert aanya_prop.preferred_gender == Property.PreferredGender.FEMALE
+    assert aanya_prop.monthly_rent == 23000
+    assert aanya_prop.security_deposit == 70000
+    assert aanya_prop.brokerage_amount == 11500
+    assert str(aanya_prop.available_from) == "2027-01-01"
+    assert aanya_prop.images.count() == 12
