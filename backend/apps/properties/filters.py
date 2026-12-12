@@ -71,9 +71,12 @@ def filter_and_sort_properties(
             preferred_tenant_type__in=[tenant_type, Property.PreferredTenantType.ANY]
         )
 
-    gender = (params.get("preferred_gender") or "").strip()
-    if gender and gender != Property.PreferredGender.ANY:
-        queryset = queryset.filter(preferred_gender__in=[gender, Property.PreferredGender.ANY])
+    gender = (params.get("preferred_gender") or "").strip().lower()
+    if gender in {Property.PreferredGender.FEMALE, Property.PreferredGender.MALE}:
+        queryset = queryset.filter(preferred_gender=gender)
+
+    if str(params.get("females_only", "")).lower() in {"1", "true", "yes"}:
+        queryset = queryset.filter(preferred_gender=Property.PreferredGender.FEMALE)
 
     min_rent = params.get("min_rent")
     if min_rent is not None and str(min_rent).isdigit():

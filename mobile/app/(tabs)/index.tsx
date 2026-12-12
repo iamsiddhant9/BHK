@@ -76,6 +76,7 @@ export default function HomeScreen() {
   const [selectedLocality, setSelectedLocality] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBhk, setSelectedBhk] = useState('');
+  const [femalesOnly, setFemalesOnly] = useState(false);
   const [maxBudget, setMaxBudget] = useState<number | null>(null);
   const [featured, setFeatured] = useState<PropertyItem[]>([]);
   const [introReady, setIntroReady] = useState(isIntroFinished);
@@ -123,6 +124,7 @@ export default function HomeScreen() {
     const params: Record<string, string> = {};
     if (selectedLocality) params.locality = selectedLocality;
     if (selectedBhk) params.bhk_type = selectedBhk;
+    if (femalesOnly) params.preferred_gender = 'female';
     if (maxBudget !== null && maxBudget < 100000) params.max_rent = String(maxBudget);
     if (searchQuery.trim()) params.q = searchQuery.trim();
     router.push({ pathname: '/flats', params });
@@ -135,6 +137,7 @@ export default function HomeScreen() {
       maxBudget !== null && maxBudget < 100000
         ? `under ₹${maxBudget}`
         : 'budget ₹10000 per person',
+      femalesOnly ? 'for females only' : '',
       searchQuery.trim(),
     ]
       .filter(Boolean)
@@ -322,6 +325,17 @@ export default function HomeScreen() {
               </View>
 
               <BudgetSlider value={maxBudget} onChange={setMaxBudget} compact />
+
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Pressable
+                  style={[styles.areaPill, femalesOnly && styles.areaPillActive]}
+                  onPress={() => setFemalesOnly((prev) => !prev)}
+                >
+                  <Text style={[styles.areaPillText, femalesOnly && styles.areaPillTextActive]}>
+                    Females only
+                  </Text>
+                </Pressable>
+              </View>
 
               <View style={styles.ctaRow}>
                 <Pressable style={styles.aiOutlineBtn} onPress={openAiSearch}>

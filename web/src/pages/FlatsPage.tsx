@@ -44,6 +44,7 @@ export function FlatsPage() {
   const locality = searchParams.get('locality') || '';
   const bhkType = searchParams.get('bhk_type') || '';
   const furnishing = searchParams.get('furnishing_status') || '';
+  const preferredGender = searchParams.get('preferred_gender') || '';
   const maxRent = searchParams.get('max_rent') || '';
   const ordering = searchParams.get('ordering') || '';
   const page = Number(searchParams.get('page') || '1') || 1;
@@ -100,6 +101,7 @@ export function FlatsPage() {
           locality,
           bhk_type: bhkType,
           furnishing_status: furnishing,
+          preferred_gender: preferredGender,
           max_rent: maxRent,
           ordering,
           page,
@@ -124,7 +126,7 @@ export function FlatsPage() {
     return () => {
       active = false;
     };
-  }, [isAiMode, q, locality, bhkType, furnishing, maxRent, ordering, page, savedOnly]);
+  }, [isAiMode, q, locality, bhkType, furnishing, preferredGender, maxRent, ordering, page, savedOnly]);
 
   const updateParam = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams);
@@ -168,6 +170,15 @@ export function FlatsPage() {
         </div>
 
         <div className="bhk-inline-badges">
+          <button
+            type="button"
+            className={`bhk-chip ${preferredGender === 'female' ? 'selected' : ''}`}
+            onClick={() =>
+              updateParam('preferred_gender', preferredGender === 'female' ? '' : 'female')
+            }
+          >
+            Females only
+          </button>
           <button
             type="button"
             className={`bhk-chip ${viewMode === 'map' ? 'selected' : ''}`}
@@ -281,6 +292,19 @@ export function FlatsPage() {
                 <option value="fully_furnished">Fully furnished</option>
                 <option value="semi_furnished">Semi-furnished</option>
                 <option value="unfurnished">Unfurnished</option>
+              </select>
+            </label>
+
+            <label className="bhk-field">
+              <span className="bhk-label">Preferred tenant gender</span>
+              <select
+                className="bhk-input"
+                value={preferredGender}
+                onChange={(e) => updateParam('preferred_gender', e.target.value)}
+              >
+                <option value="">All / Any gender</option>
+                <option value="female">Females only</option>
+                <option value="male">Males only</option>
               </select>
             </label>
 
@@ -428,6 +452,9 @@ export function FlatsPage() {
                     <span className="bhk-tag-warm">
                       {item.available_rooms} {item.available_rooms === 1 ? 'room' : 'rooms'} open
                     </span>
+                    {item.preferred_gender === 'female' && (
+                      <span className="bhk-tag-warm">Females only</span>
+                    )}
                   </div>
 
                   {reason && (

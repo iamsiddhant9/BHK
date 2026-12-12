@@ -865,6 +865,28 @@ select {
   border-color: var(--bhk-primary);
 }
 
+.bhk-ref-filter-pill {
+  border: 1px solid var(--bhk-border);
+  background-color: var(--bhk-surface);
+  color: var(--bhk-text-primary);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.bhk-ref-filter-pill:hover {
+  border-color: var(--bhk-primary);
+}
+
+.bhk-ref-filter-pill.active {
+  background-color: var(--bhk-primary);
+  border-color: var(--bhk-primary);
+  color: #ffffff;
+}
+
 .bhk-ref-all-link {
   font-size: 12px;
   font-weight: 700;

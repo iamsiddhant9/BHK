@@ -14,10 +14,16 @@ describe('properties API & formatters', () => {
       json: async () => ({ count: 0, next: null, previous: null, results: [] }),
     } as Response);
 
-    await fetchProperties({ locality: 'nerul', bhk_type: '2bhk', max_rent: '20000' });
+    await fetchProperties({
+      locality: 'nerul',
+      bhk_type: '2bhk',
+      preferred_gender: 'female',
+      max_rent: '20000',
+    });
     const calledUrl = String(fetchSpy.mock.calls[0][0]);
     expect(calledUrl).toContain('locality=nerul');
     expect(calledUrl).toContain('bhk_type=2bhk');
+    expect(calledUrl).toContain('preferred_gender=female');
     expect(calledUrl).toContain('max_rent=20000');
     fetchSpy.mockRestore();
   });

@@ -131,6 +131,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBhk, setSelectedBhk] = useState('');
   const [selectedFurnishing, setSelectedFurnishing] = useState('');
+  const [femalesOnly, setFemalesOnly] = useState(false);
   const [maxRent, setMaxRent] = useState('');
   const [featuredFlats, setFeaturedFlats] = useState<PropertyItem[]>([]);
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
@@ -167,6 +168,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
     if (locality) params.set('locality', locality);
     if (selectedBhk) params.set('bhk_type', selectedBhk);
     if (selectedFurnishing) params.set('furnishing_status', selectedFurnishing);
+    if (femalesOnly) params.set('preferred_gender', 'female');
     if (maxRent) params.set('max_rent', maxRent);
     if (searchQuery.trim()) params.set('q', searchQuery.trim());
     const qs = params.toString();
@@ -184,6 +186,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
       maxRent && Number(maxRent) < 100000
         ? `under ₹${maxRent} total`
         : 'budget ₹10000 per person',
+      femalesOnly ? 'for females only' : '',
       searchQuery.trim(),
     ]
       .filter(Boolean)
@@ -417,6 +420,15 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                     <option value="semi_furnished">Semi-Furnished</option>
                     <option value="unfurnished">Unfurnished</option>
                   </select>
+
+                  <button
+                    type="button"
+                    aria-pressed={femalesOnly}
+                    className={`bhk-ref-filter-pill ${femalesOnly ? 'active' : ''}`}
+                    onClick={() => setFemalesOnly((prev) => !prev)}
+                  >
+                    Females only
+                  </button>
                 </div>
 
                 <Link to="/flats" className="bhk-ref-all-link">

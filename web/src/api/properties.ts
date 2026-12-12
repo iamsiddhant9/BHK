@@ -114,6 +114,7 @@ export interface PropertySearchParams {
   locality?: string;
   bhk_type?: string;
   furnishing_status?: string;
+  preferred_gender?: string;
   max_rent?: string;
   ordering?: string;
   page?: number;
@@ -175,6 +176,7 @@ export async function fetchProperties(
   if (params.locality) search.set('locality', params.locality);
   if (params.bhk_type) search.set('bhk_type', params.bhk_type);
   if (params.furnishing_status) search.set('furnishing_status', params.furnishing_status);
+  if (params.preferred_gender) search.set('preferred_gender', params.preferred_gender);
   if (params.max_rent) search.set('max_rent', params.max_rent);
   if (params.ordering) search.set('ordering', params.ordering);
   if (params.page && params.page > 1) search.set('page', String(params.page));

@@ -288,3 +288,49 @@ def test_property_image_upload_and_saved_listings(client):
         HTTP_AUTHORIZATION=_auth_header(owner),
     )
     assert del_resp.status_code == 204
+
+
+@pytest.mark.django_db
+def test_property_females_only_gender_filter(client):
+    call_command("seed_reference_data")
+    owner = User.objects.create_user(
+        email="female_filter_owner@example.com", password="StrongPassword!123", role="owner"
+    )
+    headers = _auth_header(owner)
+    base = {
+        "description": "Clean shared flat.",
+        "property_type": "apartment",
+        "bhk_type": "2bhk",
+        "furnishing_status": "fully_furnished",
+        "monthly_rent": 18000,
+        "locality_slug": "kharghar",
+        "address_line": "Sector 3, Kharghar",
+    }
+    client.post(
+        reverse("properties-list-create"),
+        data={**base, "title": "Female Only Flat", "preferred_gender": "female"},
+        content_type="application/json",
+        HTTP_AUTHORIZATION=headers,
+    )
+    client.post(
+        reverse("properties-list-create"),
+        data={**base, "title": "Any Gender Flat", "preferred_gender": "any"},
+        content_type="application/json",
+        HTTP_AUTHORIZATION=headers,
+    )
+    client.post(
+        reverse("properties-list-create"),
+        data={**base, "title": "Male Only Flat", "preferred_gender": "male"},
+        content_type="application/json",
+        HTTP_AUTHORIZATION=headers,
+    )
+
+    resp = client.get(f"{reverse('properties-list-create')}?preferred_gender=female")
+    assert resp.status_code == 200
+    titles = [row["title"] for row in resp.json()["results"]]
+    assert titles == ["Female Only Flat"]
+
+    alias_resp = client.get(f"{reverse('properties-list-create')}?females_only=1")
+    assert alias_resp.status_code == 200
+    alias_titles = [row["title"] for row in alias_resp.json()["results"]]
+    assert alias_titles == ["Female Only Flat"]

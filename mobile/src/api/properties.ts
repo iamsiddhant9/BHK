@@ -51,6 +51,7 @@ export interface PropertyItem {
   available_rooms: number;
   total_rooms: number;
   max_occupants: number;
+  preferred_gender?: string;
   house_rules: string[];
   locality: Locality;
   display_address: string;
@@ -139,12 +140,14 @@ export async function fetchProperties(params: {
   q?: string;
   locality?: string;
   bhk_type?: string;
+  preferred_gender?: string;
   max_rent?: string;
 } = {}): Promise<PaginatedResponse<PropertyItem>> {
   const search = new URLSearchParams();
   if (params.q) search.set('q', params.q);
   if (params.locality) search.set('locality', params.locality);
   if (params.bhk_type) search.set('bhk_type', params.bhk_type);
+  if (params.preferred_gender) search.set('preferred_gender', params.preferred_gender);
   if (params.max_rent) search.set('max_rent', params.max_rent);
   const qs = search.toString();
   const resp = await optionalAuthFetch(`/properties/${qs ? `?${qs}` : ''}`);

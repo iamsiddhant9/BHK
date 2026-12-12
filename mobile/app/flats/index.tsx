@@ -36,6 +36,7 @@ export default function FlatsListScreen() {
     q?: string;
     locality?: string;
     bhk_type?: string;
+    preferred_gender?: string;
     max_rent?: string;
   }>();
 
@@ -43,6 +44,7 @@ export default function FlatsListScreen() {
   const [query, setQuery] = useState(params.q || '');
   const [selectedLocality, setSelectedLocality] = useState(params.locality || '');
   const [selectedBhk, setSelectedBhk] = useState(params.bhk_type || '');
+  const [preferredGender, setPreferredGender] = useState(params.preferred_gender || '');
   const [sliderBudget, setSliderBudget] = useState<number | null>(
     params.max_rent && Number(params.max_rent) < 100000 ? Number(params.max_rent) : null
   );
@@ -97,6 +99,7 @@ export default function FlatsListScreen() {
           q: query.trim() || undefined,
           locality: selectedLocality || undefined,
           bhk_type: selectedBhk || undefined,
+          preferred_gender: preferredGender || undefined,
           max_rent: maxRent || undefined,
         });
     req
@@ -106,7 +109,7 @@ export default function FlatsListScreen() {
       })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [aiMode, query, selectedLocality, selectedBhk, maxRent, savedOnly]);
+  }, [aiMode, query, selectedLocality, selectedBhk, preferredGender, maxRent, savedOnly]);
 
   const handleBookmark = async (item: PropertyItem) => {
     if (!user) {
@@ -135,7 +138,23 @@ export default function FlatsListScreen() {
               accessibilityLabel="findmeflats."
             />
           </Pressable>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            <Pressable
+              style={[styles.refinePill, preferredGender === 'female' && styles.chipSelected]}
+              onPress={() => {
+                setAiMode(false);
+                setPreferredGender((prev) => (prev === 'female' ? '' : 'female'));
+              }}
+            >
+              <Text
+                style={[
+                  styles.refinePillText,
+                  preferredGender === 'female' && styles.chipTextSelected,
+                ]}
+              >
+                Females only
+              </Text>
+            </Pressable>
             {user && (
               <Pressable
                 style={[styles.refinePill, savedOnly && styles.chipSelected]}
@@ -373,6 +392,11 @@ export default function FlatsListScreen() {
                         {item.available_rooms} {item.available_rooms === 1 ? 'room' : 'rooms'} open
                       </Text>
                     </View>
+                    {item.preferred_gender === 'female' && (
+                      <View style={styles.tagPill}>
+                        <Text style={styles.tagPillText}>Females only</Text>
+                      </View>
+                    )}
                   </View>
 
                   {reason && (
