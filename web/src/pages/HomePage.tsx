@@ -1,11 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import heroBedroom from '../assets/hero-bedroom.jpg';
-import heroBuilding from '../assets/hero-building.jpg';
 import heroLiving from '../assets/hero-living.jpg';
-import naviMumbaiHero from '../assets/navi-mumbai-hero.jpg';
-import naviMumbaiHero2kWebp from '../assets/navi-mumbai-hero-2k.webp';
-import naviMumbaiHeroWebp from '../assets/navi-mumbai-hero.webp';
 import belapurImg from '../assets/localities/cbd-belapur.jpg';
 import juinagarImg from '../assets/localities/juinagar.jpg';
 import khargharImg from '../assets/localities/kharghar.jpg';
@@ -42,41 +38,37 @@ const HERO_FEATURE_SLIDES = [
     id: 'verified',
     label: 'Verified Homes',
     eyebrow: '01 · Verified Flats & PGs',
+    headline: 'Real room photos & video tours',
     description:
-      'Owner-checked flats and PGs across Kharghar, Seawoods, Nerul, and Vashi with real room videos.',
-    image: naviMumbaiHero,
-    alt: 'Palm Beach Road and NMMC Belapur skyline in Navi Mumbai',
-    isSkyline: true,
+      'Owner-checked flats and PGs across Kharghar, Seawoods, Nerul, and Vashi with real walkthrough videos.',
+    highlights: ['Video Tours', 'Females-Only Filter', 'Zero Spam'],
   },
   {
     id: 'costs',
     label: 'Cost Split',
     eyebrow: '02 · Per-Person Cost Split',
+    headline: 'Every rupee broken down upfront',
     description:
-      'Rent, deposit, brokerage, Wi-Fi, and electricity broken down clearly per person before you visit.',
-    image: heroLiving,
-    alt: 'Sunlit furnished living room included in findmeflats homes',
-    isSkyline: false,
+      'Rent, security deposit, brokerage, Wi-Fi, and electricity split cleanly per roommate before you visit.',
+    highlights: ['Rent Share', 'Deposit & Brokerage', 'Utility Estimates'],
   },
   {
     id: 'flatmates',
     label: 'Habit Match',
     eyebrow: '03 · Gender-Safe Flatmates',
+    headline: 'Match on lifestyle, not guesswork',
     description:
-      'Match on sleep schedule, food preferences, work or college timings, and cleanliness habits.',
-    image: heroBedroom,
-    alt: 'Private furnished bedroom ready for habit-matched flatmates',
-    isSkyline: false,
+      'Females-safe and habit-scored roommate discovery across sleep schedule, food habits, and cleanliness.',
+    highlights: ['Gender-Safe', 'Sleep & Food', 'Compatibility Score'],
   },
   {
     id: 'ai',
     label: 'AI & Chats',
-    eyebrow: '04 · AI Hunter & Direct Chat',
+    eyebrow: '04 · AI Hunter & Squad Chat',
+    headline: 'Search naturally & team up faster',
     description:
-      'Search in plain English with AI Flat Hunter, shortlist homes with your squad, and enquire directly.',
-    image: heroBuilding,
-    alt: 'Modern residential apartment building in Navi Mumbai',
-    isSkyline: false,
+      'Describe your ideal flat in plain English, shortlist homes with your flatmate group, and message directly.',
+    highlights: ['AI Flat Hunter', 'Group Shortlists', 'Direct Enquiry'],
   },
 ];
 
@@ -148,11 +140,15 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
     }
     const timer = window.setInterval(() => {
       setActiveSlideIdx((prev) => (prev + 1) % HERO_FEATURE_SLIDES.length);
-    }, 4800);
+    }, 4500);
     return () => window.clearInterval(timer);
   }, [heroPaused]);
 
-  const activeSlide = HERO_FEATURE_SLIDES[activeSlideIdx] || HERO_FEATURE_SLIDES[0];
+  const stepSlide = (delta: number) => {
+    setActiveSlideIdx(
+      (prev) => (prev + delta + HERO_FEATURE_SLIDES.length) % HERO_FEATURE_SLIDES.length
+    );
+  };
 
   useEffect(() => {
     fetchProperties({ ordering: 'recently_confirmed' })
@@ -197,7 +193,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
 
   return (
     <div className="bhk-landing">
-      {/* 1. Navi Mumbai Aerial Feature Slideshow Hero + Overlapping Search Card */}
+      {/* 1. Editorial Feature Slider Hero + Overlapping Search Card */}
       <section className="bhk-ref-hero-wrap">
         <div
           className="bhk-ref-hero-banner"
@@ -206,78 +202,84 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
           onFocusCapture={() => setHeroPaused(true)}
           onBlurCapture={() => setHeroPaused(false)}
         >
-          <div className="bhk-hero-slides" aria-hidden="true">
-            {HERO_FEATURE_SLIDES.map((slide, idx) => {
-              const isActive = idx === activeSlideIdx;
-              if (slide.isSkyline) {
-                return (
-                  <picture
-                    key={slide.id}
-                    className={`bhk-ref-hero-picture bhk-hero-slide ${isActive ? 'is-active' : ''}`}
-                  >
-                    <source
-                      srcSet={`${naviMumbaiHero2kWebp} 1920w, ${naviMumbaiHeroWebp} 3840w`}
-                      sizes="(max-width: 768px) 100vw, 1320px"
-                      type="image/webp"
-                    />
-                    <img
-                      src={slide.image}
-                      width={3840}
-                      height={2160}
-                      alt={slide.alt}
-                      className="bhk-ref-hero-img"
-                      loading="eager"
-                      decoding="async"
-                      fetchPriority="high"
-                    />
-                  </picture>
-                );
-              }
-              return (
-                <div
-                  key={slide.id}
-                  className={`bhk-ref-hero-picture bhk-hero-slide ${isActive ? 'is-active' : ''}`}
-                >
-                  <img
-                    src={slide.image}
-                    alt={slide.alt}
-                    className="bhk-ref-hero-img"
-                    loading="eager"
-                    decoding="async"
-                  />
-                </div>
-              );
-            })}
-          </div>
-          <div className="bhk-ref-hero-scrim" />
-          <div className="bhk-ref-hero-copy">
-            <div className="bhk-hero-feature-pill" key={activeSlide.id}>
-              <span className="bhk-hero-feature-dot" aria-hidden="true" />
-              <span>{activeSlide.eyebrow}</span>
+          <div className="bhk-ref-hero-grid">
+            <div className="bhk-ref-hero-copy">
+              <div className="bhk-hero-feature-pill">
+                <span className="bhk-hero-feature-dot" aria-hidden="true" />
+                <span>Navi Mumbai · Flats, PGs &amp; Flatmates</span>
+              </div>
+              <h1 aria-label="Find your space. Feel your place.">
+                {typedHeadline.split('\n').map((line, idx, arr) => (
+                  <span key={idx}>
+                    {line}
+                    {idx < arr.length - 1 && <br />}
+                  </span>
+                ))}
+                {isTyping && <span className="bhk-type-caret" aria-hidden="true" />}
+              </h1>
+              <p>
+                Verified homes, upfront per-person cost splits, and habit-matched flatmates across
+                Kharghar, Seawoods, Nerul, and Vashi.
+              </p>
             </div>
-            <h1 aria-label="Find your space. Feel your place.">
-              {typedHeadline.split('\n').map((line, idx, arr) => (
-                <span key={idx}>
-                  {line}
-                  {idx < arr.length - 1 && <br />}
-                </span>
-              ))}
-              {isTyping && <span className="bhk-type-caret" aria-hidden="true" />}
-            </h1>
-            <p className="bhk-hero-feature-desc">{activeSlide.description}</p>
-            <div className="bhk-hero-slide-nav" role="tablist" aria-label="Platform features slideshow">
-              {HERO_FEATURE_SLIDES.map((slide, idx) => (
-                <button
-                  key={slide.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === activeSlideIdx}
-                  className={`bhk-hero-slide-pill ${idx === activeSlideIdx ? 'active' : ''}`}
-                  onClick={() => setActiveSlideIdx(idx)}
+
+            <div className="bhk-hero-slider-card" aria-roledescription="carousel" aria-label="What findmeflats offers">
+              <div className="bhk-hero-slider-viewport">
+                <div
+                  className="bhk-hero-slider-track"
+                  style={{ transform: `translateX(-${activeSlideIdx * 100}%)` }}
                 >
-                  {slide.label}
-                </button>
-              ))}
+                  {HERO_FEATURE_SLIDES.map((slide) => (
+                    <div key={slide.id} className="bhk-hero-slide-panel">
+                      <span className="bhk-hero-slide-eyebrow">{slide.eyebrow}</span>
+                      <h2>{slide.headline}</h2>
+                      <p>{slide.description}</p>
+                      <div className="bhk-hero-slide-tags">
+                        {slide.highlights.map((tag) => (
+                          <span key={tag} className="bhk-hero-slide-tag">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bhk-hero-slider-footer">
+                <div className="bhk-hero-slide-nav" role="tablist" aria-label="Choose feature slide">
+                  {HERO_FEATURE_SLIDES.map((slide, idx) => (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={idx === activeSlideIdx}
+                      className={`bhk-hero-slide-pill ${idx === activeSlideIdx ? 'active' : ''}`}
+                      onClick={() => setActiveSlideIdx(idx)}
+                    >
+                      {slide.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="bhk-hero-slide-arrows">
+                  <button
+                    type="button"
+                    className="bhk-hero-arrow-btn"
+                    aria-label="Previous feature"
+                    onClick={() => stepSlide(-1)}
+                  >
+                    ←
+                  </button>
+                  <button
+                    type="button"
+                    className="bhk-hero-arrow-btn"
+                    aria-label="Next feature"
+                    onClick={() => stepSlide(1)}
+                  >
+                    →
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -25,34 +25,38 @@ const HERO_FEATURE_SLIDES = [
   {
     id: 'verified',
     label: 'Verified',
-    eyebrow: '01 · Verified Flats & PGs',
+    eyebrow: '01 · VERIFIED FLATS & PGS',
+    headline: 'Real room photos & video tours',
     description:
-      'Owner-checked flats and PGs across Kharghar, Seawoods, Nerul, and Vashi with room videos.',
-    image: require('../../assets/navi-mumbai-hero.jpg'),
+      'Owner-checked flats and PGs across Kharghar, Seawoods, Nerul, and Vashi with real walkthrough videos.',
+    highlights: ['Video Tours', 'Females Only', 'Zero Spam'],
   },
   {
     id: 'costs',
     label: 'Cost Split',
-    eyebrow: '02 · Per-Person Cost Split',
+    eyebrow: '02 · PER-PERSON COST SPLIT',
+    headline: 'Every rupee broken down upfront',
     description:
-      'Rent, deposit, brokerage, Wi-Fi, and electricity split clearly per person upfront.',
-    image: require('../../assets/hero-living.jpg'),
+      'Rent, security deposit, brokerage, Wi-Fi, and electricity split clearly per roommate before you visit.',
+    highlights: ['Rent Share', 'Deposit & Brokerage', 'Utilities'],
   },
   {
     id: 'flatmates',
     label: 'Habit Match',
-    eyebrow: '03 · Gender-Safe Flatmates',
+    eyebrow: '03 · GENDER-SAFE FLATMATES',
+    headline: 'Match on lifestyle, not guesswork',
     description:
-      'Match on sleep schedule, food preferences, and cleanliness with compatible roommates.',
-    image: require('../../assets/hero-bedroom.jpg'),
+      'Females-safe and habit-scored roommate discovery across sleep schedule, food habits, and cleanliness.',
+    highlights: ['Gender-Safe', 'Sleep & Food', 'Cleanliness'],
   },
   {
     id: 'ai',
     label: 'AI & Chat',
-    eyebrow: '04 · AI Hunter & Squad Chat',
+    eyebrow: '04 · AI HUNTER & SQUAD CHAT',
+    headline: 'Search naturally & team up faster',
     description:
-      'Search in plain English with AI Flat Hunter and chat directly with verified owners.',
-    image: require('../../assets/hero-building.jpg'),
+      'Describe what you need in plain English with AI Flat Hunter and chat directly with verified owners.',
+    highlights: ['AI Flat Hunter', 'Group Shortlist', 'Direct Chat'],
   },
 ];
 
@@ -83,15 +87,28 @@ export default function HomeScreen() {
   const [typedHeadline, setTypedHeadline] = useState(heroTypedOnce ? HERO_HEADLINE : '');
   const [isTyping, setIsTyping] = useState(false);
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
+  const [sliderWidth, setSliderWidth] = useState(0);
+  const sliderRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setActiveSlideIdx((prev) => (prev + 1) % HERO_FEATURE_SLIDES.length);
-    }, 4800);
+      setActiveSlideIdx((prev) => {
+        const next = (prev + 1) % HERO_FEATURE_SLIDES.length;
+        if (sliderWidth > 0) {
+          sliderRef.current?.scrollTo({ x: next * sliderWidth, animated: true });
+        }
+        return next;
+      });
+    }, 4500);
     return () => clearInterval(timer);
-  }, []);
+  }, [sliderWidth]);
 
-  const activeSlide = HERO_FEATURE_SLIDES[activeSlideIdx] || HERO_FEATURE_SLIDES[0];
+  const selectSlide = (idx: number) => {
+    setActiveSlideIdx(idx);
+    if (sliderWidth > 0) {
+      sliderRef.current?.scrollTo({ x: idx * sliderWidth, animated: true });
+    }
+  };
 
   useEffect(() => {
     if (introReady) return;
@@ -180,37 +197,66 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* 1. Navi Mumbai Aerial Feature Slideshow Hero + Floating Search Card */}
+        {/* 1. Editorial Feature Slider Hero (No Hero Images) + Floating Search Card */}
         <View style={styles.heroBanner}>
-          <Image
-            key={activeSlide.id}
-            source={activeSlide.image}
-            style={styles.heroImg}
-            resizeMode="cover"
-            fadeDuration={320}
-          />
-          <View style={styles.heroScrimSoft} />
-          <View style={styles.heroScrimMid} />
-          <View style={styles.heroScrimDeep} />
           <View style={styles.heroCopy}>
             <View style={styles.heroFeaturePill}>
               <View style={styles.heroFeatureDot} />
-              <Text style={styles.heroFeaturePillText}>{activeSlide.eyebrow}</Text>
+              <Text style={styles.heroFeaturePillText}>Navi Mumbai · Flats, PGs &amp; Flatmates</Text>
             </View>
             <Text style={styles.heroTitle}>
               {typedHeadline}
               {isTyping ? <Text style={{ color: bhkColors.primary }}>|</Text> : null}
             </Text>
-            <Text style={styles.heroSub} numberOfLines={2}>
-              {activeSlide.description}
-            </Text>
+          </View>
+
+          <View
+            style={styles.heroSliderCard}
+            onLayout={(e) => {
+              const w = Math.floor(e.nativeEvent.layout.width);
+              if (w > 0 && w !== sliderWidth) setSliderWidth(w);
+            }}
+          >
+            <ScrollView
+              ref={sliderRef}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={(e) => {
+                if (sliderWidth > 0) {
+                  const next = Math.round(e.nativeEvent.contentOffset.x / sliderWidth);
+                  if (next >= 0 && next < HERO_FEATURE_SLIDES.length) {
+                    setActiveSlideIdx(next);
+                  }
+                }
+              }}
+            >
+              {HERO_FEATURE_SLIDES.map((slide) => (
+                <View
+                  key={slide.id}
+                  style={[styles.heroSlidePanel, sliderWidth ? { width: sliderWidth } : null]}
+                >
+                  <Text style={styles.heroSlideEyebrow}>{slide.eyebrow}</Text>
+                  <Text style={styles.heroSlideHeadline}>{slide.headline}</Text>
+                  <Text style={styles.heroSub}>{slide.description}</Text>
+                  <View style={styles.heroSlideTags}>
+                    {slide.highlights.map((tag) => (
+                      <View key={tag} style={styles.heroSlideTag}>
+                        <Text style={styles.heroSlideTagText}>{tag}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              ))}
+            </ScrollView>
+
             <View style={styles.heroSlideNav}>
               {HERO_FEATURE_SLIDES.map((slide, idx) => {
                 const selected = idx === activeSlideIdx;
                 return (
                   <Pressable
                     key={slide.id}
-                    onPress={() => setActiveSlideIdx(idx)}
+                    onPress={() => selectSlide(idx)}
                     style={[styles.heroSlidePill, selected && styles.heroSlidePillActive]}
                   >
                     <Text
@@ -530,59 +576,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heroBanner: {
-    height: 344,
     borderRadius: 20,
-    overflow: 'hidden',
-    backgroundColor: '#374450',
-    justifyContent: 'flex-end',
-  },
-  heroImg: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-  },
-  heroScrimSoft: {
-    position: 'absolute',
-    right: 0,
-    bottom: 0,
-    left: 0,
-    height: '70%',
-    backgroundColor: 'rgba(16, 14, 12, 0.25)',
-  },
-  heroScrimMid: {
-    position: 'absolute',
-    right: 0,
-    bottom: 0,
-    left: 0,
-    height: '52%',
-    backgroundColor: 'rgba(16, 14, 12, 0.38)',
-  },
-  heroScrimDeep: {
-    position: 'absolute',
-    right: 0,
-    bottom: 0,
-    left: 0,
-    height: '36%',
-    backgroundColor: 'rgba(16, 14, 12, 0.48)',
+    backgroundColor: '#0F2442',
+    paddingHorizontal: 18,
+    paddingTop: 22,
+    paddingBottom: 42,
+    gap: 14,
   },
   heroCopy: {
     gap: 6,
-    maxWidth: 340,
-    paddingHorizontal: 18,
-    paddingBottom: 42,
   },
   heroFeaturePill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(15, 36, 66, 0.78)',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
+    borderColor: 'rgba(255, 255, 255, 0.2)',
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -600,32 +611,73 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   heroTitle: {
-    minHeight: 66,
+    minHeight: 64,
     fontSize: 28,
     lineHeight: 32,
     fontWeight: '800',
     color: '#FFFFFF',
-    textShadowColor: 'rgba(0, 0, 0, 0.35)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 8,
+  },
+  heroSliderCard: {
+    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    paddingVertical: 14,
+    gap: 12,
+    overflow: 'hidden',
+  },
+  heroSlidePanel: {
+    paddingHorizontal: 14,
+    gap: 6,
+  },
+  heroSlideEyebrow: {
+    color: '#FF9C73',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.7,
+  },
+  heroSlideHeadline: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '700',
+    lineHeight: 22,
   },
   heroSub: {
-    minHeight: 36,
-    fontSize: 13,
+    fontSize: 12.5,
     lineHeight: 18,
-    color: 'rgba(255, 255, 255, 0.92)',
+    color: 'rgba(255, 255, 255, 0.86)',
+  },
+  heroSlideTags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 2,
+  },
+  heroSlideTag: {
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  heroSlideTagText: {
+    color: '#FFFFFF',
+    fontSize: 10.5,
+    fontWeight: '600',
   },
   heroSlideNav: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 6,
-    marginTop: 4,
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.12)',
   },
   heroSlidePill: {
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.28)',
-    backgroundColor: 'rgba(15, 20, 28, 0.56)',
+    borderColor: 'rgba(255, 255, 255, 0.24)',
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
     paddingHorizontal: 9,
     paddingVertical: 4,
   },
@@ -634,7 +686,7 @@ const styles = StyleSheet.create({
     borderColor: bhkColors.primary,
   },
   heroSlidePillText: {
-    color: 'rgba(255, 255, 255, 0.88)',
+    color: 'rgba(255, 255, 255, 0.86)',
     fontSize: 11,
     fontWeight: '600',
   },
