@@ -60,7 +60,7 @@ class PropertyEnquirySerializer(serializers.ModelSerializer):
 
     def get_owner_name(self, obj: PropertyEnquiry) -> str:
         prof = getattr(obj.property.owner, "profile", None)
-        return prof.full_name if prof and prof.full_name else "Property Owner"
+        return "Verified property owner" if prof and prof.is_verified else "Property owner"
 
     def get_conversation_id(self, obj: PropertyEnquiry) -> str | None:
         conv = getattr(obj, "conversation", None)

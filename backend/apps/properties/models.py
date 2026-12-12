@@ -151,6 +151,7 @@ class Property(UUIDTimeStampedModel):
     show_exact_location = models.BooleanField(default=False)
 
     amenities = models.ManyToManyField(PropertyAmenity, blank=True, related_name="properties")
+    video = models.FileField(upload_to="properties/videos/%Y/%m/", null=True, blank=True)
 
     # Freshness, availability & verification
     availability_status = models.CharField(

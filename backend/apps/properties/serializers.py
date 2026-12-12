@@ -52,6 +52,10 @@ class PropertyImageUploadSerializer(serializers.Serializer):
     is_primary = serializers.BooleanField(required=False, default=False)
 
 
+class PropertyVideoUploadSerializer(serializers.Serializer):
+    video = serializers.FileField()
+
+
 class PropertyOwnerSummarySerializer(serializers.Serializer):
     id = serializers.UUIDField()
     full_name = serializers.CharField()
@@ -65,6 +69,7 @@ class PropertyListSerializer(serializers.ModelSerializer):
     locality = LocalitySerializer(read_only=True)
     amenities = PropertyAmenitySerializer(many=True, read_only=True)
     images = PropertyImageSerializer(many=True, read_only=True)
+    video_url = serializers.SerializerMethodField()
     distance_km = serializers.SerializerMethodField()
     is_saved = serializers.SerializerMethodField()
     cost_summary = serializers.SerializerMethodField()
@@ -108,6 +113,7 @@ class PropertyListSerializer(serializers.ModelSerializer):
             "show_exact_location",
             "amenities",
             "images",
+            "video_url",
             "availability_status",
             "is_verified",
             "available_from",
@@ -138,18 +144,22 @@ class PropertyListSerializer(serializers.ModelSerializer):
     def get_cost_summary(self, obj: Property) -> dict:
         return compute_property_cost_summary(obj).to_dict()
 
+    def get_video_url(self, obj: Property) -> str | None:
+        if not obj.video:
+            return None
+        request = self.context.get("request")
+        if request:
+            return request.build_absolute_uri(obj.video.url)
+        return obj.video.url
+
     def get_owner_summary(self, obj: Property) -> dict:
         profile = getattr(obj.owner, "profile", None)
-        full_name = profile.full_name if profile and profile.full_name else "Property Owner"
-        avatar_url = None
-        if profile and profile.avatar:
-            request = self.context.get("request")
-            avatar_url = request.build_absolute_uri(profile.avatar.url) if request else profile.avatar.url
+        is_verified = bool(profile and profile.is_verified)
         return {
             "id": str(obj.owner_id),
-            "full_name": full_name,
-            "avatar_url": avatar_url,
-            "is_verified": bool(profile and profile.is_verified),
+            "full_name": "Verified property owner" if is_verified else "Property owner",
+            "avatar_url": None,
+            "is_verified": is_verified,
         }
 
     def _can_see_exact_location(self, obj: Property) -> bool:

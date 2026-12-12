@@ -23,6 +23,7 @@ export function PropertyDetailPage() {
   const [costBreakdown, setCostBreakdown] = useState<CostSummary | null>(null);
   const [splitCount, setSplitCount] = useState(2);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [showVideoTour, setShowVideoTour] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showEnquiryForm, setShowEnquiryForm] = useState(false);
@@ -45,6 +46,7 @@ export function PropertyDetailPage() {
         setCostBreakdown(data.cost_summary);
         setSplitCount(data.cost_summary.occupant_divisor || 1);
         setActiveImageIndex(0);
+        setShowVideoTour(false);
         setError(null);
       })
       .catch((err) => {
@@ -165,7 +167,17 @@ export function PropertyDetailPage() {
       </div>
 
       <div className="bhk-detail-hero">
-        {activeImage ? (
+        {showVideoTour && property.video_url ? (
+          <video
+            src={property.video_url}
+            controls
+            autoPlay
+            playsInline
+            preload="metadata"
+            poster={property.images[0]?.image_url}
+            className="bhk-detail-hero-video"
+          />
+        ) : activeImage ? (
           <img src={activeImage.image_url} alt={property.title} className="bhk-detail-hero-img" />
         ) : (
           <div className="bhk-property-placeholder" style={{ height: 240, borderRadius: 16 }}>
@@ -174,14 +186,26 @@ export function PropertyDetailPage() {
         )}
       </div>
 
-      {property.images.length > 1 && (
+      {(property.images.length > 1 || property.video_url) && (
         <div className="bhk-thumb-strip">
+          {property.video_url && (
+            <button
+              type="button"
+              className={`bhk-thumb-btn bhk-thumb-video-btn ${showVideoTour ? 'active' : ''}`}
+              onClick={() => setShowVideoTour(true)}
+            >
+              <span>▶ Video tour</span>
+            </button>
+          )}
           {property.images.map((img, index) => (
             <button
               key={img.id}
               type="button"
-              className={`bhk-thumb-btn ${index === activeImageIndex ? 'active' : ''}`}
-              onClick={() => setActiveImageIndex(index)}
+              className={`bhk-thumb-btn ${!showVideoTour && index === activeImageIndex ? 'active' : ''}`}
+              onClick={() => {
+                setShowVideoTour(false);
+                setActiveImageIndex(index);
+              }}
             >
               <img src={img.image_url} alt={img.caption || `Photo ${index + 1}`} />
             </button>
@@ -195,10 +219,22 @@ export function PropertyDetailPage() {
         ) : (
           <span className="bhk-tag-warm">Last confirmed {confirmedDate}</span>
         )}
-        <span style={{ fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
-          {property.available_rooms} {property.available_rooms === 1 ? 'room' : 'rooms'} in{' '}
-          {formatBhkLabel(property.bhk_type)}
-        </span>
+        <div className="bhk-inline-badges">
+          {property.video_url && (
+            <button
+              type="button"
+              className="bhk-chip"
+              style={{ padding: '4px 10px', fontSize: 12 }}
+              onClick={() => setShowVideoTour((prev) => !prev)}
+            >
+              {showVideoTour ? 'View photos' : '▶ Watch walkthrough video'}
+            </button>
+          )}
+          <span style={{ fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
+            {property.available_rooms} {property.available_rooms === 1 ? 'room' : 'rooms'} in{' '}
+            {formatBhkLabel(property.bhk_type)}
+          </span>
+        </div>
       </div>
 
       <div>
@@ -310,14 +346,14 @@ export function PropertyDetailPage() {
       <div className="bhk-card bhk-owner-card">
         <div className="bhk-profile-identity">
           <div className="bhk-avatar-fallback" style={{ width: 44, height: 44, fontSize: 16 }}>
-            {property.owner_summary.full_name.charAt(0).toUpperCase()}
+            {property.owner_summary.is_verified ? '✓' : 'O'}
           </div>
           <div>
             <strong style={{ display: 'block', fontSize: 14 }}>
-              {property.owner_summary.full_name}
+              {property.owner_summary.is_verified ? 'Verified property owner' : 'Property owner'}
             </strong>
             <span style={{ fontSize: 12, color: 'var(--bhk-text-secondary)' }}>
-              {property.owner_summary.is_verified ? 'Verified property owner' : 'Property owner'}
+              Direct enquiry · Message safely inside findmeflats
             </span>
           </div>
         </div>

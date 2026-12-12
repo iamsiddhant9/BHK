@@ -59,6 +59,7 @@ export interface PropertyItem {
   longitude: number;
   amenities: PropertyAmenity[];
   images: PropertyImage[];
+  video_url?: string | null;
   availability_status: 'active' | 'paused' | 'rented' | 'expired' | 'removed';
   is_verified: boolean;
   last_confirmed_at: string;

@@ -154,6 +154,19 @@ export default function PropertyDetailScreen() {
           </ScrollView>
         )}
 
+        {property.video_url && (
+          <Pressable
+            style={[styles.warmPill, { alignSelf: 'flex-start' }]}
+            onPress={() => {
+              if (property.video_url) {
+                void Linking.openURL(property.video_url);
+              }
+            }}
+          >
+            <Text style={styles.warmPillText}>▶ Watch walkthrough video</Text>
+          </Pressable>
+        )}
+
         <View style={styles.statusRow}>
           {property.is_verified ? (
             <View style={styles.verifiedBadge}>
@@ -175,7 +188,20 @@ export default function PropertyDetailScreen() {
         </Text>
 
         <View style={styles.card}>
-          <View style={styles.statusRow}>
+          {property.video_url && (
+          <Pressable
+            style={[styles.warmPill, { alignSelf: 'flex-start' }]}
+            onPress={() => {
+              if (property.video_url) {
+                void Linking.openURL(property.video_url);
+              }
+            }}
+          >
+            <Text style={styles.warmPillText}>▶ Watch walkthrough video</Text>
+          </Pressable>
+        )}
+
+        <View style={styles.statusRow}>
             <Text style={styles.cardHeading}>Complete rental cost</Text>
             <View style={{ flexDirection: 'row', gap: 6 }}>
               {[1, 2, 3, 4].map((count) => (
@@ -277,9 +303,11 @@ export default function PropertyDetailScreen() {
 
         <View style={styles.ownerCard}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.cardHeading}>{property.owner_summary.full_name}</Text>
-            <Text style={styles.subtitle}>
+            <Text style={styles.cardHeading}>
               {property.owner_summary.is_verified ? 'Verified property owner' : 'Property owner'}
+            </Text>
+            <Text style={styles.subtitle}>
+              Direct enquiry · Message safely via findmeflats
             </Text>
           </View>
           <Pressable

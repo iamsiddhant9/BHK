@@ -107,6 +107,7 @@ class CloudinaryMediaStorage(Storage):
         signature = _sign_cloudinary_params(params_to_sign, api_secret)
 
         mime, _ = mimetypes.guess_type(name)
+        resource_type = "video" if (mime or "").startswith("video/") else "image"
         filename = Path(name).name or "upload.jpg"
         body, content_type = _encode_multipart(
             {
@@ -119,7 +120,7 @@ class CloudinaryMediaStorage(Storage):
             data=raw_bytes,
         )
         req = urllib.request.Request(
-            f"https://api.cloudinary.com/v1_1/{cloud_name}/image/upload",
+            f"https://api.cloudinary.com/v1_1/{cloud_name}/{resource_type}/upload",
             data=body,
             headers={"Content-Type": content_type},
             method="POST",
@@ -165,4 +166,6 @@ class CloudinaryMediaStorage(Storage):
         clean = name.lstrip("/")
         if not cloud_name:
             return f"{settings.MEDIA_URL}{clean}"
-        return f"https://res.cloudinary.com/{cloud_name}/image/upload/{clean}"
+        mime, _ = mimetypes.guess_type(clean)
+        resource_type = "video" if (mime or "").startswith("video/") else "image"
+        return f"https://res.cloudinary.com/{cloud_name}/{resource_type}/upload/{clean}"

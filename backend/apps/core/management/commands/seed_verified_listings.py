@@ -70,6 +70,7 @@ VERIFIED_LISTING_SPECS = [
             "water-purifier",
         ],
         "is_verified": True,
+        "video": "kharghar_bv_tour.mp4",
         "images": [
             "kharghar_bv_01_living.jpg",
             "kharghar_bv_02_bedroom.jpg",
@@ -99,6 +100,16 @@ def attach_demo_images(prop: Property, filenames: list[str]) -> None:
             display_order=idx,
             is_primary=(idx == 0),
         )
+
+
+def attach_property_video(prop: Property, filename: str | None) -> None:
+    """Attach walkthrough video to a property only if it has none yet."""
+    if not filename or prop.video:
+        return
+    src = DEMO_ASSETS_DIR / filename
+    if not src.exists():
+        return
+    prop.video.save(f"{prop.id}-{filename}", ContentFile(src.read_bytes()), save=True)
 
 
 def _get_or_create_listing_owner(spec: dict) -> User:
@@ -186,6 +197,7 @@ def seed_verified_listings(*, update_existing: bool = False) -> list[Property]:
                 prop.amenities.set([amenities[slug] for slug in spec["amenities"] if slug in amenities])
 
         attach_demo_images(prop, spec["images"])
+        attach_property_video(prop, spec.get("video"))
         seeded.append(prop)
 
     return seeded

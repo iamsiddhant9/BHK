@@ -16,6 +16,7 @@ from .views import (
     PropertyImageUploadView,
     PropertyListCreateView,
     PropertyReconfirmView,
+    PropertyVideoUploadView,
     SavedPropertyListView,
     SavedPropertyToggleView,
 )
@@ -42,5 +43,6 @@ urlpatterns = [
         PropertyImageDeleteView.as_view(),
         name="properties-image-delete",
     ),
+    path("<uuid:pk>/video/", PropertyVideoUploadView.as_view(), name="properties-video-upload"),
     path("<uuid:pk>/save/", SavedPropertyToggleView.as_view(), name="properties-save"),
 ]

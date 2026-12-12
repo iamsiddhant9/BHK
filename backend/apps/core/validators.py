@@ -9,6 +9,9 @@ ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 ALLOWED_PIL_FORMATS = {"JPEG", "PNG", "WEBP"}
 MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
 
+ALLOWED_VIDEO_EXTENSIONS = {".mp4", ".mov", ".webm"}
+MAX_VIDEO_UPLOAD_BYTES = 25 * 1024 * 1024  # 25 MB
+
 
 def validate_uploaded_image(uploaded_file) -> str:
     """Validate uploaded image size, extension, and actual decoded image format."""
@@ -34,3 +37,22 @@ def validate_uploaded_image(uploaded_file) -> str:
 
     safe_ext = ".jpg" if img_format == "JPEG" else f".{img_format.lower()}"
     return f"{uuid.uuid4().hex}{safe_ext}"
+
+
+def validate_uploaded_video(uploaded_file) -> str:
+    """Validate uploaded walkthrough video size, extension, and container signature."""
+    if uploaded_file.size > MAX_VIDEO_UPLOAD_BYTES:
+        raise ValidationError("Video file size must not exceed 25 MB.")
+
+    ext = os.path.splitext(uploaded_file.name or "")[1].lower()
+    if ext not in ALLOWED_VIDEO_EXTENSIONS:
+        raise ValidationError("Unsupported video extension. Allowed: MP4, MOV, WEBM.")
+
+    header = uploaded_file.read(16)
+    uploaded_file.seek(0)
+    is_iso_bmff = len(header) >= 8 and header[4:8] == b"ftyp"
+    is_webm = header.startswith(b"\x1aE\xdf\xa3")
+    if not (is_iso_bmff or is_webm):
+        raise ValidationError("Invalid or corrupted video file.")
+
+    return f"{uuid.uuid4().hex}{ext}"

@@ -10,7 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core.permissions import IsOwnerOrAdmin
-from apps.core.validators import validate_uploaded_image
+from apps.core.validators import validate_uploaded_image, validate_uploaded_video
 
 from .filters import filter_and_sort_properties
 from .models import Locality, Property, PropertyAmenity, PropertyImage, SavedProperty
@@ -20,6 +20,7 @@ from .serializers import (
     PropertyImageSerializer,
     PropertyImageUploadSerializer,
     PropertyListSerializer,
+    PropertyVideoUploadSerializer,
     PropertyWriteSerializer,
 )
 
@@ -223,6 +224,51 @@ class PropertyImageDeleteView(APIView):
             if next_img:
                 next_img.is_primary = True
                 next_img.save(update_fields=["is_primary", "updated_at"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PropertyVideoUploadView(APIView):
+    """Upload or remove a walkthrough video for an owner's property listing."""
+
+    permission_classes = [IsOwnerOrAdmin]
+    parser_classes = [MultiPartParser, FormParser]
+
+    @extend_schema(request=PropertyVideoUploadSerializer, responses={200: PropertyListSerializer})
+    def post(self, request, pk):
+        prop = get_object_or_404(Property, pk=pk)
+        if request.user.role != "admin" and prop.owner_id != request.user.id:
+            return Response(
+                {"detail": "You do not have permission to upload video for this listing."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        serializer = PropertyVideoUploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        uploaded = serializer.validated_data["video"]
+
+        try:
+            safe_filename = validate_uploaded_video(uploaded)
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.messages[0]}, status=status.HTTP_400_BAD_REQUEST)
+
+        if prop.video:
+            prop.video.delete(save=False)
+        uploaded.seek(0)
+        prop.video.save(safe_filename, ContentFile(uploaded.read()), save=True)
+        output = PropertyListSerializer(
+            _base_property_queryset().get(pk=prop.pk),
+            context={"request": request, "saved_property_ids": _saved_ids_for_user(request.user)},
+        )
+        return Response(output.data, status=status.HTTP_200_OK)
+
+    def delete(self, request, pk):
+        prop = get_object_or_404(Property, pk=pk)
+        if request.user.role != "admin" and prop.owner_id != request.user.id:
+            return Response({"detail": "Forbidden."}, status=status.HTTP_403_FORBIDDEN)
+        if prop.video:
+            prop.video.delete(save=False)
+            prop.video = None
+            prop.save(update_fields=["video", "updated_at"])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

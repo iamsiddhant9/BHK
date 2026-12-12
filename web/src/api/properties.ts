@@ -89,6 +89,7 @@ export interface PropertyItem {
   show_exact_location: boolean;
   amenities: PropertyAmenity[];
   images: PropertyImage[];
+  video_url?: string | null;
   availability_status: 'active' | 'paused' | 'rented' | 'expired' | 'removed';
   is_verified: boolean;
   available_from: string;
@@ -255,4 +256,18 @@ export async function uploadPropertyImage(
     throw new Error(err.detail || 'Image upload failed.');
   }
   return (await resp.json()) as PropertyImage;
+}
+
+export async function uploadPropertyVideo(id: string, file: File): Promise<PropertyItem> {
+  const formData = new FormData();
+  formData.append('video', file);
+  const resp = await authorizedFetch(`/properties/${id}/video/`, {
+    method: 'POST',
+    body: formData,
+  });
+  if (!resp.ok) {
+    const err = (await resp.json().catch(() => ({}))) as { detail?: string };
+    throw new Error(err.detail || 'Video upload failed.');
+  }
+  return (await resp.json()) as PropertyItem;
 }

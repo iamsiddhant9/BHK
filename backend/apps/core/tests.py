@@ -67,7 +67,7 @@ def test_cloudinary_media_storage_upload_and_url(settings, monkeypatch):
 
 
 @pytest.mark.django_db
-def test_seed_verified_listings_command_is_idempotent(tmp_path, settings):
+def test_seed_verified_listings_command_is_idempotent(client, tmp_path, settings):
     from django.core.management import call_command
 
     from apps.properties.models import Property
@@ -87,3 +87,12 @@ def test_seed_verified_listings_command_is_idempotent(tmp_path, settings):
     assert prop.monthly_rent == 16000
     assert prop.brokerage_amount == 9000
     assert prop.images.count() == 8
+    assert bool(prop.video)
+
+    detail_resp = client.get(f"/api/v1/properties/{prop.id}/")
+    assert detail_resp.status_code == 200
+    payload = detail_resp.json()
+    assert payload["video_url"]
+    assert payload["owner_summary"]["full_name"] == "Verified property owner"
+    assert payload["owner_summary"]["avatar_url"] is None
+    assert "Anjali" not in detail_resp.content.decode("utf-8")
