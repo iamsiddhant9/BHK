@@ -125,3 +125,16 @@ def test_seed_verified_listings_command_is_idempotent(client, tmp_path, settings
     assert aanya_prop.brokerage_amount == 11500
     assert str(aanya_prop.available_from) == "2027-01-01"
     assert aanya_prop.images.count() == 12
+
+
+@pytest.mark.django_db
+def test_custom_domain_cors_preflight_allowed(client):
+    for origin in ("https://www.findmeflats.tech", "https://findmeflats.tech"):
+        resp = client.options(
+            "/api/v1/moderation/telemetry/page-visit/",
+            HTTP_ORIGIN=origin,
+            HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST",
+            HTTP_ACCESS_CONTROL_REQUEST_HEADERS="content-type,authorization",
+        )
+        assert resp.status_code == 200
+        assert resp.headers.get("Access-Control-Allow-Origin") == origin

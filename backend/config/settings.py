@@ -201,6 +201,9 @@ CORS_ALLOWED_ORIGINS = [
     ).split(",")
     if o.strip()
 ]
+for _prod_origin in ("https://findmeflats.tech", "https://www.findmeflats.tech"):
+    if _prod_origin not in CORS_ALLOWED_ORIGINS:
+        CORS_ALLOWED_ORIGINS.append(_prod_origin)
 _default_cors_regex = r"^https://.*\.vercel\.app$" if ON_RENDER else ""
 CORS_ALLOWED_ORIGIN_REGEXES = [
     r.strip()
