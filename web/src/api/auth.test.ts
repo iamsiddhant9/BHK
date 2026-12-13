@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { authorizedFetch, clearStoredTokens, setStoredTokens } from './client';
+import {
+  authorizedFetch,
+  clearStoredTokens,
+  confirmPasswordReset,
+  getStoredTokens,
+  requestPasswordReset,
+  setStoredTokens,
+} from './client';
 
 function createMemoryStorage() {
   const store = new Map<string, string>();
@@ -46,5 +53,37 @@ describe('authorizedFetch JWT refresh flow', () => {
 
   it('throws when no tokens are stored', async () => {
     await expect(authorizedFetch('/users/me/')).rejects.toThrow('Authentication required.');
+  });
+
+  it('requests and confirms password reset while storing issued tokens', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce({
+        status: 202,
+        ok: true,
+        text: async () => JSON.stringify({ detail: 'Reset code sent.' }),
+      } as Response)
+      .mockResolvedValueOnce({
+        status: 200,
+        ok: true,
+        text: async () =>
+          JSON.stringify({
+            detail: 'Password reset successfully.',
+            user: { email: 'forgot@example.com' },
+            tokens: { access: 'reset-access', refresh: 'reset-refresh' },
+          }),
+      } as Response);
+
+    const reqRes = await requestPasswordReset(' forgot@example.com ');
+    expect(reqRes.detail).toBe('Reset code sent.');
+
+    const confirmRes = await confirmPasswordReset({
+      email: 'forgot@example.com',
+      code: '123456',
+      new_password: 'NewStrongPassword!1',
+    });
+    expect(confirmRes.detail).toBe('Password reset successfully.');
+    expect(getStoredTokens()).toEqual({ access: 'reset-access', refresh: 'reset-refresh' });
+    fetchSpy.mockRestore();
   });
 });

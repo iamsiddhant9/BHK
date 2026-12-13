@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib.auth.password_validation import validate_password as django_validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.files.base import ContentFile
 from drf_spectacular.utils import extend_schema
@@ -22,6 +23,8 @@ from .serializers import (
     LogoutSerializer,
     OTPRequestSerializer,
     OTPVerifySerializer,
+    PasswordResetConfirmSerializer,
+    PasswordResetRequestSerializer,
     RegisterSerializer,
     UserProfileSerializer,
     UserSerializer,
@@ -256,6 +259,103 @@ class OTPRequestView(APIView):
         if settings.DEBUG and not has_live_otp_provider(target):
             payload["dev_code"] = raw_code
         return Response(payload, status=status.HTTP_202_ACCEPTED)
+
+
+class PasswordResetRequestView(APIView):
+    """Send a 6-digit password reset email code without exposing account existence."""
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_classes = [AuthRateThrottle]
+
+    @extend_schema(request=PasswordResetRequestSerializer, responses={202: dict})
+    def post(self, request):
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"]
+
+        email_backend = getattr(settings, "EMAIL_BACKEND", "")
+        has_email_delivery = has_live_otp_provider(email) or email_backend.endswith(
+            "locmem.EmailBackend"
+        )
+        if not settings.DEBUG and not has_email_delivery:
+            return Response(
+                {
+                    "detail": "Password reset email is not configured on the server yet. Please sign in with Google."
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        user = User.objects.filter(email__iexact=email, is_active=True).first()
+        payload: dict[str, object] = {
+            "detail": "If an account exists for this email, a 6-digit reset code has been sent."
+        }
+        if user:
+            try:
+                _, raw_code = create_otp_challenge(
+                    target=email,
+                    purpose=AuthOTP.Purpose.PASSWORD_RESET,
+                    user=user,
+                    raise_on_failure=True,
+                )
+            except RuntimeError as exc:
+                return Response(
+                    {"detail": str(exc)},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+            if settings.DEBUG and not has_live_otp_provider(email):
+                payload["dev_code"] = raw_code
+
+        return Response(payload, status=status.HTTP_202_ACCEPTED)
+
+
+class PasswordResetConfirmView(APIView):
+    """Verify the email reset code, update password, and sign the user in."""
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_classes = [AuthRateThrottle]
+
+    @extend_schema(request=PasswordResetConfirmSerializer, responses={200: UserSerializer})
+    def post(self, request):
+        serializer = PasswordResetConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"]
+        code = serializer.validated_data["code"]
+        new_password = serializer.validated_data["new_password"]
+
+        user = User.objects.filter(email__iexact=email, is_active=True).first()
+        ok, message, _ = verify_otp_challenge(
+            target=email,
+            raw_code=code,
+            purpose=AuthOTP.Purpose.PASSWORD_RESET,
+        )
+        if not ok or not user:
+            return Response(
+                {"detail": message if not ok else "Invalid or expired reset code."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            django_validate_password(new_password, user=user)
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.messages[0]}, status=status.HTTP_400_BAD_REQUEST)
+
+        user.set_password(new_password)
+        user.save(update_fields=["password", "updated_at"])
+        UserProfile.objects.get_or_create(
+            user=user,
+            defaults={"full_name": user.email.split("@")[0]},
+        )
+        tokens = issue_jwt_tokens_for_user(user)
+        return Response(
+            {
+                "detail": "Password reset successfully.",
+                "user": UserSerializer(user, context={"request": request}).data,
+                "tokens": tokens,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class OTPVerifyView(APIView):

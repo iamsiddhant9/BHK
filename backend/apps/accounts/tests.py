@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
 
-from apps.accounts.models import AuthOTP, User
+from apps.accounts.models import AuthOTP, User, UserProfile
 from apps.accounts.services import create_otp_challenge
 
 
@@ -530,3 +530,81 @@ def test_google_oauth_creates_minimal_profile_and_reuses_user(client, settings, 
     assert resp2.status_code == 200
     assert resp2.json()["is_new_user"] is False
     assert User.objects.filter(email="riya.sharma@example.com").count() == 1
+
+
+@pytest.mark.django_db
+def test_forgot_password_request_and_confirm_resets_password(client, settings, mailoutbox):
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    settings.RESEND_API_KEY = ""
+    settings.EMAIL_HOST = ""
+    settings.EMAIL_HOST_USER = ""
+    settings.EMAIL_HOST_PASSWORD = ""
+    settings.DEBUG = True
+
+    user = User.objects.create_user(
+        email="forgot@example.com",
+        password="OldPassword!123",
+        role="seeker",
+    )
+    UserProfile.objects.create(user=user, full_name="Forgot Tester")
+
+    # Unknown email still returns generic 202 without sending email or dev_code
+    unknown_resp = client.post(
+        reverse("auth-password-reset-request"),
+        data={"email": "nobody@example.com"},
+        content_type="application/json",
+    )
+    assert unknown_resp.status_code == 202
+    assert "dev_code" not in unknown_resp.json()
+    assert len(mailoutbox) == 0
+
+    req_resp = client.post(
+        reverse("auth-password-reset-request"),
+        data={"email": "FORGOT@example.com"},
+        content_type="application/json",
+    )
+    assert req_resp.status_code == 202
+    code = req_resp.json()["dev_code"]
+    assert len(mailoutbox) == 1
+    assert mailoutbox[0].subject == "Reset your findmeflats password"
+    assert code in mailoutbox[0].body
+
+    # Wrong code fails
+    bad_confirm = client.post(
+        reverse("auth-password-reset-confirm"),
+        data={
+            "email": "forgot@example.com",
+            "code": "000000" if code != "000000" else "999999",
+            "new_password": "NewStrongPassword!456",
+        },
+        content_type="application/json",
+    )
+    assert bad_confirm.status_code == 400
+
+    # Valid code resets password and issues tokens
+    ok_confirm = client.post(
+        reverse("auth-password-reset-confirm"),
+        data={
+            "email": "forgot@example.com",
+            "code": code,
+            "new_password": "NewStrongPassword!456",
+        },
+        content_type="application/json",
+    )
+    assert ok_confirm.status_code == 200
+    assert "access" in ok_confirm.json()["tokens"]
+
+    # Old password fails, new password succeeds
+    old_login = client.post(
+        reverse("auth-login"),
+        data={"email": "forgot@example.com", "password": "OldPassword!123"},
+        content_type="application/json",
+    )
+    assert old_login.status_code == 400
+
+    new_login = client.post(
+        reverse("auth-login"),
+        data={"email": "forgot@example.com", "password": "NewStrongPassword!456"},
+        content_type="application/json",
+    )
+    assert new_login.status_code == 200

@@ -14,12 +14,13 @@ import {
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { bhkColors } from '../theme/tokens';
+import { ForgotPasswordForm } from './ForgotPasswordForm';
 import { GoogleSignInButton } from './GoogleSignInButton';
 
 export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
   const { user, isLoading, login, register } = useAuth();
 
-  const [mode, setMode] = useState<'login' | 'register'>('register');
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('register');
   const [isOwner, setIsOwner] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -71,112 +72,147 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
           </View>
 
           <Text style={styles.title}>
-            {mode === 'register' ? 'Sign up to enter findmeflats' : 'Sign in to findmeflats'}
+            {mode === 'register'
+              ? 'Sign up to enter findmeflats'
+              : mode === 'forgot'
+                ? 'Reset your password'
+                : 'Sign in to findmeflats'}
           </Text>
           <Text style={styles.sub}>
-            Create your account or sign in to explore Navi Mumbai flats, PGs, and flatmate matches.
+            {mode === 'forgot'
+              ? 'Enter your email address to receive a 6-digit reset code.'
+              : 'Create your account or sign in to explore Navi Mumbai flats, PGs, and flatmate matches.'}
           </Text>
 
-          <GoogleSignInButton
-            role={isOwner ? 'owner' : 'seeker'}
-            onSuccess={() => {}}
-            onError={(msg) => setError(msg)}
-          />
-
-          <View style={styles.dividerRow}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          <View style={styles.segmented}>
-            <Pressable
-              style={[styles.segBtn, mode === 'register' && styles.segBtnActive]}
-              onPress={() => {
-                setMode('register');
-                setError(null);
-              }}
-            >
-              <Text style={[styles.segText, mode === 'register' && styles.segTextActive]}>
-                Sign up
-              </Text>
-            </Pressable>
-            <Pressable
-              style={[styles.segBtn, mode === 'login' && styles.segBtnActive]}
-              onPress={() => {
-                setMode('login');
-                setError(null);
-              }}
-            >
-              <Text style={[styles.segText, mode === 'login' && styles.segTextActive]}>Sign in</Text>
-            </Pressable>
-          </View>
-
-          <ScrollView style={{ maxHeight: 340 }} contentContainerStyle={{ gap: 8 }}>
-            {error && (
-              <View style={styles.errorBanner}>
-                <Text style={styles.errorText}>{error}</Text>
-              </View>
-            )}
-
-            {mode === 'register' && (
-              <TextInput
-                style={styles.input}
-                value={fullName}
-                onChangeText={setFullName}
-                placeholder="Full name (e.g. Aarav Mehta)"
-                placeholderTextColor={bhkColors.textSecondary}
+          {mode === 'forgot' ? (
+            <ScrollView style={{ maxHeight: 360 }}>
+              <ForgotPasswordForm
+                initialEmail={email}
+                onSuccess={() => {}}
+                onBackToLogin={() => {
+                  setMode('login');
+                  setError(null);
+                }}
               />
-            )}
+            </ScrollView>
+          ) : (
+            <>
+              <GoogleSignInButton
+                role={isOwner ? 'owner' : 'seeker'}
+                onSuccess={() => {}}
+                onError={(msg) => setError(msg)}
+              />
 
-            <TextInput
-              style={styles.input}
-              value={email}
-              onChangeText={setEmail}
-              placeholder="Email address"
-              autoCapitalize="none"
-              keyboardType="email-address"
-              placeholderTextColor={bhkColors.textSecondary}
-            />
-            <TextInput
-              style={styles.input}
-              value={password}
-              onChangeText={setPassword}
-              placeholder="Password (min 8 chars)"
-              secureTextEntry
-              placeholderTextColor={bhkColors.textSecondary}
-            />
+              <View style={styles.dividerRow}>
+                <View style={styles.dividerLine} />
+                <Text style={styles.dividerText}>or</Text>
+                <View style={styles.dividerLine} />
+              </View>
 
-            {mode === 'register' && (
-              <>
-                <View style={styles.ownerSwitchRow}>
-                  <Text style={styles.ownerSwitchLabel}>I want to list a flat (Owner)</Text>
-                  <Switch
-                    value={isOwner}
-                    onValueChange={setIsOwner}
-                    trackColor={{ true: bhkColors.primary }}
+              <View style={styles.segmented}>
+                <Pressable
+                  style={[styles.segBtn, mode === 'register' && styles.segBtnActive]}
+                  onPress={() => {
+                    setMode('register');
+                    setError(null);
+                  }}
+                >
+                  <Text style={[styles.segText, mode === 'register' && styles.segTextActive]}>
+                    Sign up
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={[styles.segBtn, mode === 'login' && styles.segBtnActive]}
+                  onPress={() => {
+                    setMode('login');
+                    setError(null);
+                  }}
+                >
+                  <Text style={[styles.segText, mode === 'login' && styles.segTextActive]}>
+                    Sign in
+                  </Text>
+                </Pressable>
+              </View>
+
+              <ScrollView style={{ maxHeight: 340 }} contentContainerStyle={{ gap: 8 }}>
+                {error && (
+                  <View style={styles.errorBanner}>
+                    <Text style={styles.errorText}>{error}</Text>
+                  </View>
+                )}
+
+                {mode === 'register' && (
+                  <TextInput
+                    style={styles.input}
+                    value={fullName}
+                    onChangeText={setFullName}
+                    placeholder="Full name (e.g. Aarav Mehta)"
+                    placeholderTextColor={bhkColors.textSecondary}
                   />
-                </View>
-                <Text style={styles.laterNote}>
-                  Add gender, habits, and phone number later in Profile.
-                </Text>
-              </>
-            )}
+                )}
 
-            <Pressable
-              style={[styles.primaryBtn, submitting && { opacity: 0.7 }]}
-              onPress={() => void handleSubmit()}
-              disabled={submitting}
-            >
-              <Text style={styles.primaryBtnText}>
-                {submitting
-                  ? 'Please wait...'
-                  : mode === 'register'
-                    ? 'Create account & enter'
-                    : 'Sign in'}
-              </Text>
-            </Pressable>
-          </ScrollView>
+                <TextInput
+                  style={styles.input}
+                  value={email}
+                  onChangeText={setEmail}
+                  placeholder="Email address"
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                  placeholderTextColor={bhkColors.textSecondary}
+                />
+                <TextInput
+                  style={styles.input}
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder="Password (min 8 chars)"
+                  secureTextEntry
+                  placeholderTextColor={bhkColors.textSecondary}
+                />
+
+                {mode === 'login' && (
+                  <Pressable
+                    onPress={() => {
+                      setMode('forgot');
+                      setError(null);
+                    }}
+                    style={{ alignSelf: 'flex-end' }}
+                  >
+                    <Text style={styles.forgotLink}>Forgot password?</Text>
+                  </Pressable>
+                )}
+
+                {mode === 'register' && (
+                  <>
+                    <View style={styles.ownerSwitchRow}>
+                      <Text style={styles.ownerSwitchLabel}>I want to list a flat (Owner)</Text>
+                      <Switch
+                        value={isOwner}
+                        onValueChange={setIsOwner}
+                        trackColor={{ true: bhkColors.primary }}
+                      />
+                    </View>
+                    <Text style={styles.laterNote}>
+                      Add gender, habits, and phone number later in Profile.
+                    </Text>
+                  </>
+                )}
+
+                <Pressable
+                  style={[styles.primaryBtn, submitting && { opacity: 0.7 }]}
+                  onPress={() => void handleSubmit()}
+                  disabled={submitting}
+                >
+                  <Text style={styles.primaryBtnText}>
+                    {submitting
+                      ? 'Please wait...'
+                      : mode === 'register'
+                        ? 'Create account & enter'
+                        : 'Sign in'}
+                  </Text>
+                </Pressable>
+              </ScrollView>
+            </>
+          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -249,6 +285,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   primaryBtnText: { color: bhkColors.onPrimary, fontWeight: '700', fontSize: 14 },
+  forgotLink: { color: bhkColors.primary, fontSize: 12.5, fontWeight: '600' },
   errorBanner: { backgroundColor: bhkColors.dangerBg, borderRadius: 6, padding: 8 },
   errorText: { color: bhkColors.dangerText, fontSize: 12 },
 });

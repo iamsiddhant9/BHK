@@ -2416,6 +2416,29 @@ select {
   color: var(--bhk-text-muted);
 }
 
+.bhk-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bhk-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bhk-primary);
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.bhk-link-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .bhk-modal-backdrop {
   position: fixed;
   inset: 0;

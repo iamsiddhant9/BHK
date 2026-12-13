@@ -205,6 +205,36 @@ class OTPVerifySerializer(serializers.Serializer):
     purpose = serializers.ChoiceField(choices=AuthOTP.Purpose.choices, default=AuthOTP.Purpose.LOGIN)
 
 
+class PasswordResetRequestSerializer(serializers.Serializer):
+    """Request a 6-digit password reset code via email."""
+
+    email = serializers.EmailField()
+
+    def validate_email(self, value: str) -> str:
+        return value.strip().lower()
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    """Verify a password reset OTP code and set a new password."""
+
+    email = serializers.EmailField()
+    code = serializers.CharField(min_length=6, max_length=6)
+    new_password = serializers.CharField(write_only=True, min_length=8)
+
+    def validate_email(self, value: str) -> str:
+        return value.strip().lower()
+
+    def validate_code(self, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned.isdigit() or len(cleaned) != 6:
+            raise serializers.ValidationError("Enter the 6-digit reset code.")
+        return cleaned
+
+    def validate_new_password(self, value: str) -> str:
+        validate_password(value)
+        return value
+
+
 class AccountAndProfileUpdateSerializer(serializers.Serializer):
     """Combined PATCH serializer for user phone_number and UserProfile fields."""
 

@@ -4,7 +4,6 @@ import json
 import logging
 import re
 import secrets
-import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -96,7 +95,7 @@ def create_otp_challenge(
     )
 
     if "@" in normalized_target:
-        ok, err = _dispatch_email_otp(normalized_target, raw_code)
+        ok, err = _dispatch_email_otp(normalized_target, raw_code, purpose=purpose)
         if not ok and raise_on_failure:
             otp.delete()
             raise RuntimeError(err or "Could not send verification email.")
@@ -107,17 +106,34 @@ def create_otp_challenge(
     return otp, raw_code
 
 
-def _dispatch_email_otp(target: str, raw_code: str) -> tuple[bool, str | None]:
+def _dispatch_email_otp(
+    target: str,
+    raw_code: str,
+    *,
+    purpose: str = AuthOTP.Purpose.LOGIN,
+) -> tuple[bool, str | None]:
     """Dispatch email OTP over HTTPS API (Resend) or Django EMAIL_BACKEND."""
-    subject = "Your findmeflats verification code"
-    text_body = (
-        f"Your findmeflats verification code is {raw_code}.\n"
-        f"It expires in {OTP_TTL_MINUTES} minutes."
-    )
+    if purpose == AuthOTP.Purpose.PASSWORD_RESET:
+        subject = "Reset your findmeflats password"
+        text_body = (
+            f"Use this 6-digit code to reset your findmeflats password: {raw_code}.\n"
+            f"It expires in {OTP_TTL_MINUTES} minutes. If you did not request this, you can ignore this email."
+        )
+        heading_text = "Reset your findmeflats. password"
+        lead_text = "Your 6-digit password reset code is:"
+    else:
+        subject = "Your findmeflats verification code"
+        text_body = (
+            f"Your findmeflats verification code is {raw_code}.\n"
+            f"It expires in {OTP_TTL_MINUTES} minutes."
+        )
+        heading_text = "findmeflats. verification code"
+        lead_text = "Your 6-digit verification code is:"
+
     html_body = (
         '<div style="font-family:sans-serif;background:#F7F1EB;padding:24px;border-radius:12px;">'
-        '<h2 style="color:#0F2442;margin:0 0 12px;">findmeflats. verification code</h2>'
-        '<p style="color:#252326;font-size:15px;">Your 6-digit verification code is:</p>'
+        f'<h2 style="color:#0F2442;margin:0 0 12px;">{heading_text}</h2>'
+        f'<p style="color:#252326;font-size:15px;">{lead_text}</p>'
         f'<p style="font-size:28px;font-weight:700;letter-spacing:4px;color:#E65A24;margin:12px 0;">{raw_code}</p>'
         f'<p style="color:#6F686B;font-size:13px;">This code expires in {OTP_TTL_MINUTES} minutes.</p>'
         "</div>"

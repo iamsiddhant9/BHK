@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import logoHorizontal from '../assets/logo-horizontal.png';
 import { useAuth } from '../context/AuthContext';
+import { ForgotPasswordForm } from './ForgotPasswordForm';
 import { GoogleSignInButton } from './GoogleSignInButton';
 
 export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
   const { isLoading, user, login, register } = useAuth();
 
-  const [mode, setMode] = useState<'login' | 'register'>('register');
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('register');
   const [isOwner, setIsOwner] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -54,116 +55,149 @@ export function AuthPromptModal({ ready = true }: { ready?: boolean }) {
         </div>
 
         <h2 id="auth-modal-title" style={{ margin: '0 0 4px', fontSize: 22 }}>
-          {mode === 'register' ? 'Sign up to enter findmeflats' : 'Sign in to findmeflats'}
+          {mode === 'register'
+            ? 'Sign up to enter findmeflats'
+            : mode === 'forgot'
+              ? 'Reset your password'
+              : 'Sign in to findmeflats'}
         </h2>
         <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
-          Create your account or sign in to explore Navi Mumbai flats, PGs, and flatmate matches.
+          {mode === 'forgot'
+            ? 'Enter your email address to receive a 6-digit reset code.'
+            : 'Create your account or sign in to explore Navi Mumbai flats, PGs, and flatmate matches.'}
         </p>
 
-        <GoogleSignInButton
-          role={isOwner ? 'owner' : 'seeker'}
-          onSuccess={() => {}}
-          onError={(msg) => setError(msg)}
-        />
-
-        <div className="bhk-auth-divider">
-          <span>or</span>
-        </div>
-
-        <div className="bhk-segmented">
-          <button
-            type="button"
-            className={`bhk-segmented-btn ${mode === 'register' ? 'active' : ''}`}
-            onClick={() => {
-              setMode('register');
-              setError(null);
-            }}
-          >
-            Sign up
-          </button>
-          <button
-            type="button"
-            className={`bhk-segmented-btn ${mode === 'login' ? 'active' : ''}`}
-            onClick={() => {
+        {mode === 'forgot' ? (
+          <ForgotPasswordForm
+            initialEmail={email}
+            onSuccess={() => {}}
+            onBackToLogin={() => {
               setMode('login');
               setError(null);
             }}
-          >
-            Sign in
-          </button>
-        </div>
-
-        {error && (
-          <div className="bhk-alert bhk-alert-error" role="alert">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="bhk-form">
-          {mode === 'register' && (
-            <label className="bhk-field">
-              <span className="bhk-label">Full name</span>
-              <input
-                type="text"
-                className="bhk-input"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g. Aarav Mehta"
-                required
-                minLength={2}
-              />
-            </label>
-          )}
-
-          <label className="bhk-field">
-            <span className="bhk-label">Email address</span>
-            <input
-              type="email"
-              className="bhk-input"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              required
+          />
+        ) : (
+          <>
+            <GoogleSignInButton
+              role={isOwner ? 'owner' : 'seeker'}
+              onSuccess={() => {}}
+              onError={(msg) => setError(msg)}
             />
-          </label>
 
-          <label className="bhk-field">
-            <span className="bhk-label">Password</span>
-            <input
-              type="password"
-              className="bhk-input"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 8 characters"
-              required
-              minLength={8}
-            />
-          </label>
+            <div className="bhk-auth-divider">
+              <span>or</span>
+            </div>
 
-          {mode === 'register' && (
-            <>
-              <label className="bhk-owner-check">
+            <div className="bhk-segmented">
+              <button
+                type="button"
+                className={`bhk-segmented-btn ${mode === 'register' ? 'active' : ''}`}
+                onClick={() => {
+                  setMode('register');
+                  setError(null);
+                }}
+              >
+                Sign up
+              </button>
+              <button
+                type="button"
+                className={`bhk-segmented-btn ${mode === 'login' ? 'active' : ''}`}
+                onClick={() => {
+                  setMode('login');
+                  setError(null);
+                }}
+              >
+                Sign in
+              </button>
+            </div>
+
+            {error && (
+              <div className="bhk-alert bhk-alert-error" role="alert">
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="bhk-form">
+              {mode === 'register' && (
+                <label className="bhk-field">
+                  <span className="bhk-label">Full name</span>
+                  <input
+                    type="text"
+                    className="bhk-input"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="e.g. Aarav Mehta"
+                    required
+                    minLength={2}
+                  />
+                </label>
+              )}
+
+              <label className="bhk-field">
+                <span className="bhk-label">Email address</span>
                 <input
-                  type="checkbox"
-                  checked={isOwner}
-                  onChange={(e) => setIsOwner(e.target.checked)}
+                  type="email"
+                  className="bhk-input"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  required
                 />
-                <span>I want to list my flat (Flat Owner account)</span>
               </label>
-              <p className="bhk-auth-later-note">
-                You can add gender, flatmate habits, and phone number later in Profile.
-              </p>
-            </>
-          )}
 
-          <button type="submit" className="bhk-btn-primary" disabled={submitting}>
-            {submitting
-              ? 'Please wait...'
-              : mode === 'register'
-                ? 'Create account & enter'
-                : 'Sign in'}
-          </button>
-        </form>
+              <label className="bhk-field">
+                <div className="bhk-label-row">
+                  <span className="bhk-label">Password</span>
+                  {mode === 'login' && (
+                    <button
+                      type="button"
+                      className="bhk-link-btn"
+                      onClick={() => {
+                        setMode('forgot');
+                        setError(null);
+                      }}
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="password"
+                  className="bhk-input"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimum 8 characters"
+                  required
+                  minLength={8}
+                />
+              </label>
+
+              {mode === 'register' && (
+                <>
+                  <label className="bhk-owner-check">
+                    <input
+                      type="checkbox"
+                      checked={isOwner}
+                      onChange={(e) => setIsOwner(e.target.checked)}
+                    />
+                    <span>I want to list my flat (Flat Owner account)</span>
+                  </label>
+                  <p className="bhk-auth-later-note">
+                    You can add gender, flatmate habits, and phone number later in Profile.
+                  </p>
+                </>
+              )}
+
+              <button type="submit" className="bhk-btn-primary" disabled={submitting}>
+                {submitting
+                  ? 'Please wait...'
+                  : mode === 'register'
+                    ? 'Create account & enter'
+                    : 'Sign in'}
+              </button>
+            </form>
+          </>
+        )}
       </div>
     </div>
   );

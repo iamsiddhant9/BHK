@@ -347,3 +347,39 @@ export async function verifyOtpChallenge(payload: {
   }
   return data;
 }
+
+export async function requestPasswordReset(
+  email: string
+): Promise<{ detail: string; dev_code?: string }> {
+  const response = await fetch(`${API_BASE_URL}/auth/password-reset/request/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ email: email.trim() }),
+  });
+  return parseJsonOrThrow<{ detail: string; dev_code?: string }>(
+    response,
+    'Could not send password reset code.'
+  );
+}
+
+export async function confirmPasswordReset(payload: {
+  email: string;
+  code: string;
+  new_password: string;
+}): Promise<AuthResponse & { detail: string }> {
+  const response = await fetch(`${API_BASE_URL}/auth/password-reset/confirm/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      email: payload.email.trim(),
+      code: payload.code.trim(),
+      new_password: payload.new_password,
+    }),
+  });
+  const data = await parseJsonOrThrow<AuthResponse & { detail: string }>(
+    response,
+    'Could not reset password.'
+  );
+  setStoredTokens(data.tokens);
+  return data;
+}
