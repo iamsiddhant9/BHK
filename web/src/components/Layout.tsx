@@ -50,6 +50,7 @@ export function Layout() {
 
   const navItems = [
     { to: '/', label: 'Home' },
+    { to: '/flats', label: 'Flats' },
     { to: '/matches', label: 'Flatmates' },
     ...(user?.role === 'owner' ? [{ to: '/owner', label: 'Owner' }] : []),
     ...(user?.role === 'admin' ? [{ to: '/admin', label: 'Admin' }] : []),

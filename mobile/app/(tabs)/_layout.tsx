@@ -41,8 +41,14 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="flats"
         options={{
-          href: null,
           title: 'Flats',
+          tabBarIcon: ({ focused }) => (
+            <Ionicons
+              name={focused ? 'business' : 'business-outline'}
+              size={21}
+              color={focused ? bhkColors.primary : bhkColors.textSecondary}
+            />
+          ),
         }}
       />
       <Tabs.Screen
