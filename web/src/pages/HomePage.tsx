@@ -1,3 +1,4 @@
+import { IndianRupee, ShieldCheck, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import bentoFlatmates from '../assets/bento-flatmates.jpg';
@@ -71,37 +72,37 @@ const SIH_BANNER_SLIDES = [
   {
     id: 'females',
     bgImage: bentoSeekers,
-    kicker: 'GENDER-SAFE & HABIT MATCHING',
+    kicker: 'FOR FEMALES · VERIFIED ROOMMATES',
     isMainHeadline: false,
-    headline: 'Females-only filter and\nhabit-scored roommates.',
+    headline: 'Flats for females and\nroommates you click with.',
     description:
-      'Filter verified female-only flats in one click and match on sleep schedule, food habits, and cleanliness.',
-    ctaLabel: 'Show For-Females Flats ↓',
+      'Filter verified For-Females listings across Kharghar, Nerul, and Vashi and connect with roommates matching your routine.',
+    ctaLabel: 'See For-Females Flats ↓',
     ctaAction: 'females-only' as const,
-    cardTitle: 'Safe Roommate Matching',
-    cardSubtitle: 'Built for students & professionals',
+    cardTitle: 'Sector 13, Kharghar · 1 BHK',
+    cardSubtitle: 'Aanya Height · Available from 1 Jan',
     cardRows: [
-      { label: 'Gender filter', value: 'For Females filter' },
-      { label: 'Lifestyle habits', value: 'Sleep, food & clean score' },
-      { label: 'Squad shortlists', value: 'Group flat hunting' },
+      { label: 'Monthly rent', value: '₹12,000 / person' },
+      { label: 'Preference', value: 'For Females (1 spot)' },
+      { label: 'Call & enquire', value: '+91 96992 01559' },
     ],
   },
   {
     id: 'ai-chat',
     bgImage: bentoFlatmates,
-    kicker: 'AI FLAT HUNTER & DIRECT ENQUIRY',
+    kicker: 'SMART SEARCH & DIRECT CALLS',
     isMainHeadline: false,
-    headline: 'Search in plain English.\nMessage owners directly.',
+    headline: 'Search in plain words.\nCall or message directly.',
     description:
-      'Ask AI Flat Hunter by college, metro, or budget and chat with verified property contacts right inside the app.',
-    ctaLabel: 'Try AI Flat Hunter ↓',
+      'Type your locality, budget, or college and reach out to verified property contacts right inside the app.',
+    ctaLabel: 'Try Smart Search ↓',
     ctaAction: 'ai-sample' as const,
-    cardTitle: 'Example AI Search Prompt',
-    cardSubtitle: '"1 BHK near Belpada Kharghar for females"',
+    cardTitle: 'Belpada, Kharghar · 1 BHK',
+    cardSubtitle: '2 Hall Vacancies · Ready to move',
     cardRows: [
-      { label: 'Locality & metro', value: 'Auto-detected' },
-      { label: 'Budget & BHK', value: 'Ranked deterministically' },
-      { label: 'Direct chat', value: 'Real-time WebSocket' },
+      { label: 'Hall rent share', value: '₹6,000 / person' },
+      { label: 'Preference', value: 'For Females' },
+      { label: 'Tour media', value: 'Video walkthrough' },
     ],
   },
 ];
@@ -535,10 +536,10 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
           {intent === 'flatmates' && (
             <div className="bhk-ref-intent-body">
               <div>
-                <strong>Gender-safe, habit-scored flatmate matching</strong>
+                <strong>Find compatible flatmates across Navi Mumbai</strong>
                 <p>
-                  Compare sleep schedule, cleanliness, dietary habits, and budget across verified
-                  Navi Mumbai seekers.
+                  Compare sleep schedule, cleanliness, food habits, and monthly budget with
+                  verified seekers.
                 </p>
               </div>
               <div className="bhk-ref-intent-ctas">
@@ -580,9 +581,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
         <div className="bhk-promise-pillars">
           <div className="bhk-promise-pillar">
             <div className="bhk-promise-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.1">
-                <path d="M6 4h12M6 9h12M6 14l7 6M6 9a5 5 0 0 1 0 10h2" />
-              </svg>
+              <IndianRupee size={21} strokeWidth={2.2} />
             </div>
             <div className="bhk-promise-text">
               <span>Pricing</span>
@@ -592,10 +591,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
 
           <div className="bhk-promise-pillar">
             <div className="bhk-promise-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.1">
-                <path d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z" />
-                <path d="M9 12l2 2 4-4" />
-              </svg>
+              <ShieldCheck size={21} strokeWidth={2.2} />
             </div>
             <div className="bhk-promise-text">
               <span>Trust</span>
@@ -605,12 +601,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
 
           <div className="bhk-promise-pillar">
             <div className="bhk-promise-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.1">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="3.5" />
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a3.5 3.5 0 0 1 0 6.75" />
-              </svg>
+              <Users size={21} strokeWidth={2.2} />
             </div>
             <div className="bhk-promise-text">
               <span>Matching</span>

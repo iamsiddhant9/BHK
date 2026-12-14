@@ -53,30 +53,30 @@ const SIH_BANNER_SLIDES = [
   {
     id: 'females',
     bgImage: require('../../assets/bento-seekers.jpg'),
-    kicker: 'GENDER-SAFE & HABIT MATCHING',
+    kicker: 'FOR FEMALES · VERIFIED ROOMMATES',
     isMainHeadline: false,
-    headline: 'Females-only filter and\nhabit-scored roommates.',
+    headline: 'Flats for females and\nroommates you click with.',
     description:
-      'Filter verified female-only flats in one tap and match on sleep schedule, food habits, and cleanliness.',
-    ctaLabel: 'View Females-Only Flats →',
+      'Filter For-Females listings in one tap and connect with roommates matching your routine and budget.',
+    ctaLabel: 'See For-Females Flats →',
     ctaRoute: '/flats' as const,
     ctaParams: { preferred_gender: 'female' },
-    cardTitle: 'Safe Roommate Matching',
-    cardMeta: 'For Females filter · Sleep, food & cleanliness match',
+    cardTitle: 'Sector 13, Kharghar · 1 BHK',
+    cardMeta: 'Aanya Height · ₹12,000/person · For Females',
   },
   {
     id: 'ai-chat',
     bgImage: require('../../assets/bento-flatmates.jpg'),
-    kicker: 'AI FLAT HUNTER & DIRECT ENQUIRY',
+    kicker: 'SMART SEARCH & DIRECT CALLS',
     isMainHeadline: false,
-    headline: 'Search in plain English.\nMessage owners directly.',
+    headline: 'Search in plain words.\nCall or message directly.',
     description:
-      'Ask AI Flat Hunter by college, metro, or budget and chat with verified property contacts in-app.',
-    ctaLabel: 'Try AI Flat Hunter →',
+      'Type your locality, budget, or college and reach verified property contacts right inside the app.',
+    ctaLabel: 'Try Smart Search →',
     ctaRoute: '/flats' as const,
     ctaParams: { ai: '1', q: 'Flat in Kharghar for females' },
-    cardTitle: 'AI Search & Direct Chat',
-    cardMeta: 'Natural language search · Group shortlist · Live chat',
+    cardTitle: 'Belpada, Kharghar · 1 BHK',
+    cardMeta: '2 Hall Vacancies · ₹6,000/person · For Females',
   },
 ];
 
@@ -479,14 +479,23 @@ export default function HomeScreen() {
           <Text style={styles.promiseEyebrow}>◆ THE FINDMEFLATS PROMISE ◆</Text>
           <View style={styles.promisePillarsRow}>
             <View style={styles.promisePillar}>
+              <View style={styles.promiseIconBox}>
+                <Ionicons name="cash-outline" size={16} color={bhkColors.primary} />
+              </View>
               <Text style={styles.promisePillarSub}>Pricing</Text>
               <Text style={styles.promisePillarTitle}>No hidden charges</Text>
             </View>
             <View style={styles.promisePillar}>
+              <View style={styles.promiseIconBox}>
+                <Ionicons name="shield-checkmark-outline" size={16} color={bhkColors.primary} />
+              </View>
               <Text style={styles.promisePillarSub}>Trust</Text>
               <Text style={styles.promisePillarTitle}>Verified listers</Text>
             </View>
             <View style={styles.promisePillar}>
+              <View style={styles.promiseIconBox}>
+                <Ionicons name="people-outline" size={16} color={bhkColors.primary} />
+              </View>
               <Text style={styles.promisePillarSub}>Matching</Text>
               <Text style={styles.promisePillarTitle}>Flatmates who fit</Text>
             </View>
@@ -988,7 +997,18 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(15,36,66,0.08)',
   },
-  promisePillar: { flex: 1, gap: 1 },
+  promisePillar: { flex: 1, gap: 2 },
+  promiseIconBox: {
+    width: 30,
+    height: 30,
+    borderRadius: 9,
+    backgroundColor: '#FFF1EB',
+    borderWidth: 1,
+    borderColor: 'rgba(230, 90, 36, 0.25)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 2,
+  },
   promisePillarSub: { fontSize: 10, fontWeight: '600', color: bhkColors.primary },
   promisePillarTitle: { fontSize: 11.5, fontWeight: '800', color: bhkColors.textPrimary },
   bentoGrid: {
