@@ -10,16 +10,9 @@ import {
   formatINR,
   type PropertyItem,
 } from '../../src/api/properties';
-import {
-  isIntroFinished,
-  subscribeIntroFinished,
-} from '../../src/components/BrandIntroOverlay';
 import { BudgetSlider } from '../../src/components/BudgetSlider';
 import { useAuth } from '../../src/context/AuthContext';
 import { bhkColors } from '../../src/theme/tokens';
-
-const HERO_HEADLINE = 'Find your space.\nFeel your place.';
-let heroTypedOnce = false;
 
 type HomeIntent = 'flats' | 'flatmates' | 'owner';
 
@@ -44,19 +37,13 @@ export default function HomeScreen() {
   const [femalesOnly, setFemalesOnly] = useState(false);
   const [maxBudget, setMaxBudget] = useState<number | null>(null);
   const [featured, setFeatured] = useState<PropertyItem[]>([]);
-  const [introReady, setIntroReady] = useState(isIntroFinished);
-  const [typedHeadline, setTypedHeadline] = useState(heroTypedOnce ? HERO_HEADLINE : '');
-  const [isTyping, setIsTyping] = useState(false);
-
   const kenScale = useRef(new Animated.Value(1)).current;
-  const floatA = useRef(new Animated.Value(0)).current;
-  const floatB = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const kenLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(kenScale, {
-          toValue: 1.12,
+          toValue: 1.08,
           duration: 12000,
           easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
@@ -69,68 +56,9 @@ export default function HomeScreen() {
         }),
       ])
     );
-    const loopA = Animated.loop(
-      Animated.sequence([
-        Animated.timing(floatA, {
-          toValue: -7,
-          duration: 2800,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(floatA, {
-          toValue: 0,
-          duration: 2800,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    const loopB = Animated.loop(
-      Animated.sequence([
-        Animated.timing(floatB, {
-          toValue: 7,
-          duration: 3200,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(floatB, {
-          toValue: 0,
-          duration: 3200,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ])
-    );
     kenLoop.start();
-    loopA.start();
-    loopB.start();
-    return () => {
-      kenLoop.stop();
-      loopA.stop();
-      loopB.stop();
-    };
-  }, [kenScale, floatA, floatB]);
-
-  useEffect(() => {
-    if (introReady) return;
-    return subscribeIntroFinished(() => setIntroReady(true));
-  }, [introReady]);
-
-  useEffect(() => {
-    if (!introReady || heroTypedOnce) return;
-    setIsTyping(true);
-    let idx = 0;
-    const timer = setInterval(() => {
-      idx += 1;
-      setTypedHeadline(HERO_HEADLINE.slice(0, idx));
-      if (idx >= HERO_HEADLINE.length) {
-        clearInterval(timer);
-        heroTypedOnce = true;
-        setIsTyping(false);
-      }
-    }, 38);
-    return () => clearInterval(timer);
-  }, [introReady]);
+    return () => kenLoop.stop();
+  }, [kenScale]);
 
   useEffect(() => {
     fetchProperties()
@@ -198,46 +126,13 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* 1. Ken Burns Horizon + Floating Photo Stack Hero */}
+        {/* 1. Pure Navi Mumbai Skyline Hero */}
         <View style={styles.heroStage}>
           <Animated.Image
             source={require('../../assets/navi-mumbai-hero.jpg')}
             style={[styles.heroBgImg, { transform: [{ scale: kenScale }] }]}
+            resizeMode="cover"
           />
-          <View style={styles.heroScrim} />
-          <View style={styles.heroContent}>
-            <View style={styles.heroPill}>
-              <View style={styles.heroPillDot} />
-              <Text style={styles.heroPillText}>NAVI MUMBAI</Text>
-            </View>
-            <Text style={styles.heroTitle}>
-              {typedHeadline}
-              {isTyping ? <Text style={{ color: bhkColors.primary }}>|</Text> : null}
-            </Text>
-            <Text style={styles.heroDesc}>
-              Flats, PGs, and flatmates across Kharghar, Nerul, Seawoods &amp; Vashi.
-            </Text>
-
-            <View style={styles.heroCollageRow}>
-              <Animated.View style={[styles.heroFloatCard, { transform: [{ translateY: floatA }, { rotate: '-2deg' }] }]}>
-                <Image source={require('../../assets/hero-living.jpg')} style={styles.heroFloatImg} />
-                <Text style={styles.heroFloatLabel}>Sunlit Homes</Text>
-              </Animated.View>
-              <Animated.View style={[styles.heroFloatCard, { transform: [{ translateY: floatB }, { rotate: '2deg' }] }]}>
-                <Image source={require('../../assets/bento-flatmates.jpg')} style={styles.heroFloatImg} />
-                <Text style={styles.heroFloatLabel}>Flatmates</Text>
-              </Animated.View>
-            </View>
-
-            <View style={styles.heroBtnRow}>
-              <Pressable style={styles.heroPrimaryBtn} onPress={() => router.push('/flats')}>
-                <Text style={styles.heroPrimaryBtnText}>Browse Flats →</Text>
-              </Pressable>
-              <Pressable style={styles.heroGhostBtn} onPress={() => router.push('/(tabs)/matches')}>
-                <Text style={styles.heroGhostBtnText}>Find Flatmates</Text>
-              </Pressable>
-            </View>
-          </View>
         </View>
 
         <View style={styles.searchCard}>
@@ -617,132 +512,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heroStage: {
-    borderRadius: 18,
+    height: 210,
+    borderRadius: 16,
     overflow: 'hidden',
-    position: 'relative',
     backgroundColor: '#0F2442',
     borderWidth: 1,
     borderColor: bhkColors.border,
   },
   heroBgImg: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
     width: '100%',
     height: '100%',
-  },
-  heroScrim: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(11, 27, 51, 0.78)',
-  },
-  heroContent: {
-    padding: 18,
-    gap: 10,
-  },
-  heroPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-    backgroundColor: 'rgba(230, 90, 36, 0.24)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 160, 120, 0.45)',
-  },
-  heroPillDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#FF6E36',
-  },
-  heroPillText: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1,
-    color: '#FFC2A8',
-  },
-  heroTitle: {
-    minHeight: 62,
-    fontSize: 28,
-    lineHeight: 31,
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  heroDesc: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: 'rgba(255,255,255,0.88)',
-  },
-  heroCollageRow: {
-    flexDirection: 'row',
-    gap: 12,
-    marginTop: 4,
-  },
-  heroFloatCard: {
-    flex: 1,
-    height: 92,
-    borderRadius: 12,
-    padding: 3,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  heroFloatImg: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 9,
-  },
-  heroFloatLabel: {
-    position: 'absolute',
-    left: 7,
-    bottom: 7,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 999,
-    backgroundColor: 'rgba(15,36,66,0.85)',
-    color: '#FFFFFF',
-    fontSize: 9.5,
-    fontWeight: '700',
-    overflow: 'hidden',
-  },
-  heroBtnRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 4,
-  },
-  heroPrimaryBtn: {
-    flex: 1,
-    backgroundColor: bhkColors.primary,
-    borderRadius: 10,
-    paddingVertical: 11,
-    alignItems: 'center',
-  },
-  heroPrimaryBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  heroGhostBtn: {
-    flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.38)',
-    borderRadius: 10,
-    paddingVertical: 11,
-    alignItems: 'center',
-  },
-  heroGhostBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '700',
   },
   searchCard: {
     marginTop: 14,

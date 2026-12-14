@@ -1,5 +1,5 @@
 import { IndianRupee, ShieldCheck, Users } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import bentoFlatmates from '../assets/bento-flatmates.jpg';
 import bentoSeekers from '../assets/bento-seekers.jpg';
@@ -29,9 +29,7 @@ const NEIGHBOURHOODS = [
   { slug: 'juinagar', name: 'Juinagar', hint: 'Quiet Sectors', image: juinagarImg },
 ];
 
-const HERO_HEADLINE = 'Find your space.\nFeel your place.';
-const HERO_TYPED_STORAGE_KEY = 'bhk_hero_typed';
-const HERO_BACKDROPS = [naviMumbaiHero, heroLiving, khargharImg];
+const NAVI_MUMBAI_SKYLINE_ALT = 'Navi Mumbai Palm Beach Road skyline';
 
 function scrollToFlatsSection(): void {
   const target = document.getElementById('all-flats');
@@ -45,48 +43,6 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [typedHeadline, setTypedHeadline] = useState<string>(() => {
-    try {
-      if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(HERO_TYPED_STORAGE_KEY) === '1') {
-        return HERO_HEADLINE;
-      }
-      if (
-        typeof window !== 'undefined' &&
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ) {
-        return HERO_HEADLINE;
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-    return '';
-  });
-  const [isTyping, setIsTyping] = useState(false);
-
-  useEffect(() => {
-    if (!introReady) return;
-    if (typedHeadline === HERO_HEADLINE) return;
-
-    setIsTyping(true);
-    let idx = 0;
-    const timer = window.setInterval(() => {
-      idx += 1;
-      setTypedHeadline(HERO_HEADLINE.slice(0, idx));
-      if (idx >= HERO_HEADLINE.length) {
-        window.clearInterval(timer);
-        setIsTyping(false);
-        try {
-          sessionStorage.setItem(HERO_TYPED_STORAGE_KEY, '1');
-        } catch {
-          // Ignore storage restrictions
-        }
-      }
-    }, 38);
-
-    return () => window.clearInterval(timer);
-  }, [introReady]);
-
   const [intent, setIntent] = useState<HeroIntent>('flats');
   const [locality, setLocality] = useState(searchParams.get('locality') || '');
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
@@ -96,44 +52,6 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
   );
   const [femalesOnly, setFemalesOnly] = useState(searchParams.get('preferred_gender') === 'female');
   const [maxRent, setMaxRent] = useState(searchParams.get('max_rent') || '');
-  const [backdropIdx, setBackdropIdx] = useState(0);
-  const heroStageRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
-    const timer = window.setInterval(() => {
-      setBackdropIdx((prev) => (prev + 1) % HERO_BACKDROPS.length);
-    }, 6500);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const handleHeroPointerMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = heroStageRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-    el.style.setProperty('--hx', `${(nx * 100).toFixed(1)}%`);
-    el.style.setProperty('--hy', `${(ny * 100).toFixed(1)}%`);
-    el.style.setProperty('--px', ((nx - 0.5) * 2).toFixed(3));
-    el.style.setProperty('--py', ((ny - 0.5) * 2).toFixed(3));
-  };
-
-  const resetHeroPointer = () => {
-    const el = heroStageRef.current;
-    if (!el) return;
-    el.style.setProperty('--hx', '70%');
-    el.style.setProperty('--hy', '40%');
-    el.style.setProperty('--px', '0');
-    el.style.setProperty('--py', '0');
-  };
 
   const ownerTarget = user?.role === 'owner' || user?.role === 'admin' ? '/owner' : '/auth';
 
@@ -198,81 +116,17 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
 
   return (
     <div className="bhk-landing">
-      {/* 1. Ken Burns Horizon + 3D Floating Photo Collage Hero + Search Card */}
-      <section className="bhk-ref-hero-wrap">
-        <div
-          ref={heroStageRef}
-          className="bhk-hero-stage"
-          onMouseMove={handleHeroPointerMove}
-          onMouseLeave={resetHeroPointer}
-        >
-          {HERO_BACKDROPS.map((imgSrc, idx) => (
-            <div
-              key={idx}
-              className={`bhk-hero-backdrop-layer ${idx === backdropIdx ? 'is-visible' : ''}`}
-              aria-hidden="true"
-            >
-              <img src={imgSrc} alt="" className="bhk-hero-backdrop-img" />
-            </div>
-          ))}
-          <div className="bhk-hero-scrim" aria-hidden="true" />
-          <div className="bhk-hero-orb bhk-hero-orb-orange" aria-hidden="true" />
-          <div className="bhk-hero-orb bhk-hero-orb-navy" aria-hidden="true" />
-          <div className="bhk-hero-spotlight" aria-hidden="true" />
-
-          <div className="bhk-hero-inner">
-            <div className="bhk-hero-copy">
-              <span className="bhk-hero-pill">
-                <span className="bhk-hero-pill-dot" aria-hidden="true" />
-                Navi Mumbai
-              </span>
-              <h1 className="bhk-hero-title">
-                {typedHeadline.split('\n').map((line, lIdx, arr) => (
-                  <span key={lIdx}>
-                    {line}
-                    {lIdx < arr.length - 1 && <br />}
-                  </span>
-                ))}
-                {isTyping && <span className="bhk-type-caret" aria-hidden="true" />}
-              </h1>
-              <p className="bhk-hero-desc">
-                Flats, PGs, and flatmates across Kharghar, Nerul, Seawoods &amp; Vashi.
-              </p>
-              <div className="bhk-hero-actions">
-                <button
-                  type="button"
-                  className="bhk-hero-primary-btn"
-                  onClick={scrollToFlatsSection}
-                >
-                  Browse Flats ↓
-                </button>
-                <Link to="/matches" className="bhk-hero-ghost-btn">
-                  Find Flatmates →
-                </Link>
-              </div>
-            </div>
-
-            <div className="bhk-hero-collage" aria-hidden="true">
-              <div className="bhk-float-wrap bhk-float-wrap-main">
-                <div className="bhk-float-card bhk-float-card-a">
-                  <img src={naviMumbaiHero} alt="" className="bhk-float-img" />
-                  <span className="bhk-float-tag">Palm Beach Road</span>
-                </div>
-              </div>
-              <div className="bhk-float-wrap bhk-float-wrap-left">
-                <div className="bhk-float-card bhk-float-card-b">
-                  <img src={heroLiving} alt="" className="bhk-float-img" />
-                  <span className="bhk-float-tag">Sunlit Homes</span>
-                </div>
-              </div>
-              <div className="bhk-float-wrap bhk-float-wrap-top">
-                <div className="bhk-float-card bhk-float-card-c">
-                  <img src={bentoFlatmates} alt="" className="bhk-float-img" />
-                  <span className="bhk-float-tag">Kharghar · Nerul</span>
-                </div>
-              </div>
-            </div>
-          </div>
+      {/* 1. Pure Navi Mumbai Skyline Hero + Clean Search Card */}
+      <section className="bhk-ref-hero-wrap" data-ready={introReady ? '1' : '0'}>
+        <div className="bhk-hero-stage">
+          <img
+            src={naviMumbaiHero}
+            alt={NAVI_MUMBAI_SKYLINE_ALT}
+            className="bhk-hero-backdrop-img"
+            loading="eager"
+            decoding="sync"
+            fetchPriority="high"
+          />
         </div>
 
         <div className="bhk-ref-search-card">
