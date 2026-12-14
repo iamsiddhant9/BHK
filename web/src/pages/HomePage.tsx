@@ -4,6 +4,7 @@ import bentoFlatmates from '../assets/bento-flatmates.jpg';
 import bentoSeekers from '../assets/bento-seekers.jpg';
 import heroBedroom from '../assets/hero-bedroom.jpg';
 import heroLiving from '../assets/hero-living.jpg';
+import naviMumbaiHero from '../assets/navi-mumbai-hero-2k.webp';
 import belapurImg from '../assets/localities/cbd-belapur.jpg';
 import juinagarImg from '../assets/localities/juinagar.jpg';
 import khargharImg from '../assets/localities/kharghar.jpg';
@@ -33,7 +34,7 @@ const HERO_TYPED_STORAGE_KEY = 'bhk_hero_typed';
 const SIH_BANNER_SLIDES = [
   {
     id: 'launch',
-    theme: 'navy' as const,
+    bgImage: naviMumbaiHero,
     kicker: 'NAVI MUMBAI HOUSING · VERIFIED LISTINGS',
     isMainHeadline: true,
     headline: HERO_HEADLINE,
@@ -51,7 +52,7 @@ const SIH_BANNER_SLIDES = [
   },
   {
     id: 'calculator',
-    theme: 'light' as const,
+    bgImage: heroLiving,
     kicker: 'TRANSPARENT RENTAL CALCULATOR',
     isMainHeadline: false,
     headline: 'Know your true monthly\nand move-in cost upfront.',
@@ -69,7 +70,7 @@ const SIH_BANNER_SLIDES = [
   },
   {
     id: 'females',
-    theme: 'orange' as const,
+    bgImage: bentoSeekers,
     kicker: 'GENDER-SAFE & HABIT MATCHING',
     isMainHeadline: false,
     headline: 'Females-only filter and\nhabit-scored roommates.',
@@ -80,14 +81,14 @@ const SIH_BANNER_SLIDES = [
     cardTitle: 'Safe Roommate Matching',
     cardSubtitle: 'Built for students & professionals',
     cardRows: [
-      { label: 'Gender filter', value: 'Females-only option' },
+      { label: 'Gender filter', value: 'For Females filter' },
       { label: 'Lifestyle habits', value: 'Sleep, food & clean score' },
       { label: 'Squad shortlists', value: 'Group flat hunting' },
     ],
   },
   {
     id: 'ai-chat',
-    theme: 'navy' as const,
+    bgImage: bentoFlatmates,
     kicker: 'AI FLAT HUNTER & DIRECT ENQUIRY',
     isMainHeadline: false,
     headline: 'Search in plain English.\nMessage owners directly.',
@@ -280,8 +281,15 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                   role="group"
                   aria-roledescription="slide"
                   aria-label={`Slide ${idx + 1} of ${SIH_BANNER_SLIDES.length}`}
-                  className={`bhk-sih-slide bhk-sih-theme-${slide.theme} ${isActive ? 'is-active' : ''}`}
+                  className={`bhk-sih-slide ${isActive ? 'is-active' : ''}`}
                 >
+                  <img
+                    src={slide.bgImage}
+                    alt=""
+                    aria-hidden="true"
+                    className="bhk-sih-bg-img"
+                  />
+                  <div className="bhk-sih-scrim" />
                   <div className="bhk-sih-slide-inner">
                     <div className="bhk-sih-copy">
                       <span className="bhk-sih-kicker">{slide.kicker}</span>
@@ -305,6 +313,9 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                         >
                           {slide.ctaLabel}
                         </button>
+                        <Link to="/matches" className="bhk-sih-ghost-btn">
+                          Find Flatmates →
+                        </Link>
                       </div>
                     </div>
 
@@ -562,7 +573,9 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
 
       {/* 2. The FindMeFlats Promise & Aesthetic Bento Showcase */}
       <section className="bhk-promise-showcase" aria-label="What findmeflats provides">
-        <div className="bhk-promise-eyebrow">◆ THE FINDMEFLATS PROMISE ◆</div>
+        <div className="bhk-promise-eyebrow">
+          <span>◆</span> THE FINDMEFLATS PROMISE <span>◆</span>
+        </div>
 
         <div className="bhk-promise-pillars">
           <div className="bhk-promise-pillar">
@@ -686,7 +699,14 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
             <button
               type="button"
               className="bhk-bento-card bhk-bento-card-wide"
-              style={{ height: 80, padding: 0, display: 'flex', alignItems: 'center' }}
+              style={{
+                height: 80,
+                padding: 0,
+                display: 'flex',
+                alignItems: 'center',
+                background: 'linear-gradient(125deg, #0f2442 0%, #17345e 100%)',
+                borderColor: '#0f2442',
+              }}
               onClick={() => handleSlideCta('females-only')}
             >
               <div
@@ -700,10 +720,10 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                 }}
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <strong style={{ fontSize: 16, color: '#0f2442' }}>
+                  <strong style={{ fontSize: 16, color: '#ffffff' }}>
                     For Females · Quick Safety Filter
                   </strong>
-                  <span style={{ fontSize: 13, color: '#4a5b75' }}>
+                  <span style={{ fontSize: 13, color: 'rgba(255, 255, 255, 0.8)' }}>
                     Jump straight to verified female-preferred homes
                   </span>
                 </div>

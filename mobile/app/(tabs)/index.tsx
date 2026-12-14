@@ -24,7 +24,7 @@ let heroTypedOnce = false;
 const SIH_BANNER_SLIDES = [
   {
     id: 'launch',
-    theme: 'navy' as const,
+    bgImage: require('../../assets/navi-mumbai-hero.jpg'),
     kicker: 'NAVI MUMBAI HOUSING · VERIFIED LISTINGS',
     isMainHeadline: true,
     headline: HERO_HEADLINE,
@@ -38,7 +38,7 @@ const SIH_BANNER_SLIDES = [
   },
   {
     id: 'calculator',
-    theme: 'light' as const,
+    bgImage: require('../../assets/hero-living.jpg'),
     kicker: 'TRANSPARENT RENTAL CALCULATOR',
     isMainHeadline: false,
     headline: 'Know your true monthly\nand move-in cost upfront.',
@@ -52,7 +52,7 @@ const SIH_BANNER_SLIDES = [
   },
   {
     id: 'females',
-    theme: 'orange' as const,
+    bgImage: require('../../assets/bento-seekers.jpg'),
     kicker: 'GENDER-SAFE & HABIT MATCHING',
     isMainHeadline: false,
     headline: 'Females-only filter and\nhabit-scored roommates.',
@@ -62,11 +62,11 @@ const SIH_BANNER_SLIDES = [
     ctaRoute: '/flats' as const,
     ctaParams: { preferred_gender: 'female' },
     cardTitle: 'Safe Roommate Matching',
-    cardMeta: 'Females-only filter · Sleep, food & cleanliness match',
+    cardMeta: 'For Females filter · Sleep, food & cleanliness match',
   },
   {
     id: 'ai-chat',
-    theme: 'navy' as const,
+    bgImage: require('../../assets/bento-flatmates.jpg'),
     kicker: 'AI FLAT HUNTER & DIRECT ENQUIRY',
     isMainHeadline: false,
     headline: 'Search in plain English.\nMessage owners directly.',
@@ -240,97 +240,54 @@ export default function HomeScreen() {
             }}
           >
             {SIH_BANNER_SLIDES.map((slide) => {
-              const isLight = slide.theme === 'light';
-              const isOrange = slide.theme === 'orange';
               const headlineText = slide.isMainHeadline ? typedHeadline : slide.headline;
               return (
                 <View
                   key={slide.id}
                   style={[
                     styles.sihSlide,
-                    isLight
-                      ? styles.sihSlideLight
-                      : isOrange
-                        ? styles.sihSlideOrange
-                        : styles.sihSlideNavy,
+                    styles.sihSlideNavy,
                     sliderWidth ? { width: sliderWidth } : null,
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.sihKicker,
-                      isLight
-                        ? { color: bhkColors.primary }
-                        : isOrange
-                          ? { color: 'rgba(255,255,255,0.92)' }
-                          : { color: '#FF9C73' },
-                    ]}
-                  >
-                    {slide.kicker}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.sihTitle,
-                      isLight ? { color: '#0F2442' } : { color: '#FFFFFF' },
-                    ]}
-                  >
-                    {headlineText}
-                    {slide.isMainHeadline && isTyping ? (
-                      <Text style={{ color: bhkColors.primary }}>|</Text>
-                    ) : null}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.sihDesc,
-                      isLight
-                        ? { color: bhkColors.textSecondary }
-                        : { color: 'rgba(255,255,255,0.9)' },
-                    ]}
-                  >
-                    {slide.description}
-                  </Text>
+                  <Image source={slide.bgImage} style={styles.sihBgImg} />
+                  <View style={styles.sihScrim} />
+                  <View style={styles.sihContent}>
+                    <View style={styles.sihKickerPill}>
+                      <Text style={styles.sihKicker}>{slide.kicker}</Text>
+                    </View>
+                    <Text style={[styles.sihTitle, { color: '#FFFFFF' }]}>
+                      {headlineText}
+                      {slide.isMainHeadline && isTyping ? (
+                        <Text style={{ color: bhkColors.primary }}>|</Text>
+                      ) : null}
+                    </Text>
+                    <Text style={[styles.sihDesc, { color: 'rgba(255,255,255,0.9)' }]}>
+                      {slide.description}
+                    </Text>
 
-                  <View
-                    style={[
-                      styles.sihBoard,
-                      isLight ? styles.sihBoardDark : styles.sihBoardLight,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.sihBoardTitle,
-                        isLight ? { color: '#FFFFFF' } : { color: '#0F2442' },
-                      ]}
+                    <View style={[styles.sihBoard, styles.sihBoardLight]}>
+                      <Text style={[styles.sihBoardTitle, { color: '#0F2442' }]}>
+                        {slide.cardTitle}
+                      </Text>
+                      <Text style={[styles.sihBoardMeta, { color: bhkColors.textSecondary }]}>
+                        {slide.cardMeta}
+                      </Text>
+                    </View>
+
+                    <Pressable
+                      style={styles.sihCtaBtn}
+                      onPress={() =>
+                        router.push(
+                          slide.ctaParams
+                            ? { pathname: slide.ctaRoute, params: slide.ctaParams }
+                            : slide.ctaRoute
+                        )
+                      }
                     >
-                      {slide.cardTitle}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.sihBoardMeta,
-                        isLight
-                          ? { color: 'rgba(255,255,255,0.82)' }
-                          : { color: bhkColors.textSecondary },
-                      ]}
-                    >
-                      {slide.cardMeta}
-                    </Text>
+                      <Text style={styles.sihCtaText}>{slide.ctaLabel}</Text>
+                    </Pressable>
                   </View>
-
-                  <Pressable
-                    style={[
-                      styles.sihCtaBtn,
-                      isOrange ? { backgroundColor: '#0F2442' } : null,
-                    ]}
-                    onPress={() =>
-                      router.push(
-                        slide.ctaParams
-                          ? { pathname: slide.ctaRoute, params: slide.ctaParams }
-                          : slide.ctaRoute
-                      )
-                    }
-                  >
-                    <Text style={styles.sihCtaText}>{slide.ctaLabel}</Text>
-                  </Pressable>
                 </View>
               );
             })}
@@ -725,26 +682,49 @@ const styles = StyleSheet.create({
     borderColor: bhkColors.border,
   },
   sihSlide: {
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  sihBgImg: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    height: '100%',
+  },
+  sihScrim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(15, 36, 66, 0.78)',
+  },
+  sihContent: {
     paddingHorizontal: 18,
     paddingTop: 20,
     paddingBottom: 42,
     gap: 10,
   },
+  sihKickerPill: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: 'rgba(230, 90, 36, 0.24)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 156, 115, 0.45)',
+  },
   sihSlideNavy: {
     backgroundColor: '#0F2442',
   },
-  sihSlideLight: {
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 4,
-    borderTopColor: bhkColors.primary,
-  },
-  sihSlideOrange: {
-    backgroundColor: '#E65A24',
-  },
   sihKicker: {
-    fontSize: 10.5,
+    fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.7,
+    color: '#FFB08F',
   },
   sihTitle: {
     minHeight: 62,
@@ -984,9 +964,11 @@ const styles = StyleSheet.create({
   },
   promiseShowcase: {
     marginTop: 22,
-    backgroundColor: '#FCF6EE',
+    backgroundColor: '#F5F7FA',
     borderWidth: 1,
-    borderColor: '#EFE3D5',
+    borderColor: bhkColors.border,
+    borderTopWidth: 4,
+    borderTopColor: bhkColors.textPrimary,
     borderRadius: 18,
     padding: 14,
     gap: 12,
@@ -996,7 +978,7 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     fontWeight: '800',
     letterSpacing: 1.4,
-    color: '#8F3B22',
+    color: bhkColors.textPrimary,
   },
   promisePillarsRow: {
     flexDirection: 'row',
@@ -1007,7 +989,7 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(15,36,66,0.08)',
   },
   promisePillar: { flex: 1, gap: 1 },
-  promisePillarSub: { fontSize: 10, fontWeight: '600', color: bhkColors.textSecondary },
+  promisePillarSub: { fontSize: 10, fontWeight: '600', color: bhkColors.primary },
   promisePillarTitle: { fontSize: 11.5, fontWeight: '800', color: bhkColors.textPrimary },
   bentoGrid: {
     flexDirection: 'row',
@@ -1021,7 +1003,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#EDE3D7',
+    borderColor: bhkColors.border,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -1098,15 +1080,15 @@ const styles = StyleSheet.create({
   localityHint: { fontSize: 11, color: bhkColors.textSecondary },
   bottomBanner: {
     marginTop: 32,
-    backgroundColor: '#FAF7F2',
+    backgroundColor: '#0F2442',
     borderWidth: 1,
-    borderColor: '#E6DFD5',
+    borderColor: '#0F2442',
     borderRadius: 16,
     padding: 20,
     gap: 8,
   },
-  bottomBannerTitle: { fontSize: 18, fontWeight: '700', color: bhkColors.textPrimary },
-  bottomBannerSub: { fontSize: 12, lineHeight: 18, color: bhkColors.textSecondary },
+  bottomBannerTitle: { fontSize: 18, fontWeight: '700', color: '#FFFFFF' },
+  bottomBannerSub: { fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.84)' },
   bottomBannerBtn: {
     marginTop: 6,
     alignSelf: 'flex-start',
