@@ -1,5 +1,5 @@
 import { IndianRupee, ShieldCheck, Users } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import bentoFlatmates from '../assets/bento-flatmates.jpg';
 import bentoSeekers from '../assets/bento-seekers.jpg';
@@ -31,81 +31,7 @@ const NEIGHBOURHOODS = [
 
 const HERO_HEADLINE = 'Find your space.\nFeel your place.';
 const HERO_TYPED_STORAGE_KEY = 'bhk_hero_typed';
-
-const SIH_BANNER_SLIDES = [
-  {
-    id: 'launch',
-    bgImage: naviMumbaiHero,
-    kicker: 'NAVI MUMBAI HOUSING · VERIFIED LISTINGS',
-    isMainHeadline: true,
-    headline: HERO_HEADLINE,
-    description:
-      'Verified flats, PGs, and shared apartments across Kharghar, Seawoods, Nerul, and Vashi with real room videos.',
-    ctaLabel: 'Browse Verified Flats ↓',
-    ctaAction: 'scroll-flats' as const,
-    cardTitle: 'Verified Listing Spotlight',
-    cardSubtitle: 'Sector 3, Kharghar · 2 BHK',
-    cardRows: [
-      { label: 'Rent per person', value: '₹8,000 / mo' },
-      { label: 'Roommates', value: 'For Females (2 spots)' },
-      { label: 'Tour media', value: '8 Photos + Video tour' },
-    ],
-  },
-  {
-    id: 'calculator',
-    bgImage: heroLiving,
-    kicker: 'TRANSPARENT RENTAL CALCULATOR',
-    isMainHeadline: false,
-    headline: 'Know your true monthly\nand move-in cost upfront.',
-    description:
-      'Rent, security deposit, brokerage, Wi-Fi, and electricity split transparently per flatmate before visiting.',
-    ctaLabel: 'Explore Homes With Cost Split ↓',
-    ctaAction: 'scroll-flats' as const,
-    cardTitle: 'Per-Person Move-In Ledger',
-    cardSubtitle: 'Divided automatically by flatmates',
-    cardRows: [
-      { label: 'Monthly rent share', value: 'Calculated live' },
-      { label: 'Deposit & brokerage', value: 'Split per person' },
-      { label: 'Wi-Fi & electricity', value: 'Estimated upfront' },
-    ],
-  },
-  {
-    id: 'females',
-    bgImage: bentoSeekers,
-    kicker: 'FOR FEMALES · VERIFIED ROOMMATES',
-    isMainHeadline: false,
-    headline: 'Flats for females and\nroommates you click with.',
-    description:
-      'Filter verified For-Females listings across Kharghar, Nerul, and Vashi and connect with roommates matching your routine.',
-    ctaLabel: 'See For-Females Flats ↓',
-    ctaAction: 'females-only' as const,
-    cardTitle: 'Sector 13, Kharghar · 1 BHK',
-    cardSubtitle: 'Aanya Height · Available from 1 Jan',
-    cardRows: [
-      { label: 'Monthly rent', value: '₹12,000 / person' },
-      { label: 'Preference', value: 'For Females (1 spot)' },
-      { label: 'Call & enquire', value: '+91 96992 01559' },
-    ],
-  },
-  {
-    id: 'ai-chat',
-    bgImage: bentoFlatmates,
-    kicker: 'SMART SEARCH & DIRECT CALLS',
-    isMainHeadline: false,
-    headline: 'Search in plain words.\nCall or message directly.',
-    description:
-      'Type your locality, budget, or college and reach out to verified property contacts right inside the app.',
-    ctaLabel: 'Try Smart Search ↓',
-    ctaAction: 'ai-sample' as const,
-    cardTitle: 'Belpada, Kharghar · 1 BHK',
-    cardSubtitle: '2 Hall Vacancies · Ready to move',
-    cardRows: [
-      { label: 'Hall rent share', value: '₹6,000 / person' },
-      { label: 'Preference', value: 'For Females' },
-      { label: 'Tour media', value: 'Video walkthrough' },
-    ],
-  },
-];
+const HERO_BACKDROPS = [naviMumbaiHero, heroLiving, khargharImg];
 
 function scrollToFlatsSection(): void {
   const target = document.getElementById('all-flats');
@@ -170,11 +96,10 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
   );
   const [femalesOnly, setFemalesOnly] = useState(searchParams.get('preferred_gender') === 'female');
   const [maxRent, setMaxRent] = useState(searchParams.get('max_rent') || '');
-  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
-  const [heroPaused, setHeroPaused] = useState(false);
+  const [backdropIdx, setBackdropIdx] = useState(0);
+  const heroStageRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (heroPaused) return;
     if (
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
@@ -183,15 +108,31 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
       return;
     }
     const timer = window.setInterval(() => {
-      setActiveSlideIdx((prev) => (prev + 1) % SIH_BANNER_SLIDES.length);
-    }, 5000);
+      setBackdropIdx((prev) => (prev + 1) % HERO_BACKDROPS.length);
+    }, 6500);
     return () => window.clearInterval(timer);
-  }, [heroPaused]);
+  }, []);
 
-  const stepSlide = (delta: number) => {
-    setActiveSlideIdx(
-      (prev) => (prev + delta + SIH_BANNER_SLIDES.length) % SIH_BANNER_SLIDES.length
-    );
+  const handleHeroPointerMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = heroStageRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    el.style.setProperty('--hx', `${(nx * 100).toFixed(1)}%`);
+    el.style.setProperty('--hy', `${(ny * 100).toFixed(1)}%`);
+    el.style.setProperty('--px', ((nx - 0.5) * 2).toFixed(3));
+    el.style.setProperty('--py', ((ny - 0.5) * 2).toFixed(3));
+  };
+
+  const resetHeroPointer = () => {
+    const el = heroStageRef.current;
+    if (!el) return;
+    el.style.setProperty('--hx', '70%');
+    el.style.setProperty('--hy', '40%');
+    el.style.setProperty('--px', '0');
+    el.style.setProperty('--py', '0');
   };
 
   const ownerTarget = user?.role === 'owner' || user?.role === 'admin' ? '/owner' : '/auth';
@@ -257,118 +198,80 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
 
   return (
     <div className="bhk-landing">
-      {/* 1. SIH-Style Full-Width Banner Carousel + Clean Search Card */}
+      {/* 1. Ken Burns Horizon + 3D Floating Photo Collage Hero + Search Card */}
       <section className="bhk-ref-hero-wrap">
         <div
-          className="bhk-sih-carousel"
-          role="region"
-          aria-roledescription="carousel"
-          aria-label="findmeflats highlights"
-          onMouseEnter={() => setHeroPaused(true)}
-          onMouseLeave={() => setHeroPaused(false)}
-          onFocusCapture={() => setHeroPaused(true)}
-          onBlurCapture={() => setHeroPaused(false)}
+          ref={heroStageRef}
+          className="bhk-hero-stage"
+          onMouseMove={handleHeroPointerMove}
+          onMouseLeave={resetHeroPointer}
         >
-          <div
-            className="bhk-sih-track"
-            style={{ transform: `translateX(-${activeSlideIdx * 100}%)` }}
-          >
-            {SIH_BANNER_SLIDES.map((slide, idx) => {
-              const isActive = idx === activeSlideIdx;
-              const headlineText = slide.isMainHeadline ? typedHeadline : slide.headline;
-              return (
-                <article
-                  key={slide.id}
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label={`Slide ${idx + 1} of ${SIH_BANNER_SLIDES.length}`}
-                  className={`bhk-sih-slide ${isActive ? 'is-active' : ''}`}
+          {HERO_BACKDROPS.map((imgSrc, idx) => (
+            <div
+              key={idx}
+              className={`bhk-hero-backdrop-layer ${idx === backdropIdx ? 'is-visible' : ''}`}
+              aria-hidden="true"
+            >
+              <img src={imgSrc} alt="" className="bhk-hero-backdrop-img" />
+            </div>
+          ))}
+          <div className="bhk-hero-scrim" aria-hidden="true" />
+          <div className="bhk-hero-orb bhk-hero-orb-orange" aria-hidden="true" />
+          <div className="bhk-hero-orb bhk-hero-orb-navy" aria-hidden="true" />
+          <div className="bhk-hero-spotlight" aria-hidden="true" />
+
+          <div className="bhk-hero-inner">
+            <div className="bhk-hero-copy">
+              <span className="bhk-hero-pill">
+                <span className="bhk-hero-pill-dot" aria-hidden="true" />
+                Navi Mumbai
+              </span>
+              <h1 className="bhk-hero-title">
+                {typedHeadline.split('\n').map((line, lIdx, arr) => (
+                  <span key={lIdx}>
+                    {line}
+                    {lIdx < arr.length - 1 && <br />}
+                  </span>
+                ))}
+                {isTyping && <span className="bhk-type-caret" aria-hidden="true" />}
+              </h1>
+              <p className="bhk-hero-desc">
+                Flats, PGs, and flatmates across Kharghar, Nerul, Seawoods &amp; Vashi.
+              </p>
+              <div className="bhk-hero-actions">
+                <button
+                  type="button"
+                  className="bhk-hero-primary-btn"
+                  onClick={scrollToFlatsSection}
                 >
-                  <img
-                    src={slide.bgImage}
-                    alt=""
-                    aria-hidden="true"
-                    className="bhk-sih-bg-img"
-                  />
-                  <div className="bhk-sih-scrim" />
-                  <div className="bhk-sih-slide-inner">
-                    <div className="bhk-sih-copy">
-                      <span className="bhk-sih-kicker">{slide.kicker}</span>
-                      <h1 className="bhk-sih-title">
-                        {headlineText.split('\n').map((line, lIdx, arr) => (
-                          <span key={lIdx}>
-                            {line}
-                            {lIdx < arr.length - 1 && <br />}
-                          </span>
-                        ))}
-                        {slide.isMainHeadline && isTyping && (
-                          <span className="bhk-type-caret" aria-hidden="true" />
-                        )}
-                      </h1>
-                      <p className="bhk-sih-desc">{slide.description}</p>
-                      <div className="bhk-sih-cta-row">
-                        <button
-                          type="button"
-                          className="bhk-sih-cta-btn"
-                          onClick={() => handleSlideCta(slide.ctaAction)}
-                        >
-                          {slide.ctaLabel}
-                        </button>
-                        <Link to="/matches" className="bhk-sih-ghost-btn">
-                          Find Flatmates →
-                        </Link>
-                      </div>
-                    </div>
+                  Browse Flats ↓
+                </button>
+                <Link to="/matches" className="bhk-hero-ghost-btn">
+                  Find Flatmates →
+                </Link>
+              </div>
+            </div>
 
-                    <div className="bhk-sih-board">
-                      <div className="bhk-sih-board-head">
-                        <strong>{slide.cardTitle}</strong>
-                        <span>{slide.cardSubtitle}</span>
-                      </div>
-                      <div className="bhk-sih-board-rows">
-                        {slide.cardRows.map((row) => (
-                          <div key={row.label} className="bhk-sih-board-row">
-                            <span>{row.label}</span>
-                            <strong>{row.value}</strong>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            className="bhk-sih-arrow bhk-sih-arrow-left"
-            aria-label="Previous slide"
-            onClick={() => stepSlide(-1)}
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            className="bhk-sih-arrow bhk-sih-arrow-right"
-            aria-label="Next slide"
-            onClick={() => stepSlide(1)}
-          >
-            ›
-          </button>
-
-          <div className="bhk-sih-dots" role="tablist" aria-label="Choose banner slide">
-            {SIH_BANNER_SLIDES.map((slide, idx) => (
-              <button
-                key={slide.id}
-                type="button"
-                role="tab"
-                aria-selected={idx === activeSlideIdx}
-                aria-label={`Slide ${idx + 1}: ${slide.kicker}`}
-                className={`bhk-sih-dot ${idx === activeSlideIdx ? 'active' : ''}`}
-                onClick={() => setActiveSlideIdx(idx)}
-              />
-            ))}
+            <div className="bhk-hero-collage" aria-hidden="true">
+              <div className="bhk-float-wrap bhk-float-wrap-main">
+                <div className="bhk-float-card bhk-float-card-a">
+                  <img src={naviMumbaiHero} alt="" className="bhk-float-img" />
+                  <span className="bhk-float-tag">Palm Beach Road</span>
+                </div>
+              </div>
+              <div className="bhk-float-wrap bhk-float-wrap-left">
+                <div className="bhk-float-card bhk-float-card-b">
+                  <img src={heroLiving} alt="" className="bhk-float-img" />
+                  <span className="bhk-float-tag">Sunlit Homes</span>
+                </div>
+              </div>
+              <div className="bhk-float-wrap bhk-float-wrap-top">
+                <div className="bhk-float-card bhk-float-card-c">
+                  <img src={bentoFlatmates} alt="" className="bhk-float-img" />
+                  <span className="bhk-float-tag">Kharghar · Nerul</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 

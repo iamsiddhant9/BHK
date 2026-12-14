@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   fetchProperties,
@@ -20,65 +20,6 @@ import { bhkColors } from '../../src/theme/tokens';
 
 const HERO_HEADLINE = 'Find your space.\nFeel your place.';
 let heroTypedOnce = false;
-
-const SIH_BANNER_SLIDES = [
-  {
-    id: 'launch',
-    bgImage: require('../../assets/navi-mumbai-hero.jpg'),
-    kicker: 'NAVI MUMBAI HOUSING · VERIFIED LISTINGS',
-    isMainHeadline: true,
-    headline: HERO_HEADLINE,
-    description:
-      'Verified flats, PGs, and shared apartments across Kharghar, Seawoods, Nerul, and Vashi with real room videos.',
-    ctaLabel: 'Explore Verified Flats →',
-    ctaRoute: '/flats' as const,
-    ctaParams: undefined,
-    cardTitle: 'Verified Listing Spotlight',
-    cardMeta: 'Sector 3, Kharghar · 2 BHK · ₹8,000/person',
-  },
-  {
-    id: 'calculator',
-    bgImage: require('../../assets/hero-living.jpg'),
-    kicker: 'TRANSPARENT RENTAL CALCULATOR',
-    isMainHeadline: false,
-    headline: 'Know your true monthly\nand move-in cost upfront.',
-    description:
-      'Rent, security deposit, brokerage, Wi-Fi, and electricity split transparently per flatmate before visiting.',
-    ctaLabel: 'Compare Flat Costs →',
-    ctaRoute: '/flats' as const,
-    ctaParams: undefined,
-    cardTitle: 'Per-Person Move-In Ledger',
-    cardMeta: 'Rent share · Deposit share · Utilities split upfront',
-  },
-  {
-    id: 'females',
-    bgImage: require('../../assets/bento-seekers.jpg'),
-    kicker: 'FOR FEMALES · VERIFIED ROOMMATES',
-    isMainHeadline: false,
-    headline: 'Flats for females and\nroommates you click with.',
-    description:
-      'Filter For-Females listings in one tap and connect with roommates matching your routine and budget.',
-    ctaLabel: 'See For-Females Flats →',
-    ctaRoute: '/flats' as const,
-    ctaParams: { preferred_gender: 'female' },
-    cardTitle: 'Sector 13, Kharghar · 1 BHK',
-    cardMeta: 'Aanya Height · ₹12,000/person · For Females',
-  },
-  {
-    id: 'ai-chat',
-    bgImage: require('../../assets/bento-flatmates.jpg'),
-    kicker: 'SMART SEARCH & DIRECT CALLS',
-    isMainHeadline: false,
-    headline: 'Search in plain words.\nCall or message directly.',
-    description:
-      'Type your locality, budget, or college and reach verified property contacts right inside the app.',
-    ctaLabel: 'Try Smart Search →',
-    ctaRoute: '/flats' as const,
-    ctaParams: { ai: '1', q: 'Flat in Kharghar for females' },
-    cardTitle: 'Belpada, Kharghar · 1 BHK',
-    cardMeta: '2 Hall Vacancies · ₹6,000/person · For Females',
-  },
-];
 
 type HomeIntent = 'flats' | 'flatmates' | 'owner';
 
@@ -106,29 +47,69 @@ export default function HomeScreen() {
   const [introReady, setIntroReady] = useState(isIntroFinished);
   const [typedHeadline, setTypedHeadline] = useState(heroTypedOnce ? HERO_HEADLINE : '');
   const [isTyping, setIsTyping] = useState(false);
-  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
-  const [sliderWidth, setSliderWidth] = useState(0);
-  const sliderRef = useRef<ComponentRef<typeof ScrollView>>(null);
+
+  const kenScale = useRef(new Animated.Value(1)).current;
+  const floatA = useRef(new Animated.Value(0)).current;
+  const floatB = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveSlideIdx((prev) => {
-        const next = (prev + 1) % SIH_BANNER_SLIDES.length;
-        if (sliderWidth > 0) {
-          sliderRef.current?.scrollTo({ x: next * sliderWidth, animated: true });
-        }
-        return next;
-      });
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [sliderWidth]);
-
-  const selectSlide = (idx: number) => {
-    setActiveSlideIdx(idx);
-    if (sliderWidth > 0) {
-      sliderRef.current?.scrollTo({ x: idx * sliderWidth, animated: true });
-    }
-  };
+    const kenLoop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(kenScale, {
+          toValue: 1.12,
+          duration: 12000,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(kenScale, {
+          toValue: 1,
+          duration: 12000,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    const loopA = Animated.loop(
+      Animated.sequence([
+        Animated.timing(floatA, {
+          toValue: -7,
+          duration: 2800,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(floatA, {
+          toValue: 0,
+          duration: 2800,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    const loopB = Animated.loop(
+      Animated.sequence([
+        Animated.timing(floatB, {
+          toValue: 7,
+          duration: 3200,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(floatB, {
+          toValue: 0,
+          duration: 3200,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    kenLoop.start();
+    loopA.start();
+    loopB.start();
+    return () => {
+      kenLoop.stop();
+      loopA.stop();
+      loopB.stop();
+    };
+  }, [kenScale, floatA, floatB]);
 
   useEffect(() => {
     if (introReady) return;
@@ -217,94 +198,45 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* 1. SIH-Style Full-Width Banner Carousel + Clean Search Card */}
-        <View
-          style={styles.sihCarousel}
-          onLayout={(e) => {
-            const w = Math.floor(e.nativeEvent.layout.width);
-            if (w > 0 && w !== sliderWidth) setSliderWidth(w);
-          }}
-        >
-          <ScrollView
-            ref={sliderRef}
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={(e) => {
-              if (sliderWidth > 0) {
-                const next = Math.round(e.nativeEvent.contentOffset.x / sliderWidth);
-                if (next >= 0 && next < SIH_BANNER_SLIDES.length) {
-                  setActiveSlideIdx(next);
-                }
-              }
-            }}
-          >
-            {SIH_BANNER_SLIDES.map((slide) => {
-              const headlineText = slide.isMainHeadline ? typedHeadline : slide.headline;
-              return (
-                <View
-                  key={slide.id}
-                  style={[
-                    styles.sihSlide,
-                    styles.sihSlideNavy,
-                    sliderWidth ? { width: sliderWidth } : null,
-                  ]}
-                >
-                  <Image source={slide.bgImage} style={styles.sihBgImg} />
-                  <View style={styles.sihScrim} />
-                  <View style={styles.sihContent}>
-                    <View style={styles.sihKickerPill}>
-                      <Text style={styles.sihKicker}>{slide.kicker}</Text>
-                    </View>
-                    <Text style={[styles.sihTitle, { color: '#FFFFFF' }]}>
-                      {headlineText}
-                      {slide.isMainHeadline && isTyping ? (
-                        <Text style={{ color: bhkColors.primary }}>|</Text>
-                      ) : null}
-                    </Text>
-                    <Text style={[styles.sihDesc, { color: 'rgba(255,255,255,0.9)' }]}>
-                      {slide.description}
-                    </Text>
+        {/* 1. Ken Burns Horizon + Floating Photo Stack Hero */}
+        <View style={styles.heroStage}>
+          <Animated.Image
+            source={require('../../assets/navi-mumbai-hero.jpg')}
+            style={[styles.heroBgImg, { transform: [{ scale: kenScale }] }]}
+          />
+          <View style={styles.heroScrim} />
+          <View style={styles.heroContent}>
+            <View style={styles.heroPill}>
+              <View style={styles.heroPillDot} />
+              <Text style={styles.heroPillText}>NAVI MUMBAI</Text>
+            </View>
+            <Text style={styles.heroTitle}>
+              {typedHeadline}
+              {isTyping ? <Text style={{ color: bhkColors.primary }}>|</Text> : null}
+            </Text>
+            <Text style={styles.heroDesc}>
+              Flats, PGs, and flatmates across Kharghar, Nerul, Seawoods &amp; Vashi.
+            </Text>
 
-                    <View style={[styles.sihBoard, styles.sihBoardLight]}>
-                      <Text style={[styles.sihBoardTitle, { color: '#0F2442' }]}>
-                        {slide.cardTitle}
-                      </Text>
-                      <Text style={[styles.sihBoardMeta, { color: bhkColors.textSecondary }]}>
-                        {slide.cardMeta}
-                      </Text>
-                    </View>
+            <View style={styles.heroCollageRow}>
+              <Animated.View style={[styles.heroFloatCard, { transform: [{ translateY: floatA }, { rotate: '-2deg' }] }]}>
+                <Image source={require('../../assets/hero-living.jpg')} style={styles.heroFloatImg} />
+                <Text style={styles.heroFloatLabel}>Sunlit Homes</Text>
+              </Animated.View>
+              <Animated.View style={[styles.heroFloatCard, { transform: [{ translateY: floatB }, { rotate: '2deg' }] }]}>
+                <Image source={require('../../assets/bento-flatmates.jpg')} style={styles.heroFloatImg} />
+                <Text style={styles.heroFloatLabel}>Flatmates</Text>
+              </Animated.View>
+            </View>
 
-                    <Pressable
-                      style={styles.sihCtaBtn}
-                      onPress={() =>
-                        router.push(
-                          slide.ctaParams
-                            ? { pathname: slide.ctaRoute, params: slide.ctaParams }
-                            : slide.ctaRoute
-                        )
-                      }
-                    >
-                      <Text style={styles.sihCtaText}>{slide.ctaLabel}</Text>
-                    </Pressable>
-                  </View>
-                </View>
-              );
-            })}
-          </ScrollView>
-
-          <View style={styles.sihDots}>
-            {SIH_BANNER_SLIDES.map((slide, idx) => {
-              const selected = idx === activeSlideIdx;
-              return (
-                <Pressable
-                  key={slide.id}
-                  onPress={() => selectSlide(idx)}
-                  style={[styles.sihDot, selected && styles.sihDotActive]}
-                  accessibilityLabel={`Slide ${idx + 1}`}
-                />
-              );
-            })}
+            <View style={styles.heroBtnRow}>
+              <Pressable style={styles.heroPrimaryBtn} onPress={() => router.push('/flats')}>
+                <Text style={styles.heroPrimaryBtnText}>Browse Flats →</Text>
+              </Pressable>
+              <Pressable style={styles.heroGhostBtn} onPress={() => router.push('/(tabs)/matches')}>
+                <Text style={styles.heroGhostBtnText}>Find Flatmates</Text>
+              </Pressable>
+            </View>
           </View>
         </View>
 
@@ -684,17 +616,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sihCarousel: {
-    borderRadius: 16,
+  heroStage: {
+    borderRadius: 18,
     overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#0F2442',
     borderWidth: 1,
     borderColor: bhkColors.border,
   },
-  sihSlide: {
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  sihBgImg: {
+  heroBgImg: {
     position: 'absolute',
     top: 0,
     left: 0,
@@ -703,102 +633,116 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  sihScrim: {
+  heroScrim: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(15, 36, 66, 0.78)',
+    backgroundColor: 'rgba(11, 27, 51, 0.78)',
   },
-  sihContent: {
-    paddingHorizontal: 18,
-    paddingTop: 20,
-    paddingBottom: 42,
+  heroContent: {
+    padding: 18,
     gap: 10,
   },
-  sihKickerPill: {
+  heroPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     alignSelf: 'flex-start',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
     backgroundColor: 'rgba(230, 90, 36, 0.24)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 156, 115, 0.45)',
+    borderColor: 'rgba(255, 160, 120, 0.45)',
   },
-  sihSlideNavy: {
-    backgroundColor: '#0F2442',
+  heroPillDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#FF6E36',
   },
-  sihKicker: {
+  heroPillText: {
     fontSize: 10,
     fontWeight: '800',
-    letterSpacing: 0.7,
-    color: '#FFB08F',
+    letterSpacing: 1,
+    color: '#FFC2A8',
   },
-  sihTitle: {
+  heroTitle: {
     minHeight: 62,
-    fontSize: 24,
-    lineHeight: 29,
+    fontSize: 28,
+    lineHeight: 31,
     fontWeight: '800',
+    color: '#FFFFFF',
   },
-  sihDesc: {
+  heroDesc: {
     fontSize: 13,
     lineHeight: 18,
+    color: 'rgba(255,255,255,0.88)',
   },
-  sihBoard: {
+  heroCollageRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 4,
+  },
+  heroFloatCard: {
+    flex: 1,
+    height: 92,
+    borderRadius: 12,
+    padding: 3,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  heroFloatImg: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 9,
+  },
+  heroFloatLabel: {
+    position: 'absolute',
+    left: 7,
+    bottom: 7,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 999,
+    backgroundColor: 'rgba(15,36,66,0.85)',
+    color: '#FFFFFF',
+    fontSize: 9.5,
+    fontWeight: '700',
+    overflow: 'hidden',
+  },
+  heroBtnRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 4,
+  },
+  heroPrimaryBtn: {
+    flex: 1,
+    backgroundColor: bhkColors.primary,
     borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    gap: 3,
-    marginTop: 2,
+    paddingVertical: 11,
+    alignItems: 'center',
   },
-  sihBoardLight: {
-    backgroundColor: '#FFFFFF',
-  },
-  sihBoardDark: {
-    backgroundColor: '#0F2442',
-  },
-  sihBoardTitle: {
+  heroPrimaryBtnText: {
+    color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '700',
   },
-  sihBoardMeta: {
-    fontSize: 11.5,
-  },
-  sihCtaBtn: {
-    alignSelf: 'flex-start',
-    marginTop: 2,
-    backgroundColor: bhkColors.primary,
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  sihCtaText: {
-    color: '#FFFFFF',
-    fontSize: 12.5,
-    fontWeight: '700',
-  },
-  sihDots: {
-    position: 'absolute',
-    bottom: 12,
-    alignSelf: 'center',
-    flexDirection: 'row',
+  heroGhostBtn: {
+    flex: 1,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.38)',
+    borderRadius: 10,
+    paddingVertical: 11,
     alignItems: 'center',
-    gap: 7,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: 'rgba(15, 24, 38, 0.35)',
   },
-  sihDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255, 255, 255, 0.55)',
-  },
-  sihDotActive: {
-    width: 22,
-    backgroundColor: bhkColors.primary,
+  heroGhostBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '700',
   },
   searchCard: {
     marginTop: 14,
