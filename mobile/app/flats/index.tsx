@@ -53,6 +53,8 @@ export default function FlatsListScreen() {
   const [maxRent, setMaxRent] = useState(params.max_rent || '');
   const [showFilters, setShowFilters] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
+  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
+  const [selectedMapId, setSelectedMapId] = useState<string>('');
 
   const [localities, setLocalities] = useState<Locality[]>([]);
   const [items, setItems] = useState<(PropertyItem | AIRecommendedProperty)[]>([]);
@@ -163,6 +165,14 @@ export default function FlatsListScreen() {
                 ]}
               >
                 Females only
+              </Text>
+            </Pressable>
+            <Pressable
+              style={[styles.refinePill, viewMode === 'map' && styles.chipSelected]}
+              onPress={() => setViewMode((v) => (v === 'list' ? 'map' : 'list'))}
+            >
+              <Text style={[styles.refinePillText, viewMode === 'map' && styles.chipTextSelected]}>
+                {viewMode === 'map' ? 'List view' : 'Map view'}
               </Text>
             </Pressable>
             {user && (
@@ -336,6 +346,147 @@ export default function FlatsListScreen() {
               </Pressable>
             )}
           </View>
+        ) : viewMode === 'map' ? (
+          (() => {
+            const validItems = items.filter(
+              (p) => Number.isFinite(p.latitude) && Number.isFinite(p.longitude)
+            );
+            const selectedMapItem =
+              validItems.find((p) => p.id === selectedMapId) || validItems[0] || items[0];
+            const lats = validItems.map((p) => p.latitude);
+            const lons = validItems.map((p) => p.longitude);
+            const minLat = Math.min(...lats, 19.01);
+            const maxLat = Math.max(...lats, 19.085);
+            const minLon = Math.min(...lons, 72.99);
+            const maxLon = Math.max(...lons, 73.08);
+            const latSpan = Math.max(maxLat - minLat, 0.02);
+            const lonSpan = Math.max(maxLon - minLon, 0.02);
+
+            return (
+              <View style={styles.card}>
+                <View style={{ padding: 14, gap: 12 }}>
+                  <View style={styles.headerRow}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.cardTitle}>Navi Mumbai Map View</Text>
+                      <Text style={styles.cardSub}>
+                        Tap any pin to preview rent and open directions in Google Maps
+                      </Text>
+                    </View>
+                    {selectedMapItem && (
+                      <Pressable
+                        style={styles.refinePill}
+                        onPress={() => {
+                          const q = encodeURIComponent(
+                            `${selectedMapItem.latitude},${selectedMapItem.longitude} (${selectedMapItem.title})`
+                          );
+                          void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${q}`);
+                        }}
+                      >
+                        <Text style={styles.refinePillText}>Google Maps ↗</Text>
+                      </Pressable>
+                    )}
+                  </View>
+
+                  <View
+                    style={{
+                      height: 240,
+                      borderRadius: 12,
+                      borderWidth: 1,
+                      borderColor: bhkColors.border,
+                      backgroundColor: bhkColors.surfaceMuted,
+                      position: 'relative',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {validItems.map((prop) => {
+                      const leftPct = 14 + ((prop.longitude - minLon) / lonSpan) * 72;
+                      const topPct = 14 + (1 - (prop.latitude - minLat) / latSpan) * 72;
+                      const active = selectedMapItem?.id === prop.id;
+                      return (
+                        <Pressable
+                          key={prop.id}
+                          onPress={() => setSelectedMapId(prop.id)}
+                          style={{
+                            position: 'absolute',
+                            left: `${leftPct}%`,
+                            top: `${topPct}%`,
+                            transform: [{ translateX: -46 }, { translateY: -14 }],
+                            backgroundColor: active ? bhkColors.primary : bhkColors.surface,
+                            borderColor: active ? bhkColors.primary : bhkColors.textPrimary,
+                            borderWidth: 1.5,
+                            borderRadius: 6,
+                            paddingHorizontal: 8,
+                            paddingVertical: 4,
+                            zIndex: active ? 5 : 2,
+                          }}
+                        >
+                          <Text
+                            style={{
+                              fontSize: 11,
+                              fontWeight: '700',
+                              color: active ? bhkColors.onPrimary : bhkColors.textPrimary,
+                            }}
+                          >
+                            {formatINR(prop.cost_summary.monthly_rent_share)} · {prop.locality.name}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+
+                  {selectedMapItem && (
+                    <View
+                      style={{
+                        backgroundColor: bhkColors.surfaceCard,
+                        borderRadius: 10,
+                        borderWidth: 1,
+                        borderColor: bhkColors.border,
+                        padding: 12,
+                        gap: 8,
+                      }}
+                    >
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <Text style={[styles.cardTitle, { flex: 1 }]}>{selectedMapItem.title}</Text>
+                        {(selectedMapItem.preferred_gender === 'female' ||
+                          selectedMapItem.preferred_gender === 'male') && (
+                          <View style={styles.genderPill}>
+                            <Text style={styles.genderPillText}>
+                              {selectedMapItem.preferred_gender === 'female'
+                                ? 'For Females'
+                                : 'For Males'}
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+                      <Text style={styles.cardSub}>
+                        {formatBhkLabel(selectedMapItem.bhk_type)} · {selectedMapItem.locality.name} ·{' '}
+                        {formatINR(selectedMapItem.cost_summary.monthly_rent_share)}/person
+                      </Text>
+                      <View style={styles.btnRow}>
+                        <Pressable
+                          style={styles.outlineBtn}
+                          onPress={() => {
+                            const q = encodeURIComponent(
+                              `${selectedMapItem.latitude},${selectedMapItem.longitude} (${selectedMapItem.title})`
+                            );
+                            void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${q}`);
+                          }}
+                        >
+                          <Text style={styles.outlineBtnText}>Directions ↗</Text>
+                        </Pressable>
+                        <Pressable
+                          style={styles.primaryBtn}
+                          onPress={() => router.push(`/flats/${selectedMapItem.id}`)}
+                        >
+                          <Text style={styles.primaryBtnText}>View listing →</Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                  )}
+                </View>
+              </View>
+            );
+          })()
         ) : (
           items.map((item) => {
             const primary = item.images.find((i) => i.is_primary) || item.images[0];

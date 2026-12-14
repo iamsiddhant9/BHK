@@ -1,10 +1,29 @@
-import { useMemo, useState } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatBhkLabel, formatINR, type PropertyItem } from '../api/properties';
+import { buildGoogleMapsUrl, computeListingMapBounds } from './mapUtils';
 
-export function buildGoogleMapsUrl(lat: number, lon: number, label?: string): string {
-  const query = label ? `${lat},${lon} (${label})` : `${lat},${lon}`;
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+export { buildGoogleMapsUrl, computeListingMapBounds };
+
+const NAVI_MUMBAI_CENTER: [number, number] = [19.036, 73.038];
+
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function attachStreetTiles(map: L.Map): void {
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    subdomains: 'abcd',
+    maxZoom: 19,
+  }).addTo(map);
 }
 
 export function PropertyLocationMap({
@@ -16,30 +35,53 @@ export function PropertyLocationMap({
   longitude: number;
   label: string;
 }) {
-  const delta = 0.008;
-  const bbox = `${(longitude - delta).toFixed(5)},${(latitude - delta).toFixed(5)},${(longitude + delta).toFixed(5)},${(latitude + delta).toFixed(5)}`;
-  const osmEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${latitude},${longitude}`;
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const gmapsUrl = buildGoogleMapsUrl(latitude, longitude, label);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const map = L.map(el, {
+      center: [latitude, longitude],
+      zoom: 15,
+      zoomControl: true,
+      scrollWheelZoom: false,
+    });
+    attachStreetTiles(map);
+
+    const pinIcon = L.divIcon({
+      className: 'bhk-map-pin-wrap',
+      html: `<span class="bhk-map-pin selected">${escapeHtml(label)}</span>`,
+      iconSize: [0, 0],
+      iconAnchor: [0, 14],
+    });
+
+    L.marker([latitude, longitude], { icon: pinIcon }).addTo(map);
+
+    const frame = requestAnimationFrame(() => map.invalidateSize());
+    return () => {
+      cancelAnimationFrame(frame);
+      map.remove();
+    };
+  }, [latitude, longitude, label]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div
+        ref={containerRef}
+        aria-label={`Interactive map of ${label}`}
+        className="bhk-leaflet-canvas bhk-leaflet-detail"
+      />
+      <div
         style={{
-          borderRadius: 10,
-          overflow: 'hidden',
-          border: '1px solid var(--bhk-border)',
-          background: 'var(--bhk-surface-muted)',
-          height: 220,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 8,
+          flexWrap: 'wrap',
         }}
       >
-        <iframe
-          title={`Map of ${label}`}
-          src={osmEmbedUrl}
-          style={{ width: '100%', height: '100%', border: 0 }}
-          loading="lazy"
-        />
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <span style={{ fontSize: 12, color: 'var(--bhk-text-secondary)' }}>
           Coordinates: {latitude.toFixed(4)}, {longitude.toFixed(4)}
         </span>
@@ -58,28 +100,111 @@ export function PropertyLocationMap({
 }
 
 export function NaviMumbaiListingsMap({ properties }: { properties: PropertyItem[] }) {
-  const [selectedId, setSelectedId] = useState<string>(properties[0]?.id ?? '');
+  const validProperties = useMemo(
+    () =>
+      properties.filter(
+        (p) => Number.isFinite(p.latitude) && Number.isFinite(p.longitude)
+      ),
+    [properties]
+  );
 
-  const positioned = useMemo(() => {
-    if (properties.length === 0) return [];
-    const lats = properties.map((p) => p.latitude);
-    const lons = properties.map((p) => p.longitude);
-    const minLat = Math.min(...lats, 19.01);
-    const maxLat = Math.max(...lats, 19.085);
-    const minLon = Math.min(...lons, 72.99);
-    const maxLon = Math.max(...lons, 73.08);
-    const latSpan = Math.max(maxLat - minLat, 0.02);
-    const lonSpan = Math.max(maxLon - minLon, 0.02);
+  const [selectedId, setSelectedId] = useState<string>(validProperties[0]?.id ?? '');
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const layerRef = useRef<L.LayerGroup | null>(null);
 
-    return properties.map((prop) => {
-      const leftPct = 10 + ((prop.longitude - minLon) / lonSpan) * 80;
-      const topPct = 12 + (1 - (prop.latitude - minLat) / latSpan) * 76;
-      return { prop, leftPct, topPct };
-    });
-  }, [properties]);
+  useEffect(() => {
+    if (validProperties.length === 0) {
+      setSelectedId('');
+      return;
+    }
+    if (!validProperties.some((p) => p.id === selectedId)) {
+      setSelectedId(validProperties[0].id);
+    }
+  }, [validProperties, selectedId]);
 
   const selected =
-    properties.find((p) => p.id === selectedId) || properties[0] || null;
+    validProperties.find((p) => p.id === selectedId) || validProperties[0] || null;
+
+  const fitAllListings = (map: L.Map, items: PropertyItem[]) => {
+    const bounds = computeListingMapBounds(items);
+    if (!bounds) {
+      map.setView(NAVI_MUMBAI_CENTER, 12);
+      return;
+    }
+    if (items.length === 1) {
+      map.setView([items[0].latitude, items[0].longitude], 15, { animate: false });
+      return;
+    }
+    map.fitBounds(bounds, { padding: [56, 56], maxZoom: 15, animate: false });
+  };
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const map = L.map(el, {
+      center: NAVI_MUMBAI_CENTER,
+      zoom: 12,
+      zoomControl: true,
+      scrollWheelZoom: true,
+    });
+    attachStreetTiles(map);
+    const layer = L.layerGroup().addTo(map);
+    mapRef.current = map;
+    layerRef.current = layer;
+
+    const frame = requestAnimationFrame(() => map.invalidateSize());
+    const timer = window.setTimeout(() => map.invalidateSize(), 180);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      layer.clearLayers();
+      map.remove();
+      mapRef.current = null;
+      layerRef.current = null;
+    };
+  }, []);
+
+  // Re-fit bounds whenever the filtered listing set changes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    fitAllListings(map, validProperties);
+  }, [validProperties]);
+
+  // Render interactive pill markers
+  useEffect(() => {
+    const map = mapRef.current;
+    const layer = layerRef.current;
+    if (!map || !layer) return;
+
+    layer.clearLayers();
+    validProperties.forEach((prop) => {
+      const isSelected = selected?.id === prop.id;
+      const pinText = `${formatINR(prop.cost_summary.monthly_rent_share)} · ${prop.locality.name}`;
+      const icon = L.divIcon({
+        className: 'bhk-map-pin-wrap',
+        html: `<button type="button" class="bhk-map-pin ${isSelected ? 'selected' : ''}">${escapeHtml(pinText)}</button>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 14],
+      });
+
+      const marker = L.marker([prop.latitude, prop.longitude], {
+        icon,
+        zIndexOffset: isSelected ? 600 : 100,
+      });
+      marker.on('click', () => {
+        setSelectedId(prop.id);
+        map.panInside([prop.latitude, prop.longitude], { padding: [48, 48] });
+      });
+      marker.addTo(layer);
+    });
+  }, [validProperties, selected?.id]);
+
+  const selectedImg =
+    selected?.images.find((i) => i.is_primary)?.image_url || selected?.images[0]?.image_url;
 
   return (
     <div className="bhk-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -87,99 +212,89 @@ export function NaviMumbaiListingsMap({ properties }: { properties: PropertyItem
         <div>
           <strong style={{ fontSize: 16 }}>Navi Mumbai Map View</strong>
           <div style={{ fontSize: 12, color: 'var(--bhk-text-secondary)' }}>
-            Select a pin to preview monthly rent and open directions
+            Zoom, pan, and click any rent pin to preview the flat
           </div>
         </div>
-        {selected && (
-          <a
-            href={buildGoogleMapsUrl(selected.latitude, selected.longitude, selected.title)}
-            target="_blank"
-            rel="noopener noreferrer"
+        <div className="bhk-inline-badges">
+          <button
+            type="button"
             className="bhk-chip"
-            style={{ textDecoration: 'none' }}
+            onClick={() => {
+              if (mapRef.current) {
+                fitAllListings(mapRef.current, validProperties);
+              }
+            }}
           >
-            Google Maps ↗
-          </a>
-        )}
+            Reset zoom
+          </button>
+          {selected && (
+            <a
+              href={buildGoogleMapsUrl(selected.latitude, selected.longitude, selected.title)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bhk-chip"
+              style={{ textDecoration: 'none' }}
+            >
+              Google Maps ↗
+            </a>
+          )}
+        </div>
       </div>
 
       <div
-        style={{
-          position: 'relative',
-          height: 320,
-          borderRadius: 12,
-          border: '1px solid var(--bhk-border)',
-          background:
-            'radial-gradient(circle at 20% 20%, rgba(230,90,36,0.10), transparent 55%), linear-gradient(135deg, #F5F7FA 0%, #EDF1F7 100%)',
-          overflow: 'hidden',
-        }}
-      >
-        {/* Subtle Navi Mumbai Harbour Line reference */}
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage:
-              'linear-gradient(to right, rgba(15,36,66,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,36,66,0.06) 1px, transparent 1px)',
-            backgroundSize: '48px 48px',
-          }}
-        />
-        {positioned.map(({ prop, leftPct, topPct }) => {
-          const isSelected = selected?.id === prop.id;
-          return (
-            <button
-              key={prop.id}
-              type="button"
-              onClick={() => setSelectedId(prop.id)}
-              style={{
-                position: 'absolute',
-                left: `${leftPct}%`,
-                top: `${topPct}%`,
-                transform: 'translate(-50%, -50%)',
-                padding: '5px 10px',
-                borderRadius: 6,
-                border: `1.5px solid ${isSelected ? '#E65A24' : '#0F2442'}`,
-                background: isSelected ? '#E65A24' : '#FFFFFF',
-                color: isSelected ? '#FFFFFF' : '#0F2442',
-                fontWeight: 700,
-                fontSize: 12,
-                cursor: 'pointer',
-                boxShadow: '0 4px 12px rgba(37,35,38,0.14)',
-                zIndex: isSelected ? 5 : 2,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {formatINR(prop.cost_summary.monthly_rent_share)} · {prop.locality.name}
-            </button>
-          );
-        })}
-      </div>
+        ref={containerRef}
+        aria-label="Interactive map of active Navi Mumbai properties"
+        className="bhk-leaflet-canvas"
+      />
+
+      {validProperties.length > 1 && (
+        <div className="bhk-map-pin-list" role="tablist" aria-label="Jump to listing pin">
+          {validProperties.map((prop) => {
+            const isSelected = selected?.id === prop.id;
+            return (
+              <button
+                key={prop.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                className={`bhk-chip ${isSelected ? 'selected' : ''}`}
+                onClick={() => {
+                  setSelectedId(prop.id);
+                  mapRef.current?.setView([prop.latitude, prop.longitude], 15, { animate: true });
+                }}
+              >
+                {formatINR(prop.cost_summary.monthly_rent_share)} · {prop.approximate_location_label || prop.locality.name}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {selected && (
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 12,
-            flexWrap: 'wrap',
-            padding: 12,
-            borderRadius: 10,
-            background: 'var(--bhk-surface-card)',
-            border: '1px solid var(--bhk-border)',
-          }}
-        >
-          <div>
-            <div style={{ fontWeight: 700, fontSize: 15 }}>
-              {selected.title}
+        <div className="bhk-map-preview-card">
+          {selectedImg && (
+            <img src={selectedImg} alt={selected.title} className="bhk-map-preview-thumb" />
+          )}
+          <div style={{ flex: 1, minWidth: 200 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <div style={{ fontWeight: 700, fontSize: 15 }}>{selected.title}</div>
+              {(selected.preferred_gender === 'female' || selected.preferred_gender === 'male') && (
+                <strong className="bhk-tag-gender">
+                  {selected.preferred_gender === 'female' ? 'For Females' : 'For Males'}
+                </strong>
+              )}
             </div>
-            <div style={{ fontSize: 13, color: 'var(--bhk-text-secondary)', marginTop: 2 }}>
+            <div style={{ fontSize: 13, color: 'var(--bhk-text-secondary)', marginTop: 4 }}>
               {formatBhkLabel(selected.bhk_type)} · {selected.locality.name} ·{' '}
-              {formatINR(selected.cost_summary.monthly_rent_share)}/person ·{' '}
+              <strong>{formatINR(selected.cost_summary.monthly_rent_share)}</strong>/person ·{' '}
               {selected.nearby_landmark || selected.display_address}
             </div>
           </div>
-          <Link to={`/flats/${selected.id}`} className="bhk-btn-primary" style={{ textDecoration: 'none' }}>
+          <Link
+            to={`/flats/${selected.id}`}
+            className="bhk-btn-primary"
+            style={{ textDecoration: 'none' }}
+          >
             View listing →
           </Link>
         </div>
