@@ -1,6 +1,5 @@
 from datetime import timedelta
 
-from django.contrib.gis.geos import Point
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.utils import timezone
@@ -8,21 +7,13 @@ from django.utils import timezone
 from apps.accounts.models import User, UserProfile
 from apps.ai_hunter.models import AISearchQuery
 from apps.compatibility.models import LifestylePreference
-from apps.core.management.commands.seed_verified_listings import (
-    attach_demo_images,
-    seed_verified_listings,
-)
+from apps.core.management.commands.seed_verified_listings import seed_verified_listings
 from apps.flatmates.models import FlatmateInterest, FlatmateMatch
 from apps.groups.models import FlatGroup, FlatGroupMember
 from apps.messaging.models import Conversation, ConversationParticipant, Message
-from apps.moderation.models import ListingVerification, PageVisitEvent, Report
+from apps.moderation.models import PageVisitEvent
 from apps.notifications.models import Notification
-from apps.properties.models import (
-    Locality,
-    Property,
-    PropertyAmenity,
-    PropertyEnquiry,
-)
+from apps.properties.models import Property
 
 DEMO_PASSWORD = "bhkdemo123"
 
@@ -32,9 +23,6 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options) -> None:
         call_command("seed_reference_data")
-
-        localities = {loc.slug: loc for loc in Locality.objects.all()}
-        amenities = {am.slug: am for am in PropertyAmenity.objects.all()}
 
         # 1. Create Demo Users (Admin, Owners, Seekers)
         self._upsert_user(
@@ -678,397 +666,8 @@ class Command(BaseCommand):
             )
             self._upsert_lifestyle(seeker_user, **spec["life"])
 
-        # 3. Seed Navi Mumbai Properties
-        demo_properties = [
-            {
-                "owner": owner_vikram,
-                "title": "Palm Grove 2BHK, Sector 15 Nerul",
-                "locality_slug": "nerul",
-                "lon": 73.0155,
-                "lat": 19.0352,
-                "bhk_type": Property.BHKType.TWO_BHK,
-                "furnishing_status": Property.FurnishingStatus.FULLY_FURNISHED,
-                "monthly_rent": 20000,
-                "security_deposit": 50000,
-                "maintenance_monthly": 1600,
-                "electricity_monthly_estimate": 1400,
-                "wifi_monthly_estimate": 800,
-                "estimated_moving_cost": 2500,
-                "available_rooms": 2,
-                "total_rooms": 2,
-                "max_occupants": 2,
-                "preferred_tenant_type": Property.PreferredTenantType.STUDENTS,
-                "address_line": "Flat 402, Palm Grove CHS, Sector 15, Nerul",
-                "approx": "Sector 15, Nerul",
-                "landmark": "0.7 km from Terna College & Nerul Station",
-                "description": "Sunlit east-facing 2BHK with two wardrobes, study desks, RO purifier, and full modular kitchen.",
-                "house_rules": ["No smoking indoors", "Quiet study hours after 11 PM", "Direct owner - zero brokerage"],
-                "amenities": ["wifi", "ac", "washing-machine", "fridge", "water-purifier", "modular-kitchen", "study-table"],
-                "is_verified": True,
-                "images": ["apt_living.jpg", "apt_bedroom.jpg", "apt_building.jpg"],
-            },
-            {
-                "owner": owner_vikram,
-                "title": "Seawoods Estates Breeze 2BHK",
-                "locality_slug": "seawoods",
-                "lon": 73.0192,
-                "lat": 19.0206,
-                "bhk_type": Property.BHKType.TWO_BHK,
-                "furnishing_status": Property.FurnishingStatus.SEMI_FURNISHED,
-                "monthly_rent": 24000,
-                "security_deposit": 60000,
-                "maintenance_monthly": 2000,
-                "electricity_monthly_estimate": 1600,
-                "wifi_monthly_estimate": 900,
-                "estimated_moving_cost": 3000,
-                "available_rooms": 1,
-                "total_rooms": 2,
-                "current_occupants": 1,
-                "max_occupants": 2,
-                "preferred_tenant_type": Property.PreferredTenantType.WORKING_PROFESSIONALS,
-                "address_line": "B-704, NRI Seawoods Estates, Sector 54",
-                "approx": "Sector 54, Seawoods",
-                "landmark": "5 min walk from Seawoods Grand Central Mall",
-                "description": "Gated lakeside complex with jogging track, 24x7 security, and spacious balcony overlooking palms.",
-                "house_rules": ["Visitors allowed till 10 PM", "Society gate pass required"],
-                "amenities": ["wifi", "lift", "security-cctv", "power-backup", "24x7-water", "parking", "wardrobe"],
-                "is_verified": True,
-                "images": ["apt_building.jpg", "apt_kitchen.jpg"],
-            },
-            {
-                "owner": owner_anjali,
-                "title": "Hiranandani Meadow Studio 1BHK, Kharghar",
-                "locality_slug": "kharghar",
-                "lon": 73.0685,
-                "lat": 19.0462,
-                "bhk_type": Property.BHKType.ONE_BHK,
-                "furnishing_status": Property.FurnishingStatus.FULLY_FURNISHED,
-                "monthly_rent": 16500,
-                "security_deposit": 40000,
-                "maintenance_monthly": 1200,
-                "electricity_monthly_estimate": 1100,
-                "wifi_monthly_estimate": 700,
-                "estimated_moving_cost": 2000,
-                "available_rooms": 1,
-                "total_rooms": 1,
-                "max_occupants": 2,
-                "preferred_tenant_type": Property.PreferredTenantType.ANY,
-                "address_line": "301, Meadow Heights, Sector 12, Kharghar",
-                "approx": "Sector 12, Kharghar",
-                "landmark": "0.9 km from Kharghar Metro & NIFT",
-                "description": "Ready-to-move 1BHK ideal for students or solo professionals with fridge, washing machine, and split AC.",
-                "house_rules": ["No loud music after 10:30 PM", "Bachelor friendly"],
-                "amenities": ["wifi", "ac", "fridge", "washing-machine", "geyser", "bed-mattress", "lift"],
-                "is_verified": True,
-                "images": ["apt_bedroom.jpg", "apt_kitchen.jpg"],
-            },
-            {
-                "owner": owner_anjali,
-                "title": "Bayview Green 3BHK Flatshare, Vashi Sector 17",
-                "locality_slug": "vashi",
-                "lon": 72.9998,
-                "lat": 19.0752,
-                "bhk_type": Property.BHKType.THREE_BHK,
-                "furnishing_status": Property.FurnishingStatus.FULLY_FURNISHED,
-                "monthly_rent": 33000,
-                "security_deposit": 75000,
-                "maintenance_monthly": 2400,
-                "electricity_monthly_estimate": 2100,
-                "wifi_monthly_estimate": 1000,
-                "estimated_moving_cost": 3000,
-                "available_rooms": 3,
-                "total_rooms": 3,
-                "max_occupants": 3,
-                "preferred_tenant_type": Property.PreferredTenantType.WORKING_PROFESSIONALS,
-                "address_line": "903, Bayview Arcade, Sector 17, Vashi",
-                "approx": "Sector 17, Vashi",
-                "landmark": "400 m from Vashi Plaza & Railway Station",
-                "description": "Large cross-ventilated 3BHK ideal for a 3-person group pooling rent near Vashi station.",
-                "house_rules": ["No smoking in bedrooms", "Clean common kitchen policy"],
-                "amenities": ["wifi", "ac", "washing-machine", "fridge", "modular-kitchen", "lift", "security-cctv"],
-                "is_verified": True,
-                "images": ["apt_kitchen.jpg", "apt_living.jpg"],
-            },
-            {
-                "owner": owner_anjali,
-                "title": "Hill Crest Cozy 1RK near Belapur CBD",
-                "locality_slug": "cbd-belapur",
-                "lon": 73.0372,
-                "lat": 19.0195,
-                "bhk_type": Property.BHKType.ONE_RK,
-                "furnishing_status": Property.FurnishingStatus.SEMI_FURNISHED,
-                "monthly_rent": 9800,
-                "security_deposit": 25000,
-                "maintenance_monthly": 800,
-                "electricity_monthly_estimate": 800,
-                "wifi_monthly_estimate": 600,
-                "estimated_moving_cost": 1500,
-                "available_rooms": 1,
-                "total_rooms": 1,
-                "max_occupants": 1,
-                "preferred_tenant_type": Property.PreferredTenantType.STUDENTS,
-                "address_line": "104, Hill Crest CHS, Sector 11, CBD Belapur",
-                "approx": "Sector 11, CBD Belapur",
-                "landmark": "0.5 km from Belapur Railway Station",
-                "description": "Pocket-friendly private 1RK with 24x7 water supply, study corner, and geyser.",
-                "house_rules": ["Single occupancy preferred", "Quiet building"],
-                "amenities": ["24x7-water", "geyser", "study-table", "wardrobe"],
-                "is_verified": False,
-                "images": ["apt_bedroom.jpg"],
-            },
-            {
-                "owner": owner_vikram,
-                "title": "Moraj Residency 2BHK, Sanpada",
-                "locality_slug": "sanpada",
-                "lon": 73.0124,
-                "lat": 19.0631,
-                "bhk_type": Property.BHKType.TWO_BHK,
-                "furnishing_status": Property.FurnishingStatus.SEMI_FURNISHED,
-                "monthly_rent": 19000,
-                "security_deposit": 45000,
-                "maintenance_monthly": 1500,
-                "electricity_monthly_estimate": 1300,
-                "wifi_monthly_estimate": 750,
-                "estimated_moving_cost": 2000,
-                "available_rooms": 2,
-                "total_rooms": 2,
-                "max_occupants": 2,
-                "preferred_tenant_type": Property.PreferredTenantType.ANY,
-                "address_line": "502, Moraj Residency, Sector 16, Sanpada",
-                "approx": "Sector 16, Sanpada",
-                "landmark": "0.6 km from Sanpada Station & Palm Beach Road",
-                "description": "Quiet society steps from Palm Beach Road with good natural light and covered parking.",
-                "house_rules": ["No pets", "Bills split equally"],
-                "amenities": ["wifi", "parking", "lift", "24x7-water", "water-purifier"],
-                "is_verified": True,
-                "images": ["apt_living.jpg", "apt_building.jpg"],
-            },
-            {
-                "owner": owner_vikram,
-                "title": "Juinagar Green Nest 2BHK near DY Patil",
-                "locality_slug": "juinagar",
-                "lon": 73.0176,
-                "lat": 19.0542,
-                "bhk_type": Property.BHKType.TWO_BHK,
-                "furnishing_status": Property.FurnishingStatus.FULLY_FURNISHED,
-                "monthly_rent": 18500,
-                "security_deposit": 40000,
-                "maintenance_monthly": 1200,
-                "electricity_monthly_estimate": 1200,
-                "wifi_monthly_estimate": 700,
-                "estimated_moving_cost": 2000,
-                "available_rooms": 2,
-                "total_rooms": 2,
-                "max_occupants": 2,
-                "preferred_tenant_type": Property.PreferredTenantType.STUDENTS,
-                "address_line": "204, Green Nest CHS, Sector 23, Juinagar",
-                "approx": "Sector 23, Juinagar",
-                "landmark": "1.1 km from D.Y. Patil Campus & Juinagar Station",
-                "description": "Student-friendly furnished 2BHK with two single beds, study desks, Wi-Fi router, and kitchen setup.",
-                "house_rules": ["Veg kitchen preferred", "Zero brokerage"],
-                "amenities": ["wifi", "bed-mattress", "study-table", "fridge", "water-purifier"],
-                "is_verified": True,
-                "images": ["apt_bedroom.jpg", "apt_living.jpg"],
-            },
-            {
-                "owner": owner_anjali,
-                "title": "Saraswati Scholar Girls PG, Nerul West",
-                "locality_slug": "nerul",
-                "lon": 73.0148,
-                "lat": 19.0352,
-                "property_type": Property.PropertyType.PG_COLIVING,
-                "rent_basis": Property.RentBasis.PER_ROOM,
-                "bhk_type": Property.BHKType.PG,
-                "furnishing_status": Property.FurnishingStatus.FULLY_FURNISHED,
-                "monthly_rent": 7500,
-                "security_deposit": 10000,
-                "maintenance_monthly": 0,
-                "electricity_monthly_estimate": 450,
-                "wifi_monthly_estimate": 0,
-                "estimated_moving_cost": 500,
-                "available_rooms": 4,
-                "total_rooms": 8,
-                "current_occupants": 4,
-                "max_occupants": 2,
-                "preferred_tenant_type": Property.PreferredTenantType.STUDENTS,
-                "preferred_gender": Property.PreferredGender.FEMALE,
-                "address_line": "2nd Floor, Saraswati Residency, Sector 19, Nerul",
-                "approx": "Sector 19, Nerul",
-                "landmark": "450 m from D.Y. Patil Campus & Nerul Station",
-                "description": "Clean twin-sharing girls PG with high-speed Wi-Fi, RO water, attached bath, study table, and home-style tiffin tie-up.",
-                "house_rules": ["Girls only", "Biometric main gate entry", "Zero brokerage"],
-                "amenities": ["wifi", "bed-mattress", "study-table", "wardrobe", "water-purifier", "security-cctv", "geyser"],
-                "is_verified": True,
-                "images": ["apt_bedroom.jpg", "apt_living.jpg"],
-            },
-            {
-                "owner": owner_vikram,
-                "title": "Metro Nest Co-Living Boys PG, Kharghar",
-                "locality_slug": "kharghar",
-                "lon": 73.0652,
-                "lat": 19.0375,
-                "property_type": Property.PropertyType.PG_COLIVING,
-                "rent_basis": Property.RentBasis.PER_ROOM,
-                "bhk_type": Property.BHKType.PG,
-                "furnishing_status": Property.FurnishingStatus.FULLY_FURNISHED,
-                "monthly_rent": 6800,
-                "security_deposit": 10000,
-                "maintenance_monthly": 0,
-                "electricity_monthly_estimate": 400,
-                "wifi_monthly_estimate": 0,
-                "estimated_moving_cost": 500,
-                "available_rooms": 3,
-                "total_rooms": 6,
-                "current_occupants": 3,
-                "max_occupants": 2,
-                "preferred_tenant_type": Property.PreferredTenantType.STUDENTS,
-                "preferred_gender": Property.PreferredGender.MALE,
-                "address_line": "B-201, Shreeji Heights, Sector 7, Kharghar",
-                "approx": "Sector 7, Kharghar",
-                "landmark": "300 m from Kharghar Metro Station & NIFT",
-                "description": "Budget-friendly boys PG near Kharghar station and Utsav Chowk with daily housekeeping, washing machine, and backup power.",
-                "house_rules": ["No smoking in rooms", "Students & interns welcome"],
-                "amenities": ["wifi", "washing-machine", "fridge", "bed-mattress", "study-table", "power-backup"],
-                "is_verified": True,
-                "images": ["apt_living.jpg", "apt_bedroom.jpg"],
-            },
-            {
-                "owner": owner_anjali,
-                "title": "Harbour View Executive PG, Vashi Sector 17",
-                "locality_slug": "vashi",
-                "lon": 73.0012,
-                "lat": 19.0764,
-                "property_type": Property.PropertyType.PG_COLIVING,
-                "rent_basis": Property.RentBasis.PER_ROOM,
-                "bhk_type": Property.BHKType.PG,
-                "furnishing_status": Property.FurnishingStatus.FULLY_FURNISHED,
-                "monthly_rent": 9500,
-                "security_deposit": 15000,
-                "maintenance_monthly": 0,
-                "electricity_monthly_estimate": 600,
-                "wifi_monthly_estimate": 0,
-                "estimated_moving_cost": 800,
-                "available_rooms": 3,
-                "total_rooms": 6,
-                "current_occupants": 3,
-                "max_occupants": 2,
-                "preferred_tenant_type": Property.PreferredTenantType.WORKING_PROFESSIONALS,
-                "preferred_gender": Property.PreferredGender.ANY,
-                "address_line": "501, Arena Arcade, Sector 17, Vashi",
-                "approx": "Sector 17, Vashi",
-                "landmark": "5 min walk from Vashi Station & Infotech Park",
-                "description": "AC private & twin-sharing rooms for IT professionals with workspace desk, common pantry, and laundry machine.",
-                "house_rules": ["Zero brokerage", "Quiet hours after 11 PM"],
-                "amenities": ["wifi", "ac", "washing-machine", "fridge", "lift", "security-cctv", "power-backup"],
-                "is_verified": True,
-                "images": ["apt_bedroom.jpg", "apt_kitchen.jpg"],
-            },
-            {
-                "owner": owner_anjali,
-                "title": "Palm Breeze Ladies PG, Seawoods Grand Central",
-                "locality_slug": "seawoods",
-                "lon": 73.0185,
-                "lat": 19.0221,
-                "property_type": Property.PropertyType.PG_COLIVING,
-                "rent_basis": Property.RentBasis.PER_ROOM,
-                "bhk_type": Property.BHKType.PG,
-                "furnishing_status": Property.FurnishingStatus.FULLY_FURNISHED,
-                "monthly_rent": 11500,
-                "security_deposit": 15000,
-                "maintenance_monthly": 0,
-                "electricity_monthly_estimate": 650,
-                "wifi_monthly_estimate": 0,
-                "estimated_moving_cost": 800,
-                "available_rooms": 2,
-                "total_rooms": 5,
-                "current_occupants": 3,
-                "max_occupants": 2,
-                "preferred_tenant_type": Property.PreferredTenantType.WORKING_PROFESSIONALS,
-                "preferred_gender": Property.PreferredGender.FEMALE,
-                "address_line": "304, Palm Court CHS, Sector 42, Seawoods",
-                "approx": "Sector 42, Seawoods",
-                "landmark": "2 min walk to Seawoods Railway Station & Mall",
-                "description": "Sunlit air-conditioned girls PG right opposite Seawoods Grand Central with wardrobe, geyser, and daily maid service.",
-                "house_rules": ["Women only", "Society security verification included"],
-                "amenities": ["wifi", "ac", "bed-mattress", "wardrobe", "geyser", "water-purifier", "security-cctv"],
-                "is_verified": True,
-                "images": ["apt_living.jpg", "apt_kitchen.jpg"],
-            },
-            {
-                "owner": owner_vikram,
-                "title": "Belapur TechStay Budget Sharing PG",
-                "locality_slug": "cbd-belapur",
-                "lon": 73.0381,
-                "lat": 19.0210,
-                "property_type": Property.PropertyType.PG_COLIVING,
-                "rent_basis": Property.RentBasis.PER_ROOM,
-                "bhk_type": Property.BHKType.PG,
-                "furnishing_status": Property.FurnishingStatus.SEMI_FURNISHED,
-                "monthly_rent": 5500,
-                "security_deposit": 8000,
-                "maintenance_monthly": 0,
-                "electricity_monthly_estimate": 350,
-                "wifi_monthly_estimate": 0,
-                "estimated_moving_cost": 500,
-                "available_rooms": 4,
-                "total_rooms": 6,
-                "current_occupants": 2,
-                "max_occupants": 3,
-                "preferred_tenant_type": Property.PreferredTenantType.ANY,
-                "preferred_gender": Property.PreferredGender.MALE,
-                "address_line": "102, Surya Bhavan, Sector 15, CBD Belapur",
-                "approx": "Sector 15, CBD Belapur",
-                "landmark": "600 m from Belapur CBD Station & Tech Hub",
-                "description": "Affordable 2-bed and 3-bed PG accommodation near Belapur offices with individual lockers, Wi-Fi, and 24x7 water.",
-                "house_rules": ["Monthly transparent billing", "No brokerage fee"],
-                "amenities": ["wifi", "bed-mattress", "wardrobe", "24x7-water", "geyser"],
-                "is_verified": True,
-                "images": ["apt_building.jpg", "apt_bedroom.jpg"],
-            },
-        ]
-
-        created_props: list[Property] = []
-        for spec in demo_properties:
-            loc = localities[spec["locality_slug"]]
-            prop, _ = Property.objects.update_or_create(
-                owner=spec["owner"],
-                title=spec["title"],
-                defaults={
-                    "description": spec["description"],
-                    "property_type": spec.get("property_type", Property.PropertyType.APARTMENT),
-                    "rent_basis": spec.get("rent_basis", Property.RentBasis.ENTIRE_FLAT),
-                    "bhk_type": spec["bhk_type"],
-                    "furnishing_status": spec["furnishing_status"],
-                    "monthly_rent": spec["monthly_rent"],
-                    "security_deposit": spec["security_deposit"],
-                    "brokerage_amount": spec.get("brokerage_amount", 0),
-                    "maintenance_monthly": spec["maintenance_monthly"],
-                    "electricity_monthly_estimate": spec["electricity_monthly_estimate"],
-                    "wifi_monthly_estimate": spec["wifi_monthly_estimate"],
-                    "estimated_moving_cost": spec["estimated_moving_cost"],
-                    "available_rooms": spec["available_rooms"],
-                    "total_rooms": spec["total_rooms"],
-                    "current_occupants": spec.get("current_occupants", 0),
-                    "max_occupants": spec["max_occupants"],
-                    "preferred_tenant_type": spec["preferred_tenant_type"],
-                    "preferred_gender": spec.get("preferred_gender", Property.PreferredGender.ANY),
-                    "house_rules": spec["house_rules"],
-                    "locality": loc,
-                    "address_line": spec["address_line"],
-                    "approximate_location_label": spec["approx"],
-                    "nearby_landmark": spec["landmark"],
-                    "location": Point(spec["lon"], spec["lat"], srid=4326),
-                    "availability_status": Property.AvailabilityStatus.ACTIVE,
-                    "is_verified": spec["is_verified"],
-                    "last_confirmed_at": spec.get("last_confirmed_at") or timezone.now(),
-                    "expires_at": timezone.now() + timezone.timedelta(days=30),
-                },
-            )
-            prop.amenities.set([amenities[slug] for slug in spec["amenities"] if slug in amenities])
-            attach_demo_images(prop, spec["images"])
-            created_props.append(prop)
-
-        created_props.extend(seed_verified_listings(update_existing=True))
+        # 3. Seed Only Verified Real Properties (legacy AI demo listings are purged)
+        created_props: list[Property] = seed_verified_listings(update_existing=True)
 
         # 4. Seed Same-Gender Flatmate Interests, Mutual Matches, Groups & Chats
         # Clear any legacy cross-gender demo match between aarav (male) & priya (female)
@@ -1136,7 +735,7 @@ class Command(BaseCommand):
             Message.objects.create(
                 conversation=match_conv,
                 sender=aarav,
-                body="Yes! Palm Grove in Sector 15 Nerul is ₹20,000 total (₹10k each) and zero brokerage. Want to visit Saturday?",
+                body="Yes! Let's shortlist verified flats in Kharghar and Nerul and visit this Saturday.",
             )
 
         # Shared Group & Group Chat
@@ -1170,38 +769,13 @@ class Command(BaseCommand):
         ConversationParticipant.objects.get_or_create(conversation=group_conv, user=aarav)
         ConversationParticipant.objects.get_or_create(conversation=group_conv, user=rohan)
 
-        # Pending Verification Request & Enquiry & Sample Notification
-        unverified_prop = created_props[4]
-        ListingVerification.objects.get_or_create(
-            property=unverified_prop,
-            requested_by=owner_anjali,
-            status=ListingVerification.Status.PENDING,
-            defaults={
-                "verification_type": ListingVerification.VerificationType.DOCUMENT,
-                "evidence_notes": "Society NOC & electricity bill attached for Sector 11 Belapur.",
-            },
-        )
-        PropertyEnquiry.objects.get_or_create(
-            property=created_props[0],
-            seeker=aarav,
-            defaults={
-                "message": "Hi Vikram, Priya and I are interested in visiting Palm Grove this Saturday morning.",
-                "status": PropertyEnquiry.Status.PENDING,
-            },
-        )
-        Report.objects.get_or_create(
-            reporter=rohan,
-            target_type=Report.TargetType.PROPERTY,
-            target_property=unverified_prop,
-            reason="Confirm if 1RK is still open for single working professional",
-            defaults={"status": Report.Status.OPEN},
-        )
+        # Sample Notification (no fake enquiries or moderation reports on real verified homes)
         Notification.objects.get_or_create(
             user=aarav,
             title="New 91% flatmate match!",
             defaults={
                 "type": "flatmate_match",
-                "body": "You and Priya Nair matched for Nerul & Seawoods.",
+                "body": "You and Rohan Sharma matched for Nerul & Seawoods.",
             },
         )
 
@@ -1283,14 +857,16 @@ class Command(BaseCommand):
     ) -> None:
         now = timezone.now()
         if not PageVisitEvent.objects.exists():
+            first_prop_path = f"/flats/{properties[0].id}" if properties else "/flats"
+            second_prop_path = f"/flats/{properties[1].id}" if len(properties) > 1 else "/flats"
             sample_routes = [
                 ("/", "Home", "", "desktop", 68),
                 ("/flats", "Flats Discovery", "/", "desktop", 142),
-                (f"/flats/{properties[0].id}", "Property Detail", "/flats", "mobile", 195),
+                (first_prop_path, "Property Detail", "/flats", "mobile", 195),
                 ("/matches", "Flatmate Matches", "/", "mobile", 164),
                 ("/chats", "Chats & Groups", "/matches", "mobile", 210),
                 ("/profile", "Profile & Habits", "/matches", "desktop", 96),
-                (f"/flats/{properties[1].id}", "Property Detail", "/flats", "desktop", 118),
+                (second_prop_path, "Property Detail", "/flats", "desktop", 118),
                 ("/owner", "Owner Studio", "/", "desktop", 155),
             ]
             events = []

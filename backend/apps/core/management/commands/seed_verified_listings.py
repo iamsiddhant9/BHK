@@ -12,6 +12,21 @@ from apps.properties.models import Locality, Property, PropertyAmenity, Property
 
 DEMO_ASSETS_DIR = Path(__file__).resolve().parents[2] / "demo_assets"
 
+LEGACY_FAKE_LISTING_TITLES = (
+    "Palm Grove 2BHK, Sector 15 Nerul",
+    "Seawoods Estates Breeze 2BHK",
+    "Hiranandani Meadow Studio 1BHK, Kharghar",
+    "Bayview Green 3BHK Flatshare, Vashi Sector 17",
+    "Hill Crest Cozy 1RK near Belapur CBD",
+    "Moraj Residency 2BHK, Sanpada",
+    "Juinagar Green Nest 2BHK near DY Patil",
+    "Saraswati Scholar Girls PG, Nerul West",
+    "Metro Nest Co-Living Boys PG, Kharghar",
+    "Harbour View Executive PG, Vashi Sector 17",
+    "Palm Breeze Ladies PG, Seawoods Grand Central",
+    "Belapur TechStay Budget Sharing PG",
+)
+
 VERIFIED_LISTING_SPECS = [
     {
         "owner_email": "anjali.owner@bhk.local",
@@ -270,8 +285,30 @@ def _get_or_create_listing_owner(spec: dict) -> User:
     return user
 
 
+def remove_legacy_fake_listings() -> int:
+    """Remove legacy AI/demo property rows while keeping verified and user-submitted listings intact."""
+    legacy_qs = Property.objects.filter(title__in=LEGACY_FAKE_LISTING_TITLES).prefetch_related("images")
+    removed = 0
+    for prop in legacy_qs:
+        for img in prop.images.all():
+            if img.image:
+                try:
+                    img.image.delete(save=False)
+                except Exception:
+                    pass
+        if prop.video:
+            try:
+                prop.video.delete(save=False)
+            except Exception:
+                pass
+        prop.delete()
+        removed += 1
+    return removed
+
+
 def seed_verified_listings(*, update_existing: bool = False) -> list[Property]:
     """Ensure onboarded real verified listings exist without overwriting live edits."""
+    remove_legacy_fake_listings()
     localities = {loc.slug: loc for loc in Locality.objects.all()}
     amenities = {am.slug: am for am in PropertyAmenity.objects.all()}
     seeded: list[Property] = []

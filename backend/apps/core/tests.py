@@ -128,6 +128,43 @@ def test_seed_verified_listings_command_is_idempotent(client, tmp_path, settings
 
 
 @pytest.mark.django_db
+def test_seed_verified_listings_removes_legacy_fake_listings(tmp_path, settings):
+    from django.contrib.gis.geos import Point
+    from django.core.management import call_command
+
+    from apps.accounts.models import User
+    from apps.core.management.commands.seed_verified_listings import LEGACY_FAKE_LISTING_TITLES
+    from apps.properties.models import Property
+
+    settings.MEDIA_ROOT = tmp_path
+    call_command("seed_reference_data")
+    nerul = Locality.objects.get(slug="nerul")
+    owner = User.objects.create(email="owner.real@example.com", role=User.Role.OWNER)
+
+    for idx, fake_title in enumerate(LEGACY_FAKE_LISTING_TITLES):
+        Property.objects.create(
+            owner=owner,
+            title=fake_title,
+            locality=nerul,
+            location=Point(73.0155 + idx * 0.001, 19.0352, srid=4326),
+            monthly_rent=10000,
+        )
+    custom_real = Property.objects.create(
+        owner=owner,
+        title="Bapu Sparsh apartment",
+        locality=nerul,
+        location=Point(73.018, 19.034, srid=4326),
+        monthly_rent=15000,
+    )
+
+    call_command("seed_verified_listings")
+
+    assert not Property.objects.filter(title__in=LEGACY_FAKE_LISTING_TITLES).exists()
+    assert Property.objects.filter(id=custom_real.id).exists()
+    assert Property.objects.count() == 4
+
+
+@pytest.mark.django_db
 def test_custom_domain_cors_preflight_allowed(client):
     for origin in ("https://www.findmeflats.tech", "https://findmeflats.tech"):
         resp = client.options(
