@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { openMatchConversation } from '../api/messaging';
 import {
   discoverFlatmates,
@@ -14,8 +14,9 @@ import {
 } from '../api/flatmates';
 import { formatINR } from '../api/properties';
 import { useAuth } from '../context/AuthContext';
+import { ChatsPage } from './ChatsPage';
 
-type TabKey = 'discover' | 'requests' | 'matches';
+type TabKey = 'discover' | 'requests' | 'matches' | 'chats';
 
 function formatLocalityList(slugs: string[]): string {
   if (!slugs.length) return 'Navi Mumbai';
@@ -30,9 +31,16 @@ function formatLocalityList(slugs: string[]): string {
 }
 
 export function MatchesPage() {
-  const navigate = useNavigate();
   const { user } = useAuth();
-  const [tab, setTab] = useState<TabKey>('discover');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const paramTab = searchParams.get('tab');
+  const resolvedTab: TabKey =
+    paramTab === 'requests' || paramTab === 'matches' || paramTab === 'chats'
+      ? paramTab
+      : searchParams.get('conversation')
+        ? 'chats'
+        : 'discover';
+  const [tab, setTab] = useState<TabKey>(resolvedTab);
   const [candidates, setCandidates] = useState<SeekerCard[]>([]);
   const [incoming, setIncoming] = useState<FlatmateRequestItem[]>([]);
   const [outgoing, setOutgoing] = useState<FlatmateRequestItem[]>([]);
@@ -67,6 +75,19 @@ export function MatchesPage() {
     void loadAll();
   }, [loadAll]);
 
+  useEffect(() => {
+    setTab(resolvedTab);
+  }, [resolvedTab]);
+
+  const selectTab = (next: TabKey) => {
+    setTab(next);
+    if (next === 'discover') {
+      setSearchParams({});
+    } else {
+      setSearchParams({ tab: next });
+    }
+  };
+
   const currentCandidate = candidates[0] || null;
 
   const handleInterest = async (action: 'like' | 'pass') => {
@@ -96,7 +117,7 @@ export function MatchesPage() {
       const res = await respondToFlatmateRequest(interestId, action);
       setIncoming((prev) => prev.filter((r) => r.interest_id !== interestId));
       if (res.matched) {
-        setNotice('Match confirmed! Open Chats to start messaging.');
+        setNotice('Match confirmed! Open the Chats tab to start messaging.');
         const matchRes = await fetchMatches();
         setMatches(matchRes.results);
       }
@@ -114,14 +135,14 @@ export function MatchesPage() {
     <section className="bhk-stack">
       <div className="bhk-list-header">
         <div>
-          <h1 style={{ margin: '0 0 4px', fontSize: 24 }}>Compatible flatmates</h1>
+          <h1 style={{ margin: '0 0 4px', fontSize: 24 }}>Flatmates &amp; Chats</h1>
           <p style={{ margin: 0, fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
-            Matched by budget, locality, and daily habits.
+            Habit-matched flatmates, requests, mutual matches, and group chats in one place.
           </p>
         </div>
         {tab === 'discover' && candidates.length > 0 && (
           <span style={{ fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
-            1 of {candidates.length} {candidates.length === 1 ? 'match' : 'matches'}
+            1 of {candidates.length} {candidates.length === 1 ? 'flatmate' : 'flatmates'}
           </span>
         )}
       </div>
@@ -130,23 +151,30 @@ export function MatchesPage() {
         <button
           type="button"
           className={`bhk-chip ${tab === 'discover' ? 'selected' : ''}`}
-          onClick={() => setTab('discover')}
+          onClick={() => selectTab('discover')}
         >
           Discover ({candidates.length})
         </button>
         <button
           type="button"
           className={`bhk-chip ${tab === 'requests' ? 'selected' : ''}`}
-          onClick={() => setTab('requests')}
+          onClick={() => selectTab('requests')}
         >
           Requests ({incoming.length})
         </button>
         <button
           type="button"
           className={`bhk-chip ${tab === 'matches' ? 'selected' : ''}`}
-          onClick={() => setTab('matches')}
+          onClick={() => selectTab('matches')}
         >
           Matches ({matches.length})
+        </button>
+        <button
+          type="button"
+          className={`bhk-chip ${tab === 'chats' ? 'selected' : ''}`}
+          onClick={() => selectTab('chats')}
+        >
+          Chats
         </button>
         <Link to="/profile" className="bhk-chip">
           Edit habits in Profile →
@@ -167,7 +195,9 @@ export function MatchesPage() {
       {notice && <div className="bhk-alert bhk-alert-success">{notice}</div>}
       {error && <div className="bhk-alert bhk-alert-error">{error}</div>}
 
-      {loading ? (
+      {tab === 'chats' ? (
+        <ChatsPage embedded />
+      ) : loading ? (
         <div className="bhk-card">
           <p style={{ margin: 0, color: 'var(--bhk-text-secondary)' }}>
             Calculating deterministic compatibility scores...
@@ -390,9 +420,10 @@ export function MatchesPage() {
                     className="bhk-btn-primary"
                     style={{ padding: '9px 16px' }}
                     onClick={() =>
-                      void openMatchConversation(m.user.id).then((conv) =>
-                        navigate(`/chats?conversation=${conv.id}`)
-                      )
+                      void openMatchConversation(m.user.id).then((conv) => {
+                        setTab('chats');
+                        setSearchParams({ tab: 'chats', conversation: conv.id });
+                      })
                     }
                   >
                     Message

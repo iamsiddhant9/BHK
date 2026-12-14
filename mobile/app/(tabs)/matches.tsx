@@ -22,10 +22,11 @@ import {
 } from '../../src/api/flatmates';
 import { openMatchConversation } from '../../src/api/messaging';
 import { formatINR } from '../../src/api/properties';
+import { ChatsWorkspace } from '../../src/components/ChatsWorkspace';
 import { useAuth } from '../../src/context/AuthContext';
 import { bhkColors } from '../../src/theme/tokens';
 
-type TabKey = 'discover' | 'requests' | 'matches';
+type TabKey = 'discover' | 'requests' | 'matches' | 'chats';
 
 export default function MatchesScreen() {
   const router = useRouter();
@@ -128,21 +129,24 @@ export default function MatchesScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.topRow}>
           <View>
-            <Text style={styles.title}>Compatible flatmates</Text>
-            <Text style={styles.subtitle}>Matched by budget, locality, and daily habits.</Text>
+            <Text style={styles.title}>Flatmates &amp; Chats</Text>
+            <Text style={styles.subtitle}>
+              Habit-matched flatmates, matches, and chats in one place.
+            </Text>
           </View>
           {tab === 'discover' && candidates.length > 0 && (
-            <Text style={styles.counter}>1 of {candidates.length} matches</Text>
+            <Text style={styles.counter}>1 of {candidates.length} flatmates</Text>
           )}
         </View>
 
         <View style={styles.tabRow}>
-          {(['discover', 'requests', 'matches'] as TabKey[]).map((key) => {
+          {(['discover', 'requests', 'matches', 'chats'] as TabKey[]).map((key) => {
             const active = tab === key;
             const labels: Record<TabKey, string> = {
               discover: `Discover (${candidates.length})`,
               requests: `Requests (${incoming.length})`,
               matches: `Matches (${matches.length})`,
+              chats: 'Chats',
             };
             return (
               <Pressable
@@ -183,7 +187,9 @@ export default function MatchesScreen() {
           </View>
         )}
 
-        {loading ? (
+        {tab === 'chats' ? (
+          <ChatsWorkspace />
+        ) : loading ? (
           <ActivityIndicator color={bhkColors.primary} style={{ marginTop: 24 }} />
         ) : tab === 'discover' ? (
           current ? (

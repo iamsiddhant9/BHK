@@ -221,6 +221,11 @@ export function PropertyDetailPage() {
           <span className="bhk-tag-warm">Last confirmed {confirmedDate}</span>
         )}
         <div className="bhk-inline-badges">
+          {(property.preferred_gender === 'female' || property.preferred_gender === 'male') && (
+            <strong className="bhk-tag-gender">
+              {property.preferred_gender === 'female' ? 'For Females' : 'For Males'}
+            </strong>
+          )}
           {property.video_url && (
             <button
               type="button"

@@ -453,8 +453,10 @@ export function FlatsPage() {
                     <span className="bhk-tag-warm">
                       {item.available_rooms} {item.available_rooms === 1 ? 'room' : 'rooms'} open
                     </span>
-                    {item.preferred_gender === 'female' && (
-                      <span className="bhk-tag-warm">Females only</span>
+                    {(item.preferred_gender === 'female' || item.preferred_gender === 'male') && (
+                      <strong className="bhk-tag-gender">
+                        {item.preferred_gender === 'female' ? 'For Females' : 'For Males'}
+                      </strong>
                     )}
                   </div>
 

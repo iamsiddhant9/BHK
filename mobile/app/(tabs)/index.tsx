@@ -494,7 +494,7 @@ export default function HomeScreen() {
                   style={styles.searchBtn}
                   onPress={() => router.push('/(tabs)/matches')}
                 >
-                  <Text style={styles.ctaBtnText}>Browse Matches</Text>
+                  <Text style={styles.ctaBtnText}>Browse Flatmates</Text>
                 </Pressable>
               </View>
             </View>
@@ -566,6 +566,13 @@ export default function HomeScreen() {
                         Est. {formatINR(item.cost_summary.total_estimated_monthly_per_person)}/mo
                         all-in per person
                       </Text>
+                      {(item.preferred_gender === 'female' || item.preferred_gender === 'male') && (
+                        <View style={styles.genderPill}>
+                          <Text style={styles.genderPillText}>
+                            {item.preferred_gender === 'female' ? 'For Females' : 'For Males'}
+                          </Text>
+                        </View>
+                      )}
                     </View>
                   </Pressable>
                 );
@@ -927,6 +934,17 @@ const styles = StyleSheet.create({
   },
   spaciousFlatSub: { fontSize: 12, color: bhkColors.textSecondary },
   spaciousFlatAllIn: { fontSize: 11, color: bhkColors.textSecondary },
+  genderPill: {
+    alignSelf: 'flex-start',
+    marginTop: 2,
+    backgroundColor: bhkColors.primarySoft,
+    borderWidth: 1.5,
+    borderColor: bhkColors.primary,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  genderPillText: { fontSize: 11, fontWeight: '800', color: bhkColors.textPrimary },
   localityCard: {
     width: 168,
     gap: 6,

@@ -132,7 +132,15 @@ export default function FlatsListScreen() {
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.topBar}>
-          <Pressable onPress={() => router.back()}>
+          <Pressable
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.push('/(tabs)');
+              }
+            }}
+          >
             <Image
               source={require('../../assets/logo-horizontal.png')}
               style={styles.logoImg}
@@ -394,9 +402,11 @@ export default function FlatsListScreen() {
                         {item.available_rooms} {item.available_rooms === 1 ? 'room' : 'rooms'} open
                       </Text>
                     </View>
-                    {item.preferred_gender === 'female' && (
-                      <View style={styles.tagPill}>
-                        <Text style={styles.tagPillText}>Females only</Text>
+                    {(item.preferred_gender === 'female' || item.preferred_gender === 'male') && (
+                      <View style={styles.genderPill}>
+                        <Text style={styles.genderPillText}>
+                          {item.preferred_gender === 'female' ? 'For Females' : 'For Males'}
+                        </Text>
                       </View>
                     )}
                   </View>
@@ -541,6 +551,15 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   tagPillText: { fontSize: 11, fontWeight: '500', color: bhkColors.textPrimary },
+  genderPill: {
+    backgroundColor: bhkColors.primarySoft,
+    borderWidth: 1.5,
+    borderColor: bhkColors.primary,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  genderPillText: { fontSize: 11.5, fontWeight: '800', color: bhkColors.textPrimary },
   reasonBox: {
     backgroundColor: bhkColors.surfaceMuted,
     borderWidth: 1,

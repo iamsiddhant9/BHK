@@ -155,6 +155,14 @@ export default function PropertyDetailScreen() {
           </ScrollView>
         )}
 
+        {(property.preferred_gender === 'female' || property.preferred_gender === 'male') && (
+          <View style={styles.genderPill}>
+            <Text style={styles.genderPillText}>
+              {property.preferred_gender === 'female' ? 'For Females' : 'For Males'}
+            </Text>
+          </View>
+        )}
+
         {property.video_url && (
           <Pressable
             style={[styles.warmPill, { alignSelf: 'flex-start' }]}
@@ -405,6 +413,16 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   warmPillText: { fontSize: 12, fontWeight: '600', color: bhkColors.textPrimary },
+  genderPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: bhkColors.primarySoft,
+    borderWidth: 1.5,
+    borderColor: bhkColors.primary,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  genderPillText: { fontSize: 12, fontWeight: '800', color: bhkColors.textPrimary },
   title: { fontSize: 21, fontWeight: '700', color: bhkColors.textPrimary },
   subtitle: { fontSize: 13, color: bhkColors.textSecondary, lineHeight: 19 },
   card: {

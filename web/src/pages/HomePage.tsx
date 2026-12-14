@@ -497,7 +497,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
               </div>
               <div className="bhk-ref-intent-ctas">
                 <Link to="/matches" className="bhk-btn-primary bhk-ref-submit-btn">
-                  Browse Matches
+                  Browse Flatmates
                 </Link>
                 <Link to={user ? '/profile' : '/auth'} className="bhk-ref-ai-btn">
                   {user ? 'Edit My Habits' : 'Set Habits'}
@@ -571,10 +571,26 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                       {formatFurnishingLabel(item.furnishing_status)} ·{' '}
                       {item.nearby_landmark || item.display_address}
                     </p>
-                    <span className="bhk-spacious-flat-allin">
-                      Est. {formatINR(item.cost_summary.total_estimated_monthly_per_person)}/mo
-                      all-in per person
-                    </span>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 8,
+                        flexWrap: 'wrap',
+                        marginTop: 2,
+                      }}
+                    >
+                      <span className="bhk-spacious-flat-allin">
+                        Est. {formatINR(item.cost_summary.total_estimated_monthly_per_person)}/mo
+                        all-in per person
+                      </span>
+                      {(item.preferred_gender === 'female' || item.preferred_gender === 'male') && (
+                        <strong className="bhk-tag-gender">
+                          {item.preferred_gender === 'female' ? 'For Females' : 'For Males'}
+                        </strong>
+                      )}
+                    </div>
                   </div>
                 </Link>
               );

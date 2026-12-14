@@ -11,19 +11,20 @@ function TabIcon({ kind }: { kind: string }) {
           <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" />
         </svg>
       );
-    case 'Matches':
+    case 'Flats':
+      return (
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+          <rect x="4" y="3" width="16" height="18" rx="2" />
+          <path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 21v-5h6v5" />
+        </svg>
+      );
+    case 'Flatmates':
       return (
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
           <circle cx="9" cy="7" r="4" />
           <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
           <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-        </svg>
-      );
-    case 'Chats':
-      return (
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>
       );
     case 'Owner':
@@ -49,8 +50,8 @@ export function Layout() {
 
   const navItems = [
     { to: '/', label: 'Home' },
-    { to: '/matches', label: 'Matches' },
-    { to: '/chats', label: 'Chats' },
+    { to: '/flats', label: 'Flats' },
+    { to: '/matches', label: 'Flatmates' },
     ...(user?.role === 'owner' ? [{ to: '/owner', label: 'Owner' }] : []),
     ...(user?.role === 'admin' ? [{ to: '/admin', label: 'Admin' }] : []),
     { to: user ? '/profile' : '/auth', label: user ? 'Profile' : 'Sign in' },

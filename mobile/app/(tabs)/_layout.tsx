@@ -39,9 +39,22 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="flats"
+        options={{
+          title: 'Flats',
+          tabBarIcon: ({ focused }) => (
+            <Ionicons
+              name={focused ? 'business' : 'business-outline'}
+              size={21}
+              color={focused ? bhkColors.primary : bhkColors.textSecondary}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="matches"
         options={{
-          title: 'Matches',
+          title: 'Flatmates',
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'people' : 'people-outline'}
@@ -54,14 +67,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="chats"
         options={{
+          href: null,
           title: 'Chats',
-          tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? 'chatbox' : 'chatbox-outline'}
-              size={21}
-              color={focused ? bhkColors.primary : bhkColors.textSecondary}
-            />
-          ),
         }}
       />
       <Tabs.Screen

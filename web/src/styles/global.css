@@ -1849,6 +1849,20 @@ select {
   border-radius: 6px;
 }
 
+.bhk-tag-gender {
+  background-color: #fff3eb;
+  color: var(--bhk-navy, #0f2442);
+  border: 1.5px solid var(--bhk-primary, #e65a24);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 6px;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+}
+
 .bhk-property-actions {
   display: flex;
   gap: 10px;

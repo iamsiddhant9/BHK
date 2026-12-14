@@ -31,10 +31,10 @@ const LOCALITY_OPTIONS = [
   { slug: 'juinagar', name: 'Juinagar' },
 ];
 
-export function ChatsPage() {
+export function ChatsPage({ embedded = false }: { embedded?: boolean }) {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'groups' ? 'groups' : 'chats';
+  const initialTab = (embedded ? searchParams.get('chatTab') : searchParams.get('tab')) === 'groups' ? 'groups' : 'chats';
   const [tab, setTab] = useState<'chats' | 'groups'>(initialTab);
 
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
@@ -186,7 +186,7 @@ export function ChatsPage() {
   const openConversationTab = (convId: string) => {
     setSelectedConvId(convId);
     setTab('chats');
-    setSearchParams({ conversation: convId });
+    setSearchParams(embedded ? { tab: 'chats', conversation: convId } : { conversation: convId });
   };
 
   const loadGroupProperties = async (groupId: string) => {
@@ -197,12 +197,14 @@ export function ChatsPage() {
   return (
     <section className="bhk-stack">
       <div className="bhk-list-header">
-        <div>
-          <h1 style={{ margin: '0 0 4px', fontSize: 24 }}>Chats &amp; Groups</h1>
-          <p style={{ margin: 0, fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
-            Real-time conversations with matched flatmates, groups, and property owners.
-          </p>
-        </div>
+        {!embedded && (
+          <div>
+            <h1 style={{ margin: '0 0 4px', fontSize: 24 }}>Chats &amp; Groups</h1>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
+              Real-time conversations with matched flatmates, groups, and property owners.
+            </p>
+          </div>
+        )}
 
         <div className="bhk-inline-badges">
           <button
