@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import bentoFlatmates from '../assets/bento-flatmates.jpg';
+import bentoSeekers from '../assets/bento-seekers.jpg';
 import heroBedroom from '../assets/hero-bedroom.jpg';
 import heroLiving from '../assets/hero-living.jpg';
 import belapurImg from '../assets/localities/cbd-belapur.jpg';
@@ -9,13 +11,8 @@ import nerulImg from '../assets/localities/nerul.jpg';
 import sanpadaImg from '../assets/localities/sanpada.jpg';
 import seawoodsImg from '../assets/localities/seawoods.jpg';
 import vashiImg from '../assets/localities/vashi.jpg';
-import {
-  fetchProperties,
-  formatBhkLabel,
-  formatFurnishingLabel,
-  formatINR,
-  type PropertyItem,
-} from '../api/properties';
+import { formatINR } from '../api/properties';
+import { FlatsExplorer } from '../components/FlatsExplorer';
 import { useAuth } from '../context/AuthContext';
 
 type HeroIntent = 'flats' | 'flatmates' | 'owner';
@@ -42,13 +39,13 @@ const SIH_BANNER_SLIDES = [
     headline: HERO_HEADLINE,
     description:
       'Verified flats, PGs, and shared apartments across Kharghar, Seawoods, Nerul, and Vashi with real room videos.',
-    ctaLabel: 'Explore Verified Flats →',
-    ctaTo: '/flats',
+    ctaLabel: 'Browse Verified Flats ↓',
+    ctaAction: 'scroll-flats' as const,
     cardTitle: 'Verified Listing Spotlight',
     cardSubtitle: 'Sector 3, Kharghar · 2 BHK',
     cardRows: [
       { label: 'Rent per person', value: '₹8,000 / mo' },
-      { label: 'Roommates', value: 'Females only (2 spots)' },
+      { label: 'Roommates', value: 'For Females (2 spots)' },
       { label: 'Tour media', value: '8 Photos + Video tour' },
     ],
   },
@@ -60,8 +57,8 @@ const SIH_BANNER_SLIDES = [
     headline: 'Know your true monthly\nand move-in cost upfront.',
     description:
       'Rent, security deposit, brokerage, Wi-Fi, and electricity split transparently per flatmate before visiting.',
-    ctaLabel: 'Browse Homes With Cost Split →',
-    ctaTo: '/flats',
+    ctaLabel: 'Explore Homes With Cost Split ↓',
+    ctaAction: 'scroll-flats' as const,
     cardTitle: 'Per-Person Move-In Ledger',
     cardSubtitle: 'Divided automatically by flatmates',
     cardRows: [
@@ -78,8 +75,8 @@ const SIH_BANNER_SLIDES = [
     headline: 'Females-only filter and\nhabit-scored roommates.',
     description:
       'Filter verified female-only flats in one click and match on sleep schedule, food habits, and cleanliness.',
-    ctaLabel: 'View Females-Only Flats →',
-    ctaTo: '/flats?preferred_gender=female',
+    ctaLabel: 'Show For-Females Flats ↓',
+    ctaAction: 'females-only' as const,
     cardTitle: 'Safe Roommate Matching',
     cardSubtitle: 'Built for students & professionals',
     cardRows: [
@@ -96,8 +93,8 @@ const SIH_BANNER_SLIDES = [
     headline: 'Search in plain English.\nMessage owners directly.',
     description:
       'Ask AI Flat Hunter by college, metro, or budget and chat with verified property contacts right inside the app.',
-    ctaLabel: 'Try AI Flat Hunter →',
-    ctaTo: '/flats?ai=1&q=Flat%20in%20Kharghar%20for%20females',
+    ctaLabel: 'Try AI Flat Hunter ↓',
+    ctaAction: 'ai-sample' as const,
     cardTitle: 'Example AI Search Prompt',
     cardSubtitle: '"1 BHK near Belpada Kharghar for females"',
     cardRows: [
@@ -108,9 +105,17 @@ const SIH_BANNER_SLIDES = [
   },
 ];
 
+function scrollToFlatsSection(): void {
+  const target = document.getElementById('all-flats');
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
 export function HomePage({ introReady = true }: { introReady?: boolean }) {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [typedHeadline, setTypedHeadline] = useState<string>(() => {
     try {
@@ -155,13 +160,14 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
   }, [introReady]);
 
   const [intent, setIntent] = useState<HeroIntent>('flats');
-  const [locality, setLocality] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedBhk, setSelectedBhk] = useState('');
-  const [selectedFurnishing, setSelectedFurnishing] = useState('');
-  const [femalesOnly, setFemalesOnly] = useState(false);
-  const [maxRent, setMaxRent] = useState('');
-  const [featuredFlats, setFeaturedFlats] = useState<PropertyItem[]>([]);
+  const [locality, setLocality] = useState(searchParams.get('locality') || '');
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
+  const [selectedBhk, setSelectedBhk] = useState(searchParams.get('bhk_type') || '');
+  const [selectedFurnishing, setSelectedFurnishing] = useState(
+    searchParams.get('furnishing_status') || ''
+  );
+  const [femalesOnly, setFemalesOnly] = useState(searchParams.get('preferred_gender') === 'female');
+  const [maxRent, setMaxRent] = useState(searchParams.get('max_rent') || '');
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
 
@@ -186,25 +192,32 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
     );
   };
 
-  useEffect(() => {
-    fetchProperties({ ordering: 'recently_confirmed' })
-      .then((res) => setFeaturedFlats(res.results.slice(0, 3)))
-      .catch(() => {});
-  }, []);
-
   const ownerTarget = user?.role === 'owner' || user?.role === 'admin' ? '/owner' : '/auth';
+
+  const applyLandingFilter = (updates: Record<string, string>, clearExisting = false) => {
+    const next = clearExisting ? new URLSearchParams() : new URLSearchParams(searchParams);
+    Object.entries(updates).forEach(([k, v]) => {
+      if (v) next.set(k, v);
+      else next.delete(k);
+    });
+    next.delete('page');
+    setSearchParams(next, { preventScrollReset: true });
+    scrollToFlatsSection();
+  };
 
   const handleFilterSearch = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const params = new URLSearchParams();
-    if (locality) params.set('locality', locality);
-    if (selectedBhk) params.set('bhk_type', selectedBhk);
-    if (selectedFurnishing) params.set('furnishing_status', selectedFurnishing);
-    if (femalesOnly) params.set('preferred_gender', 'female');
-    if (maxRent) params.set('max_rent', maxRent);
-    if (searchQuery.trim()) params.set('q', searchQuery.trim());
-    const qs = params.toString();
-    navigate(qs ? `/flats?${qs}` : '/flats');
+    applyLandingFilter(
+      {
+        locality,
+        bhk_type: selectedBhk,
+        furnishing_status: selectedFurnishing,
+        preferred_gender: femalesOnly ? 'female' : '',
+        max_rent: maxRent,
+        q: searchQuery.trim(),
+      },
+      true
+    );
   };
 
   const handleAiSearch = () => {
@@ -214,7 +227,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
         : selectedBhk
           ? `${selectedBhk.toUpperCase()} flat`
           : '2BHK flat',
-      locality ? `in ${locality.replace('-', ' ')}` : 'in Nerul or Seawoods',
+      locality ? `in ${locality.replace('-', ' ')}` : 'in Nerul or Kharghar',
       maxRent && Number(maxRent) < 100000
         ? `under ₹${maxRent} total`
         : 'budget ₹10000 per person',
@@ -224,7 +237,20 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
       .filter(Boolean)
       .join(' ');
     const q = searchQuery.trim().length >= 4 ? searchQuery.trim() : fallbackPrompt;
-    navigate(`/flats?ai=1&q=${encodeURIComponent(q)}`);
+    applyLandingFilter({ ai: '1', q }, true);
+  };
+
+  const handleSlideCta = (action: 'scroll-flats' | 'females-only' | 'ai-sample') => {
+    if (action === 'females-only') {
+      setFemalesOnly(true);
+      applyLandingFilter({ preferred_gender: 'female' }, true);
+      return;
+    }
+    if (action === 'ai-sample') {
+      applyLandingFilter({ ai: '1', q: 'Flat in Kharghar for females' }, true);
+      return;
+    }
+    scrollToFlatsSection();
   };
 
   return (
@@ -272,9 +298,13 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                       </h1>
                       <p className="bhk-sih-desc">{slide.description}</p>
                       <div className="bhk-sih-cta-row">
-                        <Link to={slide.ctaTo} className="bhk-sih-cta-btn">
+                        <button
+                          type="button"
+                          className="bhk-sih-cta-btn"
+                          onClick={() => handleSlideCta(slide.ctaAction)}
+                        >
                           {slide.ctaLabel}
-                        </Link>
+                        </button>
                       </div>
                     </div>
 
@@ -393,7 +423,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                   className="bhk-ref-input"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Try '2BHK near DY Patil Nerul under ₹18k'"
+                  placeholder="Try '1 BHK in Kharghar for females'"
                 />
 
                 <div className="bhk-ref-actions">
@@ -479,9 +509,14 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                   </button>
                 </div>
 
-                <Link to="/flats" className="bhk-ref-all-link">
-                  View all flats →
-                </Link>
+                <button
+                  type="button"
+                  className="bhk-ref-all-link"
+                  style={{ background: 'none', border: 0, cursor: 'pointer', padding: 0 }}
+                  onClick={scrollToFlatsSection}
+                >
+                  Jump to all flats ↓
+                </button>
               </div>
             </form>
           )}
@@ -509,7 +544,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
           {intent === 'owner' && (
             <div className="bhk-ref-intent-body">
               <div>
-                <strong>List your flat with zero brokerage</strong>
+                <strong>List your flat with zero hassle</strong>
                 <p>
                   Add real photos, publish exact per-person cost splits, and chat directly with
                   verified tenants.
@@ -525,110 +560,198 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
         </div>
       </section>
 
-      {/* 2. Spacious Verified Homes Grid (3-up Airbnb-style clean cards) */}
-      <section className="bhk-section-block">
-        <div className="bhk-section-header">
-          <div>
-            <h2 className="bhk-section-title">Verified homes in Navi Mumbai</h2>
-            <p className="bhk-section-sub">
-              Direct from owners, with rent and shared utilities calculated per person
-            </p>
+      {/* 2. The FindMeFlats Promise & Aesthetic Bento Showcase */}
+      <section className="bhk-promise-showcase" aria-label="What findmeflats provides">
+        <div className="bhk-promise-eyebrow">◆ THE FINDMEFLATS PROMISE ◆</div>
+
+        <div className="bhk-promise-pillars">
+          <div className="bhk-promise-pillar">
+            <div className="bhk-promise-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.1">
+                <path d="M6 4h12M6 9h12M6 14l7 6M6 9a5 5 0 0 1 0 10h2" />
+              </svg>
+            </div>
+            <div className="bhk-promise-text">
+              <span>Pricing</span>
+              <strong>No hidden charges</strong>
+            </div>
           </div>
-          <Link to="/flats" className="bhk-ref-head-link">
-            View all flats →
-          </Link>
+
+          <div className="bhk-promise-pillar">
+            <div className="bhk-promise-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.1">
+                <path d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </div>
+            <div className="bhk-promise-text">
+              <span>Trust</span>
+              <strong>Verified listers</strong>
+            </div>
+          </div>
+
+          <div className="bhk-promise-pillar">
+            <div className="bhk-promise-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.1">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="3.5" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a3.5 3.5 0 0 1 0 6.75" />
+              </svg>
+            </div>
+            <div className="bhk-promise-text">
+              <span>Matching</span>
+              <strong>Flatmates who fit</strong>
+            </div>
+          </div>
         </div>
 
-        {featuredFlats.length > 0 ? (
-          <div className="bhk-spacious-flats-grid">
-            {featuredFlats.map((item, idx) => {
-              const primaryImg = item.images.find((i) => i.is_primary) || item.images[0];
-              const fallbackPhoto = idx % 2 === 0 ? heroLiving : heroBedroom;
-              return (
-                <Link
-                  key={item.id}
-                  to={`/flats/${item.id}`}
-                  className="bhk-spacious-flat-card"
-                >
-                  <div className="bhk-spacious-flat-media">
-                    <img
-                      src={primaryImg ? primaryImg.image_url : fallbackPhoto}
-                      alt={item.title}
-                      className="bhk-spacious-flat-img"
-                    />
-                  </div>
-                  <div className="bhk-spacious-flat-body">
-                    <div className="bhk-spacious-flat-top">
-                      <strong>
-                        {formatBhkLabel(item.bhk_type)} in {item.locality.name}
-                      </strong>
-                      <span className="bhk-spacious-flat-price">
-                        {formatINR(item.cost_summary.monthly_rent_share)}
-                        <small>/mo</small>
-                      </span>
-                    </div>
-                    <p className="bhk-spacious-flat-sub">
-                      {formatFurnishingLabel(item.furnishing_status)} ·{' '}
-                      {item.nearby_landmark || item.display_address}
-                    </p>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 8,
-                        flexWrap: 'wrap',
-                        marginTop: 2,
-                      }}
-                    >
-                      <span className="bhk-spacious-flat-allin">
-                        Est. {formatINR(item.cost_summary.total_estimated_monthly_per_person)}/mo
-                        all-in per person
-                      </span>
-                      {(item.preferred_gender === 'female' || item.preferred_gender === 'male') && (
-                        <strong className="bhk-tag-gender">
-                          {item.preferred_gender === 'female' ? 'For Females' : 'For Males'}
-                        </strong>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
+        <div className="bhk-bento-grid">
+          <div className="bhk-bento-col">
+            <button
+              type="button"
+              className="bhk-bento-card bhk-bento-card-tall"
+              onClick={scrollToFlatsSection}
+            >
+              <div className="bhk-bento-inner">
+                <img src={heroLiving} alt="Sunlit verified flat" className="bhk-bento-img" />
+                <div className="bhk-bento-scrim" />
+                <div className="bhk-bento-copy">
+                  <strong>Flats</strong>
+                  <span>Verified homes &amp; video tours</span>
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              className="bhk-bento-card bhk-bento-card-tall"
+              onClick={() => handleSlideCta('ai-sample')}
+            >
+              <div className="bhk-bento-inner">
+                <span className="bhk-bento-new-pill">NEW</span>
+                <img
+                  src={bentoSeekers}
+                  alt="Students overlooking Navi Mumbai"
+                  className="bhk-bento-img"
+                />
+                <div className="bhk-bento-scrim" />
+                <div className="bhk-bento-copy">
+                  <strong>Find seekers</strong>
+                  <span>AI Hunter &amp; For-Females picks</span>
+                </div>
+              </div>
+            </button>
           </div>
-        ) : (
-          <div className="bhk-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-            <div>
-              <strong style={{ display: 'block', marginBottom: 4 }}>Browse all zero-brokerage flats</strong>
-              <span style={{ fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
-                Compare verified 1RK, 1BHK, 2BHK, 3BHK, and PG listings across Navi Mumbai.
-              </span>
-            </div>
-            <Link to="/flats" className="bhk-btn-primary">
-              View all flats →
-            </Link>
+
+          <div className="bhk-bento-col">
+            <button
+              type="button"
+              className="bhk-bento-card bhk-bento-card-wide"
+              onClick={() => navigate('/matches')}
+            >
+              <div className="bhk-bento-inner">
+                <img
+                  src={bentoFlatmates}
+                  alt="Compatible flatmates laughing on sofa"
+                  className="bhk-bento-img"
+                />
+                <div className="bhk-bento-scrim" />
+                <div className="bhk-bento-copy">
+                  <strong>Flatmates</strong>
+                  <span>Matched on lifestyle &amp; chats</span>
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              className="bhk-bento-card bhk-bento-card-wide"
+              onClick={() => navigate(ownerTarget)}
+            >
+              <div className="bhk-bento-inner">
+                <img
+                  src={heroBedroom}
+                  alt="Bright furnished room listing"
+                  className="bhk-bento-img"
+                />
+                <div className="bhk-bento-scrim" />
+                <div className="bhk-bento-copy">
+                  <strong>My listings</strong>
+                  <span>Your ads, views, enquiries</span>
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              className="bhk-bento-card bhk-bento-card-wide"
+              style={{ height: 80, padding: 0, display: 'flex', alignItems: 'center' }}
+              onClick={() => handleSlideCta('females-only')}
+            >
+              <div
+                style={{
+                  width: '100%',
+                  padding: '0 22px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                }}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <strong style={{ fontSize: 16, color: '#0f2442' }}>
+                    For Females · Quick Safety Filter
+                  </strong>
+                  <span style={{ fontSize: 13, color: '#4a5b75' }}>
+                    Jump straight to verified female-preferred homes
+                  </span>
+                </div>
+                <span className="bhk-tag-gender">For Females →</span>
+              </div>
+            </button>
           </div>
-        )}
+        </div>
       </section>
 
-      {/* 3. Spacious Horizontal Neighbourhoods Strip */}
+      {/* 3. All Flats Directly on Landing Page (with filters, AI, and Map View) */}
+      <FlatsExplorer embedded />
+
+      {/* 4. Spacious Horizontal Neighbourhoods Strip */}
       <section className="bhk-section-block">
         <div className="bhk-section-header">
           <div>
             <h2 className="bhk-section-title">Explore Navi Mumbai neighbourhoods</h2>
-            <p className="bhk-section-sub">Pick an area to see active listings nearby</p>
+            <p className="bhk-section-sub">Pick an area to filter active listings above</p>
           </div>
-          <Link to="/flats" className="bhk-ref-head-link">
-            View map &amp; all →
-          </Link>
+          <button
+            type="button"
+            className="bhk-ref-head-link"
+            style={{ background: 'none', border: 0, cursor: 'pointer', padding: 0 }}
+            onClick={() => applyLandingFilter({}, true)}
+          >
+            Show all areas ↑
+          </button>
         </div>
 
         <div className="bhk-spacious-locality-rail">
           {NEIGHBOURHOODS.map((loc) => (
-            <Link
+            <button
               key={loc.slug}
-              to={`/flats?locality=${encodeURIComponent(loc.slug)}`}
+              type="button"
               className="bhk-spacious-locality-card"
+              style={{
+                background: 'none',
+                border: 0,
+                padding: 0,
+                textAlign: 'left',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+              }}
+              onClick={() => {
+                setLocality(loc.slug);
+                applyLandingFilter({ locality: loc.slug }, true);
+              }}
             >
               <div className="bhk-spacious-locality-media">
                 <img
@@ -641,23 +764,27 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                 <strong>{loc.name}</strong>
                 <span>{loc.hint}</span>
               </div>
-            </Link>
+            </button>
           ))}
         </div>
       </section>
 
-      {/* 4. Open Navy Bottom Banner */}
+      {/* 5. Bottom CTA Banner */}
       <section className="bhk-ref-bottom-banner">
         <div className="bhk-ref-banner-copy">
-          <h2>Save a full month&apos;s brokerage, every time.</h2>
+          <h2>Every detail upfront before you visit.</h2>
           <p>
             Every findmeflats home splits rent, deposit, Wi-Fi, electricity, and maid share per person
             before you even message the owner.
           </p>
         </div>
-        <Link to="/flats" className="bhk-btn-primary bhk-ref-banner-cta">
-          Explore Verified Homes →
-        </Link>
+        <button
+          type="button"
+          className="bhk-btn-primary bhk-ref-banner-cta"
+          onClick={scrollToFlatsSection}
+        >
+          Explore Verified Homes ↑
+        </button>
       </section>
     </div>
   );

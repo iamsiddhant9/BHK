@@ -1132,6 +1132,190 @@ select {
   color: var(--bhk-text-muted);
 }
 
+.bhk-promise-showcase {
+  background: linear-gradient(180deg, #fffaf5 0%, #fcf5ed 100%);
+  border: 1px solid #efe3d5;
+  border-radius: 24px;
+  padding: 32px 32px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.bhk-promise-eyebrow {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8f3b22;
+}
+
+.bhk-promise-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(15, 36, 66, 0.08);
+}
+
+.bhk-promise-pillar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.bhk-promise-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fff1ea 0%, #ffe0cf 100%);
+  border: 1px solid rgba(230, 90, 36, 0.22);
+  color: #e65a24;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px rgba(230, 90, 36, 0.12);
+}
+
+.bhk-promise-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bhk-promise-text span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bhk-text-secondary);
+}
+
+.bhk-promise-text strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f2442;
+  letter-spacing: -0.01em;
+}
+
+.bhk-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.bhk-bento-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.bhk-bento-card {
+  display: block;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid #eee4d8;
+  border-radius: 22px;
+  padding: 7px;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(15, 36, 66, 0.06);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+  text-decoration: none;
+  font-family: inherit;
+  width: 100%;
+}
+
+.bhk-bento-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(15, 36, 66, 0.11);
+}
+
+.bhk-bento-card-tall {
+  height: 296px;
+}
+
+.bhk-bento-card-wide {
+  height: 244px;
+}
+
+.bhk-bento-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--bhk-surface-muted);
+}
+
+.bhk-bento-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.36s ease;
+}
+
+.bhk-bento-card:hover .bhk-bento-img {
+  transform: scale(1.035);
+}
+
+.bhk-bento-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    8deg,
+    rgba(255, 255, 255, 0.98) 12%,
+    rgba(255, 255, 255, 0.86) 30%,
+    rgba(255, 255, 255, 0.28) 54%,
+    transparent 78%
+  );
+  pointer-events: none;
+}
+
+.bhk-bento-new-pill {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: #e65a24;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(230, 90, 36, 0.35);
+  z-index: 2;
+}
+
+.bhk-bento-copy {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 2;
+}
+
+.bhk-bento-copy strong {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #0f2442;
+}
+
+.bhk-bento-copy span {
+  font-size: 14px;
+  font-weight: 500;
+  color: #4a5b75;
+}
+
 .bhk-spacious-locality-rail {
   width: 100%;
   max-width: 100%;
@@ -1320,6 +1504,36 @@ select {
   .bhk-spacious-flats-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
+  }
+
+  .bhk-promise-showcase {
+    padding: 24px 16px 26px;
+    border-radius: 18px;
+    gap: 20px;
+  }
+
+  .bhk-promise-pillars {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding-bottom: 18px;
+  }
+
+  .bhk-bento-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .bhk-bento-col {
+    gap: 14px;
+  }
+
+  .bhk-bento-card-tall,
+  .bhk-bento-card-wide {
+    height: 220px;
+  }
+
+  .bhk-bento-copy strong {
+    font-size: 21px;
   }
 
   .bhk-spacious-locality-card {

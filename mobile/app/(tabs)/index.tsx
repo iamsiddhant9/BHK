@@ -153,7 +153,7 @@ export default function HomeScreen() {
 
   useEffect(() => {
     fetchProperties()
-      .then((res) => setFeatured(res.results.slice(0, 4)))
+      .then((res) => setFeatured(res.results))
       .catch(() => {});
   }, []);
 
@@ -517,68 +517,127 @@ export default function HomeScreen() {
           )}
         </View>
 
-        {/* 2. Spacious Verified Homes */}
+        {/* 2. The FindMeFlats Promise & Bento Showcase */}
+        <View style={styles.promiseShowcase}>
+          <Text style={styles.promiseEyebrow}>◆ THE FINDMEFLATS PROMISE ◆</Text>
+          <View style={styles.promisePillarsRow}>
+            <View style={styles.promisePillar}>
+              <Text style={styles.promisePillarSub}>Pricing</Text>
+              <Text style={styles.promisePillarTitle}>No hidden charges</Text>
+            </View>
+            <View style={styles.promisePillar}>
+              <Text style={styles.promisePillarSub}>Trust</Text>
+              <Text style={styles.promisePillarTitle}>Verified listers</Text>
+            </View>
+            <View style={styles.promisePillar}>
+              <Text style={styles.promisePillarSub}>Matching</Text>
+              <Text style={styles.promisePillarTitle}>Flatmates who fit</Text>
+            </View>
+          </View>
+
+          <View style={styles.bentoGrid}>
+            <Pressable style={styles.bentoCard} onPress={() => router.push('/flats')}>
+              <Image source={require('../../assets/hero-living.jpg')} style={styles.bentoImg} />
+              <View style={styles.bentoOverlay}>
+                <Text style={styles.bentoTitle}>Flats</Text>
+                <Text style={styles.bentoSub}>Verified homes &amp; video tours</Text>
+              </View>
+            </Pressable>
+
+            <Pressable style={styles.bentoCard} onPress={() => router.push('/(tabs)/matches')}>
+              <Image source={require('../../assets/bento-flatmates.jpg')} style={styles.bentoImg} />
+              <View style={styles.bentoOverlay}>
+                <Text style={styles.bentoTitle}>Flatmates</Text>
+                <Text style={styles.bentoSub}>Matched on lifestyle &amp; chats</Text>
+              </View>
+            </Pressable>
+
+            <Pressable
+              style={styles.bentoCard}
+              onPress={() =>
+                router.push({ pathname: '/flats', params: { ai: '1', q: 'Flat in Kharghar for females' } })
+              }
+            >
+              <Image source={require('../../assets/bento-seekers.jpg')} style={styles.bentoImg} />
+              <View style={styles.bentoNewPill}>
+                <Text style={styles.bentoNewText}>NEW</Text>
+              </View>
+              <View style={styles.bentoOverlay}>
+                <Text style={styles.bentoTitle}>Find seekers</Text>
+                <Text style={styles.bentoSub}>AI Hunter &amp; For-Females picks</Text>
+              </View>
+            </Pressable>
+
+            <Pressable style={styles.bentoCard} onPress={openOwnerFlow}>
+              <Image source={require('../../assets/hero-bedroom.jpg')} style={styles.bentoImg} />
+              <View style={styles.bentoOverlay}>
+                <Text style={styles.bentoTitle}>My listings</Text>
+                <Text style={styles.bentoSub}>Your ads, views, enquiries</Text>
+              </View>
+            </Pressable>
+          </View>
+        </View>
+
+        {/* 3. All Verified Flats Right on Landing Page */}
         <View style={styles.sectionRow}>
           <View style={styles.sectionHeadCopy}>
-            <Text style={styles.sectionRowTitle}>Verified homes in Navi Mumbai</Text>
+            <Text style={styles.sectionRowTitle}>All verified flats &amp; PGs</Text>
             <Text style={styles.sectionRowSub}>
               Direct from owners, all-in costs split upfront
             </Text>
           </View>
           <Pressable onPress={() => router.push('/flats')}>
-            <Text style={styles.seeAllText}>View all flats →</Text>
+            <Text style={styles.seeAllText}>Filters &amp; map →</Text>
           </Pressable>
         </View>
 
         {featured.length > 0 && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <View style={styles.spaciousRow}>
-              {featured.map((item, idx) => {
-                const primary = item.images.find((i) => i.is_primary) || item.images[0];
-                const fallback =
-                  idx % 2 === 0
-                    ? require('../../assets/hero-living.jpg')
-                    : require('../../assets/hero-bedroom.jpg');
-                return (
-                  <Pressable
-                    key={item.id}
-                    style={styles.spaciousFlatCard}
-                    onPress={() => router.push(`/flats/${item.id}`)}
-                  >
-                    <Image
-                      source={primary ? { uri: primary.image_url } : fallback}
-                      style={styles.spaciousFlatImg}
-                    />
-                    <View style={styles.spaciousFlatBody}>
-                      <View style={styles.spaciousFlatTop}>
-                        <Text style={styles.spaciousFlatTitle} numberOfLines={1}>
-                          {formatBhkLabel(item.bhk_type)} in {item.locality.name}
-                        </Text>
-                        <Text style={styles.spaciousFlatPrice}>
-                          {formatINR(item.cost_summary.monthly_rent_share)}/mo
+          <View style={{ gap: 16 }}>
+            {featured.map((item, idx) => {
+              const primary = item.images.find((i) => i.is_primary) || item.images[0];
+              const fallback =
+                idx % 2 === 0
+                  ? require('../../assets/hero-living.jpg')
+                  : require('../../assets/hero-bedroom.jpg');
+              return (
+                <Pressable
+                  key={item.id}
+                  style={styles.allFlatCard}
+                  onPress={() => router.push(`/flats/${item.id}`)}
+                >
+                  <Image
+                    source={primary ? { uri: primary.image_url } : fallback}
+                    style={styles.allFlatImg}
+                  />
+                  <View style={styles.spaciousFlatBody}>
+                    <View style={styles.spaciousFlatTop}>
+                      <Text style={styles.spaciousFlatTitle} numberOfLines={1}>
+                        {formatBhkLabel(item.bhk_type)} in {item.locality.name}
+                      </Text>
+                      <Text style={styles.spaciousFlatPrice}>
+                        {formatINR(item.cost_summary.monthly_rent_share)}/mo
+                      </Text>
+                    </View>
+                    <Text style={styles.spaciousFlatSub} numberOfLines={1}>
+                      {formatFurnishingLabel(item.furnishing_status)} ·{' '}
+                      {item.nearby_landmark || item.display_address}
+                    </Text>
+                    <Text style={styles.spaciousFlatAllIn}>
+                      Est. {formatINR(item.cost_summary.total_estimated_monthly_per_person)}/mo
+                      all-in per person
+                    </Text>
+                    {(item.preferred_gender === 'female' || item.preferred_gender === 'male') && (
+                      <View style={styles.genderPill}>
+                        <Text style={styles.genderPillText}>
+                          {item.preferred_gender === 'female' ? 'For Females' : 'For Males'}
                         </Text>
                       </View>
-                      <Text style={styles.spaciousFlatSub} numberOfLines={1}>
-                        {formatFurnishingLabel(item.furnishing_status)} ·{' '}
-                        {item.nearby_landmark || item.display_address}
-                      </Text>
-                      <Text style={styles.spaciousFlatAllIn}>
-                        Est. {formatINR(item.cost_summary.total_estimated_monthly_per_person)}/mo
-                        all-in per person
-                      </Text>
-                      {(item.preferred_gender === 'female' || item.preferred_gender === 'male') && (
-                        <View style={styles.genderPill}>
-                          <Text style={styles.genderPillText}>
-                            {item.preferred_gender === 'female' ? 'For Females' : 'For Males'}
-                          </Text>
-                        </View>
-                      )}
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </ScrollView>
+                    )}
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
         )}
 
         {/* 3. Spacious Neighbourhoods Rail */}
@@ -908,6 +967,86 @@ const styles = StyleSheet.create({
     width: 256,
     gap: 9,
   },
+  allFlatCard: {
+    width: '100%',
+    backgroundColor: bhkColors.surface,
+    borderWidth: 1,
+    borderColor: bhkColors.border,
+    borderRadius: 16,
+    padding: 10,
+    gap: 10,
+  },
+  allFlatImg: {
+    width: '100%',
+    height: 176,
+    borderRadius: 12,
+    backgroundColor: bhkColors.surfaceMuted,
+  },
+  promiseShowcase: {
+    marginTop: 22,
+    backgroundColor: '#FCF6EE',
+    borderWidth: 1,
+    borderColor: '#EFE3D5',
+    borderRadius: 18,
+    padding: 14,
+    gap: 12,
+  },
+  promiseEyebrow: {
+    textAlign: 'center',
+    fontSize: 10.5,
+    fontWeight: '800',
+    letterSpacing: 1.4,
+    color: '#8F3B22',
+  },
+  promisePillarsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'space-between',
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(15,36,66,0.08)',
+  },
+  promisePillar: { flex: 1, gap: 1 },
+  promisePillarSub: { fontSize: 10, fontWeight: '600', color: bhkColors.textSecondary },
+  promisePillarTitle: { fontSize: 11.5, fontWeight: '800', color: bhkColors.textPrimary },
+  bentoGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    justifyContent: 'space-between',
+  },
+  bentoCard: {
+    width: '48.2%',
+    height: 152,
+    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#EDE3D7',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  bentoImg: { width: '100%', height: '100%' },
+  bentoOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  bentoTitle: { fontSize: 15, fontWeight: '800', color: '#0F2442' },
+  bentoSub: { fontSize: 10.5, fontWeight: '500', color: '#4A5B75' },
+  bentoNewPill: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    backgroundColor: bhkColors.primary,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 999,
+  },
+  bentoNewText: { fontSize: 9.5, fontWeight: '800', color: '#FFFFFF', letterSpacing: 0.6 },
   spaciousFlatImg: {
     width: '100%',
     height: 154,
