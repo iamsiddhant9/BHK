@@ -1257,16 +1257,23 @@ select {
   align-items: center;
   gap: 7px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--bhk-navy);
-  padding: 6px 0;
-  border-bottom: 1px solid transparent;
-  transition: color 0.18s ease, border-color 0.18s ease;
+  background: #fff5ef;
+  border: 1px solid rgba(230, 90, 36, 0.28);
+  border-radius: 999px;
+  padding: 7px 14px;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.bhk-pro-contact-link svg {
+  color: var(--bhk-primary);
 }
 
 .bhk-pro-contact-link:hover {
   color: var(--bhk-primary);
-  border-bottom-color: var(--bhk-primary);
+  border-color: var(--bhk-primary);
+  background: #ffece2;
 }
 
 .bhk-pro-pillars {
@@ -1282,7 +1289,7 @@ select {
 }
 
 .bhk-pro-icon {
-  color: var(--bhk-navy);
+  color: var(--bhk-primary);
   margin-bottom: 4px;
 }
 
@@ -1315,9 +1322,13 @@ select {
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 600;
-  color: var(--bhk-text-secondary);
+  font-weight: 700;
+  color: var(--bhk-navy);
   white-space: nowrap;
+}
+
+.bhk-pro-quick-label svg {
+  color: var(--bhk-primary);
 }
 
 .bhk-pro-quick-links {
@@ -1334,20 +1345,22 @@ select {
   padding: 6px 12px;
   font-family: inherit;
   font-size: 13px;
-  font-weight: 500;
-  color: var(--bhk-text-primary);
+  font-weight: 600;
+  color: var(--bhk-navy);
   cursor: pointer;
-  transition: border-color 0.18s ease, color 0.18s ease;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 }
 
 .bhk-pro-quick-btn:hover {
-  border-color: var(--bhk-navy);
-  color: var(--bhk-navy);
+  border-color: var(--bhk-primary);
+  color: var(--bhk-primary);
+  background: #fff7f3;
 }
 
 .bhk-home-about-card {
-  background: #ffffff;
+  background: linear-gradient(135deg, #fffdf9 0%, #faf3ea 100%);
   border: 1px solid var(--bhk-border);
+  border-top: 3px solid var(--bhk-navy);
   border-radius: 14px;
   padding: 32px 34px;
   display: grid;
@@ -1364,8 +1377,9 @@ select {
 
 .bhk-pro-eyebrow {
   font-size: 12px;
-  font-weight: 600;
-  color: var(--bhk-text-secondary);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--bhk-primary);
 }
 
 .bhk-home-about-toggle {
@@ -1391,16 +1405,16 @@ select {
 
 .bhk-home-about-arrow {
   display: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: 1px solid var(--bhk-border);
-  background: var(--bhk-surface-muted);
-  color: var(--bhk-navy);
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 90, 36, 0.28);
+  background: #fff5ef;
+  color: var(--bhk-primary);
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .bhk-home-about-body {
@@ -1428,36 +1442,36 @@ select {
 .bhk-home-about-actions {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
   flex-wrap: wrap;
 }
 
 .bhk-pro-link-primary {
   font-size: 14px;
-  font-weight: 600;
-  color: var(--bhk-navy);
-  border-bottom: 1px solid var(--bhk-navy);
+  font-weight: 700;
+  color: var(--bhk-primary);
+  border-bottom: 1.5px solid var(--bhk-primary);
   padding-bottom: 2px;
 }
 
 .bhk-pro-link-primary:hover {
-  color: var(--bhk-primary);
-  border-bottom-color: var(--bhk-primary);
+  color: var(--bhk-navy);
+  border-bottom-color: var(--bhk-navy);
 }
 
 .bhk-pro-link-muted {
   font-size: 14px;
-  font-weight: 500;
-  color: var(--bhk-text-secondary);
+  font-weight: 600;
+  color: var(--bhk-navy);
 }
 
 .bhk-pro-link-muted:hover {
-  color: var(--bhk-navy);
+  color: var(--bhk-primary);
 }
 
 .bhk-home-about-facts {
   margin: 0;
-  border-left: 1px solid var(--bhk-border-subtle);
+  border-left: 1px solid var(--bhk-border);
   padding-left: 28px;
   display: flex;
   flex-direction: column;
@@ -1490,17 +1504,17 @@ select {
 .bhk-home-about-fact dd {
   margin: 0;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--bhk-navy);
   text-align: right;
 }
 
 .bhk-home-about-fact a {
-  color: var(--bhk-navy);
+  color: var(--bhk-primary);
 }
 
 .bhk-home-about-fact a:hover {
-  color: var(--bhk-primary);
+  color: var(--bhk-navy);
 }
 
 .bhk-faq-section {
