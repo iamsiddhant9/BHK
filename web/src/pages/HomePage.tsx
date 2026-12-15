@@ -672,7 +672,48 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
         </div>
       </section>
 
-      {/* 6. Honest FAQ */}
+      {/* 6. About Us — Real Student Story */}
+      <section className="bhk-home-about-card" id="about-us" aria-label="About findmeflats">
+        <div className="bhk-home-about-main">
+          <span className="bhk-authentic-kicker">About Us</span>
+          <h2>Built by 2 Navi Mumbai college students fixing our own flat hunt.</h2>
+          <p>
+            When shifting around Kharghar and Nerul campuses, finding a genuine room meant sifting
+            through forwarded WhatsApp messages, unclear brokerage demands, and staged photos. We
+            started <strong>findmeflats</strong> to put real walkthrough videos, upfront per-person
+            cost breakdowns, and safe flatmate matching in one honest place.
+          </p>
+          <p>
+            We&apos;re still growing week by week—verifying real flats by hand and shaping features
+            directly from student and tenant feedback.
+          </p>
+          <div className="bhk-home-about-actions">
+            <Link to="/about" className="bhk-btn-primary">
+              Read About Us
+            </Link>
+            <Link to="/reviews" className="bhk-btn-secondary">
+              Reviews &amp; Suggestions
+            </Link>
+          </div>
+        </div>
+
+        <aside className="bhk-home-about-facts">
+          <div className="bhk-home-about-fact">
+            <span>Founders</span>
+            <strong>2 Navi Mumbai college students</strong>
+          </div>
+          <div className="bhk-home-about-fact">
+            <span>What we publish</span>
+            <strong>Unedited room photos, video tours &amp; honest splits</strong>
+          </div>
+          <div className="bhk-home-about-fact">
+            <span>Reach us directly</span>
+            <a href="tel:+919699201559">+91 96992 01559 · Call or WhatsApp</a>
+          </div>
+        </aside>
+      </section>
+
+      {/* 7. Honest FAQ */}
       <section className="bhk-faq-section" aria-label="Common questions">
         <div className="bhk-section-header">
           <div>

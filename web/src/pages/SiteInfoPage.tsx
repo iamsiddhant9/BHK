@@ -75,16 +75,21 @@ export function SiteInfoPage({ kind }: { kind: InfoKind }) {
     return (
       <div className="bhk-info-page">
         <div className="bhk-info-hero-card">
-          <span className="bhk-authentic-kicker">About findmeflats.</span>
-          <h1>Honest flat &amp; flatmate discovery built for Navi Mumbai.</h1>
+          <span className="bhk-authentic-kicker">About Us · findmeflats.</span>
+          <h1>Built by 2 Navi Mumbai college students who lived the flat hunt.</h1>
           <p className="bhk-info-lead">
-            findmeflats helps college students and working professionals across Kharghar, Nerul,
-            Seawoods, Vashi, CBD Belapur, Sanpada, and Juinagar inspect real rooms, see full
-            per-person costs upfront, and connect with habit-compatible flatmates.
+            Finding a room or reliable flatmates near Kharghar, Nerul, Seawoods, Vashi, CBD Belapur,
+            Sanpada, or Juinagar shouldn&apos;t require trusting blurry screenshots or surprise
+            broker fees. Two college students built findmeflats to share real room walkthrough
+            videos, transparent per-person rent &amp; deposit splits, and gender-safe flatmate
+            matches.
           </p>
           <div className="bhk-info-actions">
             <Link to="/flats" className="bhk-btn-primary">
               Browse Verified Flats
+            </Link>
+            <Link to="/reviews" className="bhk-btn-secondary">
+              Share Reviews &amp; Feature Ideas
             </Link>
             <a href="tel:+919699201559" className="bhk-btn-secondary">
               <PhoneCall size={15} aria-hidden="true" />
@@ -98,9 +103,9 @@ export function SiteInfoPage({ kind }: { kind: InfoKind }) {
             <ShieldCheck size={20} className="bhk-how-icon" aria-hidden="true" />
             <h2>Manual Verification Before Badging</h2>
             <p>
-              New listings submitted by owners or existing tenants go through manual review by our
-              moderation team before receiving a Verified badge. Unedited WhatsApp room photos and
-              walkthrough videos are prioritized over stock visuals.
+              We are hands-on and growing step by step: new listings submitted by owners or
+              existing tenants are reviewed manually before receiving a Verified badge. Real
+              WhatsApp room photos and walkthrough videos always take priority over stock visuals.
             </p>
           </article>
 
@@ -114,6 +119,17 @@ export function SiteInfoPage({ kind }: { kind: InfoKind }) {
             </p>
           </article>
         </section>
+
+        <article className="bhk-info-card">
+          <h2>Building Openly With Early Users</h2>
+          <p>
+            Because we are actively building findmeflats while studying, every review, bug report,
+            or flat lead directly helps us improve the platform. Have a vacancy to list or want to
+            suggest something missing?{' '}
+            <a href="tel:+919699201559">Call/WhatsApp +91 96992 01559</a> or post on our{' '}
+            <Link to="/reviews">Reviews &amp; Feedback page</Link>.
+          </p>
+        </article>
       </div>
     );
   }

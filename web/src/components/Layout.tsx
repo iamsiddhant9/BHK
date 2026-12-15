@@ -66,10 +66,13 @@ export function Layout() {
     { to: '/', label: 'Home' },
     { to: '/flats', label: 'Flats' },
     { to: '/matches', label: 'Flatmates' },
+    { to: '/about', label: 'About Us' },
     ...(user?.role === 'owner' ? [{ to: '/owner', label: 'Owner' }] : []),
     ...(user?.role === 'admin' ? [{ to: '/admin', label: 'Admin' }] : []),
     { to: user ? '/profile' : '/auth', label: user ? 'Profile' : 'Sign in' },
   ];
+
+  const mobileNavItems = navItems.filter((item) => item.to !== '/about');
 
   return (
     <div className="bhk-app-shell">
@@ -109,8 +112,8 @@ export function Layout() {
                 <img src={logoHorizontal} alt="findmeflats." className="bhk-footer-logo-img" />
               </Link>
               <p className="bhk-footer-tagline">
-                Navi Mumbai&apos;s verified housing &amp; flatmate platform — real walkthrough
-                videos, transparent per-person rent splits, and gender-safe matching.
+                Built by 2 Navi Mumbai college students — real walkthrough videos, transparent
+                per-person rent splits, and gender-safe flatmate matching.
               </p>
               <div className="bhk-footer-contact-stack">
                 <a href="tel:+919699201559" className="bhk-footer-contact-pill">
@@ -240,7 +243,7 @@ export function Layout() {
       <AiAssistantWidget />
 
       <nav className="bhk-bottom-nav" aria-label="Mobile navigation">
-        {navItems.map((item) => (
+        {mobileNavItems.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}

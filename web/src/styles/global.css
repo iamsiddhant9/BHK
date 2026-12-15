@@ -1384,6 +1384,89 @@ select {
   color: var(--bhk-text-secondary);
 }
 
+.bhk-home-about-card {
+  background: linear-gradient(135deg, #fffdf9 0%, #faf3ea 100%);
+  border: 1px solid var(--bhk-border);
+  border-left: 4px solid var(--bhk-primary);
+  border-radius: 20px;
+  padding: 28px 30px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.bhk-home-about-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bhk-home-about-main h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.4vw, 25px);
+  line-height: 1.25;
+  color: var(--bhk-navy);
+  letter-spacing: -0.02em;
+}
+
+.bhk-home-about-main p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--bhk-text-secondary);
+}
+
+.bhk-home-about-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.bhk-home-about-facts {
+  background: #ffffff;
+  border: 1px solid var(--bhk-border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bhk-home-about-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--bhk-border-subtle);
+}
+
+.bhk-home-about-fact:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.bhk-home-about-fact span {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bhk-text-secondary);
+}
+
+.bhk-home-about-fact strong,
+.bhk-home-about-fact a {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--bhk-navy);
+}
+
+.bhk-home-about-fact a:hover {
+  color: var(--bhk-primary);
+}
+
 .bhk-faq-section {
   display: flex;
   flex-direction: column;
@@ -1573,8 +1656,13 @@ select {
 
   .bhk-how-grid,
   .bhk-commute-pills,
-  .bhk-faq-grid {
+  .bhk-faq-grid,
+  .bhk-home-about-card {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bhk-home-about-card {
+    padding: 22px 16px;
   }
 
   .bhk-bento-copy strong {
