@@ -76,7 +76,10 @@ export function SiteInfoPage({ kind }: { kind: InfoKind }) {
       <div className="bhk-info-page">
         <div className="bhk-info-hero-card">
           <span className="bhk-authentic-kicker">About Us · findmeflats.</span>
-          <h1>Built by 2 Navi Mumbai college students who lived the flat hunt.</h1>
+          <h1>
+            Built with local understanding. Designed to make finding a home simpler, safer, and more
+            transparent.
+          </h1>
           <p className="bhk-info-lead">
             Finding a room or reliable flatmates near Kharghar, Nerul, Seawoods, Vashi, CBD Belapur,
             Sanpada, or Juinagar shouldn&apos;t require trusting blurry screenshots or surprise

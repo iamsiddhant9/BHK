@@ -676,7 +676,10 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
       <section className="bhk-home-about-card" id="about-us" aria-label="About findmeflats">
         <div className="bhk-home-about-main">
           <span className="bhk-authentic-kicker">About Us</span>
-          <h2>Built by 2 Navi Mumbai college students fixing our own flat hunt.</h2>
+          <h2>
+            Built with local understanding. Designed to make finding a home simpler, safer, and more
+            transparent.
+          </h2>
           <p>
             When shifting around Kharghar and Nerul campuses, finding a genuine room meant sifting
             through forwarded WhatsApp messages, unclear brokerage demands, and staged photos. We
