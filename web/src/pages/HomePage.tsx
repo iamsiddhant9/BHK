@@ -14,7 +14,6 @@ import bentoFlatmates from '../assets/bento-flatmates.webp';
 import bentoSeekers from '../assets/bento-seekers.webp';
 import heroBedroom from '../assets/hero-bedroom.webp';
 import heroLiving from '../assets/hero-living.webp';
-import naviMumbaiHero from '../assets/navi-mumbai-hero-2k.webp';
 import belapurImg from '../assets/localities/cbd-belapur.webp';
 import juinagarImg from '../assets/localities/juinagar.webp';
 import khargharImg from '../assets/localities/kharghar.webp';
@@ -93,8 +92,6 @@ const LANDING_FAQS = [
   },
 ];
 
-const NAVI_MUMBAI_SKYLINE_ALT = 'Navi Mumbai Palm Beach Road skyline';
-
 export function HomePage({ introReady = true }: { introReady?: boolean }) {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -169,19 +166,8 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
 
   return (
     <div className="bhk-landing">
-      {/* 1. Pure Navi Mumbai Skyline Hero + Clean Search Card */}
+      {/* 1. Top Search Card */}
       <section className="bhk-ref-hero-wrap" data-ready={introReady ? '1' : '0'}>
-        <div className="bhk-hero-stage">
-          <img
-            src={naviMumbaiHero}
-            alt={NAVI_MUMBAI_SKYLINE_ALT}
-            className="bhk-hero-backdrop-img"
-            loading="eager"
-            decoding="sync"
-            fetchPriority="high"
-          />
-        </div>
-
         <div className="bhk-ref-search-card">
           <div className="bhk-ref-card-top">
             <div className="bhk-ref-tabs" role="tablist" aria-label="Choose what you need">
