@@ -567,79 +567,72 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
         </div>
       </section>
 
-      {/* 5. How Verification Works & Campus/Station Quick-Picks */}
-      <section className="bhk-authentic-trust-wrap" id="how-it-works">
-        <div className="bhk-authentic-header">
+      {/* 4. Verification Standards & Local Shortcuts — Clean Editorial Layout */}
+      <section className="bhk-pro-section" id="how-it-works">
+        <div className="bhk-pro-section-head">
           <div>
-            <span className="bhk-authentic-kicker">Built for real Navi Mumbai house-hunts</span>
-            <h2 className="bhk-section-title">How every listing stays honest</h2>
+            <h2 className="bhk-section-title">How every listing is verified</h2>
+            <p className="bhk-section-sub">
+              Reviewed manually across Kharghar, Nerul, Seawoods, and Vashi before going live.
+            </p>
           </div>
-          <a href="tel:+919699201559" className="bhk-authentic-phone-link">
-            <PhoneCall size={15} aria-hidden="true" />
-            <span>Visit help: +91 96992 01559</span>
+          <a href="tel:+919699201559" className="bhk-pro-contact-link">
+            <PhoneCall size={14} aria-hidden="true" />
+            <span>+91 96992 01559</span>
           </a>
         </div>
 
-        <div className="bhk-how-grid">
-          <article className="bhk-how-card">
-            <div className="bhk-how-top">
-              <span className="bhk-how-step">01</span>
-              <Video size={18} className="bhk-how-icon" aria-hidden="true" />
-            </div>
-            <h3>Raw photos &amp; walkthrough videos</h3>
+        <div className="bhk-pro-pillars">
+          <div className="bhk-pro-pillar">
+            <Video size={18} className="bhk-pro-icon" aria-hidden="true" />
+            <h3>Unedited room walkthroughs</h3>
             <p>
-              Listings include real room photos and owner walkthrough videos—no studio-lit stock
-              renders or bait-and-switch bedrooms.
+              Real room photographs and owner video tours let you inspect layout and light before
+              scheduling a visit.
             </p>
-          </article>
+          </div>
 
-          <article className="bhk-how-card">
-            <div className="bhk-how-top">
-              <span className="bhk-how-step">02</span>
-              <IndianRupee size={18} className="bhk-how-icon" aria-hidden="true" />
-            </div>
-            <h3>Exact per-person cost breakdown</h3>
+          <div className="bhk-pro-pillar">
+            <IndianRupee size={18} className="bhk-pro-icon" aria-hidden="true" />
+            <h3>Transparent per-person costs</h3>
             <p>
-              Rent share, deposit per head, brokerage (if any), maintenance, and electricity setup
-              are spelled out clearly upfront.
+              Monthly share, deposit per head, maintenance, and any shared brokerage are listed
+              upfront with no hidden extras.
             </p>
-          </article>
+          </div>
 
-          <article className="bhk-how-card">
-            <div className="bhk-how-top">
-              <span className="bhk-how-step">03</span>
-              <CheckCircle2 size={18} className="bhk-how-icon" aria-hidden="true" />
-            </div>
-            <h3>Manual verification &amp; gender safety</h3>
+          <div className="bhk-pro-pillar">
+            <CheckCircle2 size={18} className="bhk-pro-icon" aria-hidden="true" />
+            <h3>Verified listers &amp; gender safety</h3>
             <p>
-              Admins review new listings before marking them verified, and For-Females flats &amp;
-              female flatmate discovery remain strictly isolated.
+              Each listing is checked before verification, and female-preferred flats and flatmate
+              matches stay strictly isolated.
             </p>
-          </article>
+          </div>
         </div>
 
-        <div className="bhk-commute-strip">
-          <div className="bhk-commute-label">
-            <TrainFront size={16} aria-hidden="true" />
-            <strong>Quick campus &amp; station picks</strong>
-          </div>
-          <div className="bhk-commute-pills">
+        <div className="bhk-pro-quick-row">
+          <span className="bhk-pro-quick-label">
+            <TrainFront size={14} aria-hidden="true" />
+            Quick filters
+          </span>
+          <div className="bhk-pro-quick-links">
             {CAMPUS_AND_STATION_PICKS.map((pick) => (
               <button
                 key={pick.label}
                 type="button"
-                className="bhk-commute-btn"
+                className="bhk-pro-quick-btn"
                 onClick={() => navigateToFlats(pick.params)}
+                title={pick.sub}
               >
-                <strong>{pick.label}</strong>
-                <span>{pick.sub}</span>
+                {pick.label}
               </button>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 5. About Us — Collapsible on Mobile with Arrow */}
+      {/* 5. About Us — Clean Editorial Split (Collapsible on Mobile) */}
       <section
         className="bhk-home-about-card"
         id="about-us"
@@ -655,53 +648,55 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
             onClick={() => setAboutExpanded((prev) => !prev)}
           >
             <div className="bhk-home-about-head-text">
-              <span className="bhk-authentic-kicker">About Us</span>
+              <span className="bhk-pro-eyebrow">About findmeflats</span>
               <h2>
                 Built with local understanding. Designed to make finding a home simpler, safer, and
                 more transparent.
               </h2>
             </div>
             <span className="bhk-home-about-arrow" aria-hidden="true">
-              <ChevronDown size={18} />
+              <ChevronDown size={17} />
             </span>
           </button>
 
           <div id="home-about-details" className="bhk-home-about-body">
             <p>
-              When shifting around Kharghar and Nerul campuses, finding a genuine room meant sifting
-              through forwarded WhatsApp messages, unclear brokerage demands, and staged photos. We
-              started <strong>findmeflats</strong> to put real walkthrough videos, upfront per-person
-              cost breakdowns, and safe flatmate matching in one honest place.
-            </p>
-            <p>
-              We&apos;re still growing week by week—verifying real flats by hand and shaping features
-              directly from student and tenant feedback.
+              Searching around Kharghar and Nerul campuses often means sorting through scattered
+              WhatsApp forwards, unclear deposits, and unverified photos. Created by two Navi Mumbai
+              college students, <strong>findmeflats</strong> brings real walkthrough videos, clear
+              per-person cost splits, and safe flatmate matching into one reliable space.
             </p>
             <div className="bhk-home-about-actions">
-              <Link to="/about" className="bhk-btn-primary">
-                Read About Us
+              <Link to="/about" className="bhk-pro-link-primary">
+                More about us →
               </Link>
-              <Link to="/reviews" className="bhk-btn-secondary">
-                Reviews &amp; Suggestions
+              <Link to="/reviews" className="bhk-pro-link-muted">
+                Reviews &amp; feedback
               </Link>
             </div>
           </div>
         </div>
 
-        <aside className="bhk-home-about-facts">
+        <dl className="bhk-home-about-facts">
           <div className="bhk-home-about-fact">
-            <span>Founders</span>
-            <strong>2 Navi Mumbai college students</strong>
+            <dt>Team</dt>
+            <dd>2 Navi Mumbai students</dd>
           </div>
           <div className="bhk-home-about-fact">
-            <span>What we publish</span>
-            <strong>Unedited room photos, video tours &amp; honest splits</strong>
+            <dt>Coverage</dt>
+            <dd>Kharghar to Vashi corridor</dd>
           </div>
           <div className="bhk-home-about-fact">
-            <span>Reach us directly</span>
-            <a href="tel:+919699201559">+91 96992 01559 · Call or WhatsApp</a>
+            <dt>Listing standards</dt>
+            <dd>Real photos, videos &amp; cost splits</dd>
           </div>
-        </aside>
+          <div className="bhk-home-about-fact">
+            <dt>Visit helpline</dt>
+            <dd>
+              <a href="tel:+919699201559">+91 96992 01559</a>
+            </dd>
+          </div>
+        </dl>
       </section>
 
       {/* 7. Honest FAQ */}
