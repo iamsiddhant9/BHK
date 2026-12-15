@@ -1,18 +1,27 @@
-import { IndianRupee, ShieldCheck, Users } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronDown,
+  IndianRupee,
+  PhoneCall,
+  ShieldCheck,
+  TrainFront,
+  Users,
+  Video,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import bentoFlatmates from '../assets/bento-flatmates.jpg';
-import bentoSeekers from '../assets/bento-seekers.jpg';
-import heroBedroom from '../assets/hero-bedroom.jpg';
-import heroLiving from '../assets/hero-living.jpg';
+import bentoFlatmates from '../assets/bento-flatmates.webp';
+import bentoSeekers from '../assets/bento-seekers.webp';
+import heroBedroom from '../assets/hero-bedroom.webp';
+import heroLiving from '../assets/hero-living.webp';
 import naviMumbaiHero from '../assets/navi-mumbai-hero-2k.webp';
-import belapurImg from '../assets/localities/cbd-belapur.jpg';
-import juinagarImg from '../assets/localities/juinagar.jpg';
-import khargharImg from '../assets/localities/kharghar.jpg';
-import nerulImg from '../assets/localities/nerul.jpg';
-import sanpadaImg from '../assets/localities/sanpada.jpg';
-import seawoodsImg from '../assets/localities/seawoods.jpg';
-import vashiImg from '../assets/localities/vashi.jpg';
+import belapurImg from '../assets/localities/cbd-belapur.webp';
+import juinagarImg from '../assets/localities/juinagar.webp';
+import khargharImg from '../assets/localities/kharghar.webp';
+import nerulImg from '../assets/localities/nerul.webp';
+import sanpadaImg from '../assets/localities/sanpada.webp';
+import seawoodsImg from '../assets/localities/seawoods.webp';
+import vashiImg from '../assets/localities/vashi.webp';
 import { formatINR } from '../api/properties';
 import { FlatsExplorer } from '../components/FlatsExplorer';
 import { useAuth } from '../context/AuthContext';
@@ -27,6 +36,62 @@ const NEIGHBOURHOODS = [
   { slug: 'vashi', name: 'Vashi', hint: 'Plaza & Harbour Line', image: vashiImg },
   { slug: 'sanpada', name: 'Sanpada', hint: 'Palm Beach Road', image: sanpadaImg },
   { slug: 'juinagar', name: 'Juinagar', hint: 'Quiet Sectors', image: juinagarImg },
+];
+
+const CAMPUS_AND_STATION_PICKS: Array<{
+  label: string;
+  sub: string;
+  params: Record<string, string>;
+}> = [
+  {
+    label: 'Bharati Vidyapeeth · Kharghar',
+    sub: 'Sector 3 & Belpada rooms',
+    params: { locality: 'kharghar' },
+  },
+  {
+    label: 'D.Y. Patil & Terna · Nerul',
+    sub: 'Student & shared flats',
+    params: { locality: 'nerul' },
+  },
+  {
+    label: 'Seawoods Grand Central',
+    sub: 'Station & Lakefront homes',
+    params: { locality: 'seawoods' },
+  },
+  {
+    label: 'Vashi Station & Plaza',
+    sub: 'Working professional stays',
+    params: { locality: 'vashi' },
+  },
+  {
+    label: 'For-Females Safe Stays',
+    sub: 'Verified women-only flats',
+    params: { preferred_gender: 'female' },
+  },
+  {
+    label: 'PGs & Shared Rooms',
+    sub: 'Per-bed monthly splits',
+    params: { bhk_type: 'pg' },
+  },
+];
+
+const LANDING_FAQS = [
+  {
+    q: 'Are all listings ₹0 brokerage?',
+    a: 'Direct owner listings carry ₹0 brokerage. When an existing tenant shares a society flat rented via a local broker, the exact shared brokerage per person is disclosed right inside the cost card—never surprised after a visit.',
+  },
+  {
+    q: 'How does the For-Females filter & flatmate safety work?',
+    a: 'Flats marked For Females highlight clearly in bold on every card and filter instantly. In Flatmate Discovery, female seekers only match with and see verified female seekers.',
+  },
+  {
+    q: 'Can I verify a flat before visiting or paying a token?',
+    a: 'Yes. Look for the Verified badge, watch the uploaded walkthrough video inside the listing, and call or WhatsApp +91 96992 01559 directly to schedule a live visit before transferring any deposit.',
+  },
+  {
+    q: 'How can owners or existing flatmates post a vacant bed or room?',
+    a: 'Switch to List Your Flat above or open the Owner Studio after signing in as an Owner, upload photos or a quick WhatsApp video tour, and our team reviews and verifies the listing.',
+  },
 ];
 
 const NAVI_MUMBAI_SKYLINE_ALT = 'Navi Mumbai Palm Beach Road skyline';
@@ -375,7 +440,13 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
               onClick={scrollToFlatsSection}
             >
               <div className="bhk-bento-inner">
-                <img src={heroLiving} alt="Sunlit verified flat" className="bhk-bento-img" />
+                <img
+                  src={heroLiving}
+                  alt="Sunlit verified flat"
+                  className="bhk-bento-img"
+                  loading="lazy"
+                  decoding="async"
+                />
                 <div className="bhk-bento-scrim" />
                 <div className="bhk-bento-copy">
                   <strong>Flats</strong>
@@ -395,6 +466,8 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                   src={bentoSeekers}
                   alt="Students overlooking Navi Mumbai"
                   className="bhk-bento-img"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <div className="bhk-bento-scrim" />
                 <div className="bhk-bento-copy">
@@ -416,6 +489,8 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                   src={bentoFlatmates}
                   alt="Compatible flatmates laughing on sofa"
                   className="bhk-bento-img"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <div className="bhk-bento-scrim" />
                 <div className="bhk-bento-copy">
@@ -435,6 +510,8 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                   src={heroBedroom}
                   alt="Bright furnished room listing"
                   className="bhk-bento-img"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <div className="bhk-bento-scrim" />
                 <div className="bhk-bento-copy">
@@ -446,34 +523,13 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
 
             <button
               type="button"
-              className="bhk-bento-card bhk-bento-card-wide"
-              style={{
-                height: 80,
-                padding: 0,
-                display: 'flex',
-                alignItems: 'center',
-                background: 'linear-gradient(125deg, #0f2442 0%, #17345e 100%)',
-                borderColor: '#0f2442',
-              }}
+              className="bhk-bento-card bhk-bento-safety-banner"
               onClick={() => handleSlideCta('females-only')}
             >
-              <div
-                style={{
-                  width: '100%',
-                  padding: '0 22px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 12,
-                }}
-              >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <strong style={{ fontSize: 16, color: '#ffffff' }}>
-                    For Females · Quick Safety Filter
-                  </strong>
-                  <span style={{ fontSize: 13, color: 'rgba(255, 255, 255, 0.8)' }}>
-                    Jump straight to verified female-preferred homes
-                  </span>
+              <div className="bhk-bento-safety-row">
+                <div className="bhk-bento-safety-copy">
+                  <strong>For Females · Quick Safety Filter</strong>
+                  <span>Jump straight to verified female-preferred homes</span>
                 </div>
                 <span className="bhk-tag-gender">For Females →</span>
               </div>
@@ -526,6 +582,8 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                   src={loc.image}
                   alt={`${loc.name}, Navi Mumbai`}
                   className="bhk-spacious-locality-img"
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
               <div className="bhk-spacious-locality-body">
@@ -537,22 +595,125 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
         </div>
       </section>
 
-      {/* 5. Bottom CTA Banner */}
+      {/* 5. How Verification Works & Campus/Station Quick-Picks */}
+      <section className="bhk-authentic-trust-wrap" id="how-it-works">
+        <div className="bhk-authentic-header">
+          <div>
+            <span className="bhk-authentic-kicker">Built for real Navi Mumbai house-hunts</span>
+            <h2 className="bhk-section-title">How every listing stays honest</h2>
+          </div>
+          <a href="tel:+919699201559" className="bhk-authentic-phone-link">
+            <PhoneCall size={15} aria-hidden="true" />
+            <span>Visit help: +91 96992 01559</span>
+          </a>
+        </div>
+
+        <div className="bhk-how-grid">
+          <article className="bhk-how-card">
+            <div className="bhk-how-top">
+              <span className="bhk-how-step">01</span>
+              <Video size={18} className="bhk-how-icon" aria-hidden="true" />
+            </div>
+            <h3>Raw photos &amp; walkthrough videos</h3>
+            <p>
+              Listings include real room photos and owner walkthrough videos—no studio-lit stock
+              renders or bait-and-switch bedrooms.
+            </p>
+          </article>
+
+          <article className="bhk-how-card">
+            <div className="bhk-how-top">
+              <span className="bhk-how-step">02</span>
+              <IndianRupee size={18} className="bhk-how-icon" aria-hidden="true" />
+            </div>
+            <h3>Exact per-person cost breakdown</h3>
+            <p>
+              Rent share, deposit per head, brokerage (if any), maintenance, and electricity setup
+              are spelled out clearly upfront.
+            </p>
+          </article>
+
+          <article className="bhk-how-card">
+            <div className="bhk-how-top">
+              <span className="bhk-how-step">03</span>
+              <CheckCircle2 size={18} className="bhk-how-icon" aria-hidden="true" />
+            </div>
+            <h3>Manual verification &amp; gender safety</h3>
+            <p>
+              Admins review new listings before marking them verified, and For-Females flats &amp;
+              female flatmate discovery remain strictly isolated.
+            </p>
+          </article>
+        </div>
+
+        <div className="bhk-commute-strip">
+          <div className="bhk-commute-label">
+            <TrainFront size={16} aria-hidden="true" />
+            <strong>Quick campus &amp; station picks</strong>
+          </div>
+          <div className="bhk-commute-pills">
+            {CAMPUS_AND_STATION_PICKS.map((pick) => (
+              <button
+                key={pick.label}
+                type="button"
+                className="bhk-commute-btn"
+                onClick={() => {
+                  setLocality(pick.params.locality || '');
+                  setFemalesOnly(pick.params.preferred_gender === 'female');
+                  setSelectedBhk(pick.params.bhk_type || '');
+                  applyLandingFilter(pick.params, true);
+                }}
+              >
+                <strong>{pick.label}</strong>
+                <span>{pick.sub}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Honest FAQ */}
+      <section className="bhk-faq-section" aria-label="Common questions">
+        <div className="bhk-section-header">
+          <div>
+            <h2 className="bhk-section-title">Straight answers before you visit</h2>
+            <p className="bhk-section-sub">How findmeflats handles verification, brokerage, and safety</p>
+          </div>
+        </div>
+        <div className="bhk-faq-grid">
+          {LANDING_FAQS.map((item) => (
+            <details key={item.q} className="bhk-faq-item">
+              <summary className="bhk-faq-summary">
+                <span>{item.q}</span>
+                <ChevronDown size={17} className="bhk-faq-chevron" aria-hidden="true" />
+              </summary>
+              <p className="bhk-faq-answer">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* 7. Bottom CTA Banner */}
       <section className="bhk-ref-bottom-banner">
         <div className="bhk-ref-banner-copy">
           <h2>Every detail upfront before you visit.</h2>
           <p>
-            Every findmeflats home splits rent, deposit, Wi-Fi, electricity, and maid share per person
-            before you even message the owner.
+            Every findmeflats home splits rent, deposit, Wi-Fi, electricity, and maintenance per
+            person before you even pick up the phone.
           </p>
         </div>
-        <button
-          type="button"
-          className="bhk-btn-primary bhk-ref-banner-cta"
-          onClick={scrollToFlatsSection}
-        >
-          Explore Verified Homes ↑
-        </button>
+        <div className="bhk-ref-banner-actions">
+          <Link to={ownerTarget} className="bhk-ref-banner-secondary">
+            List a Vacancy
+          </Link>
+          <button
+            type="button"
+            className="bhk-btn-primary bhk-ref-banner-cta"
+            onClick={scrollToFlatsSection}
+          >
+            Explore Verified Homes ↑
+          </button>
+        </div>
       </section>
     </div>
   );

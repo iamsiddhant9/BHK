@@ -1,9 +1,17 @@
+import uuid
+
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
+from django.core.cache import cache
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.properties.models import Property
+
 from .models import Conversation, ConversationParticipant, Message, UserBlock
+
+WS_RATE_LIMIT_MAX_MESSAGES = 30
+WS_RATE_LIMIT_WINDOW_SECONDS = 60
 
 
 class ChatConsumer(AsyncJsonWebsocketConsumer):
@@ -46,6 +54,10 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
                     "payload": {"user_id": str(user.id), "read_at": read_at},
                 },
             )
+            return
+
+        if not await self._check_ws_rate_limit(user.id):
+            await self.send_json({"type": "error", "detail": "Too many messages sent. Please slow down."})
             return
 
         body = (content.get("body") or "").strip()
@@ -92,10 +104,37 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
         return now.isoformat()
 
     @database_sync_to_async
+    def _check_ws_rate_limit(self, user_id) -> bool:
+        key = f"ws_msg_rate:{user_id}"
+        count = cache.get(key)
+        if count is None:
+            cache.set(key, 1, timeout=WS_RATE_LIMIT_WINDOW_SECONDS)
+            return True
+        if int(count) >= WS_RATE_LIMIT_MAX_MESSAGES:
+            return False
+        try:
+            cache.incr(key)
+        except ValueError:
+            cache.set(key, 1, timeout=WS_RATE_LIMIT_WINDOW_SECONDS)
+        return True
+
+    @database_sync_to_async
     def _persist_message(self, conv_id: str, user_id, body: str, attachment_id):
         conv = Conversation.objects.filter(pk=conv_id).first()
         if not conv:
             return None, "Conversation not found."
+
+        validated_attachment_id = None
+        if attachment_id:
+            try:
+                parsed_prop_id = uuid.UUID(str(attachment_id))
+            except (ValueError, TypeError):
+                return None, "Invalid attachment property ID."
+            if not Property.objects.filter(
+                pk=parsed_prop_id, availability_status=Property.AvailabilityStatus.ACTIVE
+            ).exists():
+                return None, "Attached property listing is unavailable."
+            validated_attachment_id = parsed_prop_id
 
         if conv.type != Conversation.Type.GROUP:
             other_ids = list(
@@ -112,7 +151,7 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             conversation=conv,
             sender_id=user_id,
             body=body,
-            attachment_property_id=attachment_id,
+            attachment_property_id=validated_attachment_id,
         )
         now = timezone.now()
         conv.last_message_at = now

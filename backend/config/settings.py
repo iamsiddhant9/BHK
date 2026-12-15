@@ -204,7 +204,7 @@ CORS_ALLOWED_ORIGINS = [
 for _prod_origin in ("https://findmeflats.tech", "https://www.findmeflats.tech"):
     if _prod_origin not in CORS_ALLOWED_ORIGINS:
         CORS_ALLOWED_ORIGINS.append(_prod_origin)
-_default_cors_regex = r"^https://.*\.vercel\.app$" if ON_RENDER else ""
+_default_cors_regex = ""
 CORS_ALLOWED_ORIGIN_REGEXES = [
     r.strip()
     for r in os.getenv("CORS_ALLOWED_ORIGIN_REGEXES", _default_cors_regex).split(",")
@@ -267,6 +267,12 @@ SPECTACULAR_SETTINGS = {
 _default_redis_url = "" if ON_RENDER else "redis://127.0.0.1:6379/0"
 REDIS_URL = (os.getenv("REDIS_URL", _default_redis_url) or "").strip()
 if REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+        }
+    }
     CHANNEL_LAYERS = {
         "default": {
             "BACKEND": "channels_redis.core.RedisChannelLayer",
@@ -274,6 +280,11 @@ if REDIS_URL:
         }
     }
 else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        }
+    }
     CHANNEL_LAYERS = {
         "default": {
             "BACKEND": "channels.layers.InMemoryChannelLayer",

@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
+from apps.properties.models import SavedProperty
 from apps.properties.serializers import PropertyListSerializer
 
 from .models import AISearchQuery
@@ -47,9 +48,20 @@ class AIFlatHunterView(APIView):
             used_fallback=used_fallback,
         )
 
+        saved_ids = (
+            set(
+                SavedProperty.objects.filter(
+                    user=request.user,
+                    property_id__in=[prop.id for prop, _, _ in ranked_properties],
+                ).values_list("property_id", flat=True)
+            )
+            if request.user.is_authenticated and ranked_properties
+            else set()
+        )
+        serializer_ctx = {"request": request, "saved_property_ids": saved_ids}
         serialized_results = []
         for prop, match_score, reason in ranked_properties:
-            item_data = PropertyListSerializer(prop, context={"request": request}).data
+            item_data = PropertyListSerializer(prop, context=serializer_ctx).data
             item_data["match_score"] = match_score
             item_data["recommendation_reason"] = reason
             serialized_results.append(item_data)

@@ -66,25 +66,28 @@ class FlatmateDiscoverView(APIView):
         max_budget = request.query_params.get("max_budget")
         min_score = request.query_params.get("min_score")
 
+        my_gender = getattr(getattr(me, "profile", None), "gender", "")
+        if my_gender == "female":
+            candidates = candidates.filter(profile__gender="female")
+        elif my_gender == "male":
+            candidates = candidates.exclude(profile__gender="female")
+
         if occupation_filter:
             candidates = candidates.filter(profile__occupation=occupation_filter)
+        if max_budget and str(max_budget).isdigit():
+            candidates = candidates.filter(
+                Q(profile__monthly_budget_min__isnull=True)
+                | Q(profile__monthly_budget_min__lte=int(max_budget))
+            )
 
         weights = load_active_weights()
         results = []
-        for candidate in candidates:
+        for candidate in candidates[:250]:
             if not is_gender_compatible_for_flatmate(me, candidate):
                 continue
             profile = getattr(candidate, "profile", None)
             if locality_filter and (
                 not profile or locality_filter not in (profile.preferred_localities or [])
-            ):
-                continue
-            if (
-                max_budget
-                and str(max_budget).isdigit()
-                and profile
-                and profile.monthly_budget_min is not None
-                and profile.monthly_budget_min > int(max_budget)
             ):
                 continue
 
@@ -94,7 +97,14 @@ class FlatmateDiscoverView(APIView):
             results.append(serialize_seeker_card(candidate, compat, request=request))
 
         results.sort(key=lambda item: item["compatibility"]["score"], reverse=True)
-        return Response({"count": len(results), "results": results})
+        total = len(results)
+        raw_limit = request.query_params.get("limit")
+        raw_offset = request.query_params.get("offset")
+        if raw_limit and str(raw_limit).isdigit():
+            limit = max(1, min(100, int(raw_limit)))
+            offset = int(raw_offset) if raw_offset and str(raw_offset).isdigit() else 0
+            results = results[offset : offset + limit]
+        return Response({"count": total, "results": results})
 
 
 class FlatmateProfileDetailView(APIView):

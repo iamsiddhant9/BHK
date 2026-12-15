@@ -3,7 +3,8 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import datetime, timedelta
 
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg, Count, Q, Sum
+from django.db.models.functions import TruncDate
 from django.utils import timezone
 
 from apps.accounts.models import User
@@ -49,12 +50,19 @@ def _build_day_buckets(days: int) -> tuple[datetime, list[str]]:
 
 
 def _bucket_queryset_by_date(qs, field: str, buckets: dict[str, int]) -> None:
-    for dt in qs.values_list(field, flat=True):
-        if dt is None:
+    tz = timezone.get_current_timezone()
+    rows = (
+        qs.annotate(day=TruncDate(field, tzinfo=tz))
+        .values("day")
+        .annotate(total=Count("id"))
+    )
+    for row in rows:
+        day = row.get("day")
+        if day is None:
             continue
-        key = timezone.localdate(dt).isoformat()
+        key = day.isoformat()
         if key in buckets:
-            buckets[key] += 1
+            buckets[key] = int(row["total"] or 0)
 
 
 def _build_trends(days: int) -> list[dict]:
@@ -77,13 +85,21 @@ def _build_trends(days: int) -> list[dict]:
     )
     _bucket_queryset_by_date(Message.objects.filter(created_at__gte=start_dt), "created_at", metrics["messages"])
 
-    for entered_at, duration in PageVisitEvent.objects.filter(entered_at__gte=start_dt).values_list(
-        "entered_at", "duration_seconds"
-    ):
-        key = timezone.localdate(entered_at).isoformat()
+    tz = timezone.get_current_timezone()
+    visit_rows = (
+        PageVisitEvent.objects.filter(entered_at__gte=start_dt)
+        .annotate(day=TruncDate("entered_at", tzinfo=tz))
+        .values("day")
+        .annotate(views=Count("id"), total_duration=Sum("duration_seconds"))
+    )
+    for row in visit_rows:
+        day = row.get("day")
+        if day is None:
+            continue
+        key = day.isoformat()
         if key in metrics["page_views"]:
-            metrics["page_views"][key] += 1
-            metrics["dwell_seconds"][key] += int(duration or 0)
+            metrics["page_views"][key] = int(row["views"] or 0)
+            metrics["dwell_seconds"][key] = int(row["total_duration"] or 0)
 
     series = []
     for label in labels:

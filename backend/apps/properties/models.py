@@ -104,7 +104,7 @@ class Property(UUIDTimeStampedModel):
     title = models.CharField(max_length=160)
     description = models.TextField()
     property_type = models.CharField(
-        max_length=24, choices=PropertyType.choices, default=PropertyType.APARTMENT
+        max_length=24, choices=PropertyType.choices, default=PropertyType.APARTMENT, db_index=True
     )
     bhk_type = models.CharField(max_length=16, choices=BHKType.choices, db_index=True)
     furnishing_status = models.CharField(
@@ -138,7 +138,7 @@ class Property(UUIDTimeStampedModel):
         max_length=28, choices=PreferredTenantType.choices, default=PreferredTenantType.ANY
     )
     preferred_gender = models.CharField(
-        max_length=12, choices=PreferredGender.choices, default=PreferredGender.ANY
+        max_length=12, choices=PreferredGender.choices, default=PreferredGender.ANY, db_index=True
     )
     house_rules = models.JSONField(default=list, blank=True)
 
@@ -160,7 +160,7 @@ class Property(UUIDTimeStampedModel):
         default=AvailabilityStatus.ACTIVE,
         db_index=True,
     )
-    is_verified = models.BooleanField(default=False)
+    is_verified = models.BooleanField(default=False, db_index=True)
     available_from = models.DateField(default=timezone.localdate)
     last_confirmed_at = models.DateTimeField(default=timezone.now, db_index=True)
     expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
@@ -170,6 +170,7 @@ class Property(UUIDTimeStampedModel):
         ordering = ["-last_confirmed_at", "-created_at"]
         indexes = [
             models.Index(fields=["availability_status", "locality", "bhk_type", "monthly_rent"]),
+            models.Index(fields=["availability_status", "preferred_gender", "is_verified"]),
         ]
 
     def __str__(self) -> str:

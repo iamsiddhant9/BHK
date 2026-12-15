@@ -11,7 +11,7 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.core.permissions import AuthRateThrottle, IsAdminRole
-from apps.core.validators import validate_uploaded_image
+from apps.core.validators import sanitize_uploaded_image
 
 from .models import AuthOTP, User, UserProfile
 from .serializers import (
@@ -469,7 +469,7 @@ class AvatarUploadView(APIView):
         uploaded = serializer.validated_data["avatar"]
 
         try:
-            safe_filename = validate_uploaded_image(uploaded)
+            safe_filename, clean_bytes = sanitize_uploaded_image(uploaded, max_dimension=512)
         except DjangoValidationError as exc:
             return Response({"detail": exc.messages[0]}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -479,8 +479,7 @@ class AvatarUploadView(APIView):
         )
         if profile.avatar:
             profile.avatar.delete(save=False)
-        uploaded.seek(0)
-        profile.avatar.save(safe_filename, ContentFile(uploaded.read()), save=True)
+        profile.avatar.save(safe_filename, ContentFile(clean_bytes), save=True)
         return Response(UserProfileSerializer(profile, context={"request": request}).data)
 
 

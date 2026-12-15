@@ -11,6 +11,8 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core.mail import send_mail
+from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 from google.auth.transport import requests as google_auth_requests
 from google.oauth2 import id_token as google_id_token
@@ -42,6 +44,18 @@ def normalize_otp_target(target: str) -> str:
     if "@" in cleaned:
         return cleaned.lower()
     return re.sub(r"[\s-]+", "", cleaned)
+
+
+def _mask_target(target: str) -> str:
+    """Redact PII before writing OTP targets to application logs."""
+    cleaned = normalize_otp_target(target)
+    if "@" in cleaned:
+        local, domain = cleaned.split("@", 1)
+        prefix = local[:2] if len(local) > 2 else local[:1]
+        return f"{prefix}***@{domain}"
+    if len(cleaned) > 4:
+        return f"***{cleaned[-4:]}"
+    return "***"
 
 
 def hash_otp_code(target: str, raw_code: str) -> str:
@@ -102,7 +116,12 @@ def create_otp_challenge(
     else:
         _dispatch_sms_otp(normalized_target, raw_code)
 
-    logger.info("OTP challenge created for target=%s purpose=%s id=%s", normalized_target, purpose, otp.id)
+    logger.info(
+        "OTP challenge created for target=%s purpose=%s id=%s",
+        _mask_target(normalized_target),
+        purpose,
+        otp.id,
+    )
     return otp, raw_code
 
 
@@ -171,19 +190,15 @@ def _dispatch_email_otp(
                 return True, None
         except urllib.error.HTTPError as exc:  # pragma: no cover - external HTTP error
             detail = exc.read().decode("utf-8", errors="replace")
-            logger.warning("Resend email OTP HTTP %s for %s: %s", exc.code, target, detail)
-            reason = ""
-            try:
-                parsed = json.loads(detail)
-                if isinstance(parsed, dict) and isinstance(parsed.get("message"), str):
-                    reason = parsed["message"].strip()
-            except Exception:
-                reason = ""
-            if reason:
-                return False, f"Resend error ({exc.code}): {reason}"
-            return False, f"Resend error ({exc.code}). Verify RESEND_FROM_EMAIL domain or key."
+            logger.warning(
+                "Resend email OTP HTTP %s for %s: %s",
+                exc.code,
+                _mask_target(target),
+                detail,
+            )
+            return False, "Email delivery failed. Please verify provider configuration or try again shortly."
         except Exception as exc:  # pragma: no cover - external HTTP API failure
-            logger.warning("Resend email OTP delivery failed for %s: %s", target, exc)
+            logger.warning("Resend email OTP delivery failed for %s: %s", _mask_target(target), exc)
             return False, "Could not reach email provider."
 
     def _send_via_django() -> str | None:
@@ -198,8 +213,8 @@ def _dispatch_email_otp(
             )
             return None
         except Exception as exc:  # pragma: no cover - external SMTP network failure
-            logger.warning("Email OTP delivery failed for %s: %s", target, exc)
-            return str(exc)
+            logger.warning("Email OTP delivery failed for %s: %s", _mask_target(target), exc)
+            return "Email delivery failed."
 
     email_backend = getattr(settings, "EMAIL_BACKEND", "")
     if email_backend.endswith("smtp.EmailBackend"):
@@ -344,14 +359,14 @@ def _dispatch_sms_otp(target: str, raw_code: str) -> None:
                 return
         except urllib.error.HTTPError as exc:  # pragma: no cover - external HTTP error
             body = exc.read().decode("utf-8", errors="replace")
-            logger.warning("SMS webhook OTP HTTP %s for %s: %s", exc.code, target, body)
+            logger.warning("SMS webhook OTP HTTP %s for %s: %s", exc.code, _mask_target(target), body)
             return
         except Exception as exc:  # pragma: no cover - external HTTP failure
-            logger.warning("SMS webhook OTP failed for %s: %s", target, exc)
+            logger.warning("SMS webhook OTP failed for %s: %s", _mask_target(target), exc)
             return
 
     if settings.DEBUG:
-        logger.info("DEV SMS OTP for %s: %s", target, raw_code)
+        logger.info("DEV SMS OTP created for %s", _mask_target(target))
 
 
 def verify_otp_challenge(
@@ -360,33 +375,37 @@ def verify_otp_challenge(
     raw_code: str,
     purpose: str = AuthOTP.Purpose.LOGIN,
 ) -> tuple[bool, str, AuthOTP | None]:
-    """Verify an OTP code, enforcing expiry and maximum attempt limits."""
+    """Verify an OTP code atomically with row-level locking to prevent concurrent brute-force."""
     normalized_target = normalize_otp_target(target)
-    otp = (
-        AuthOTP.objects.filter(
-            target=normalized_target,
-            purpose=purpose,
-            consumed_at__isnull=True,
+    with transaction.atomic():
+        otp = (
+            AuthOTP.objects.select_for_update()
+            .filter(
+                target=normalized_target,
+                purpose=purpose,
+                consumed_at__isnull=True,
+            )
+            .order_by("-created_at")
+            .first()
         )
-        .order_by("-created_at")
-        .first()
-    )
 
-    if otp is None:
-        return False, "No active OTP challenge found.", None
+        if otp is None:
+            return False, "No active OTP challenge found.", None
 
-    if otp.expires_at <= timezone.now():
-        return False, "OTP has expired. Request a new code.", None
+        if otp.expires_at <= timezone.now():
+            return False, "OTP has expired. Request a new code.", None
 
-    if otp.attempts >= MAX_OTP_ATTEMPTS:
-        return False, "Maximum OTP verification attempts exceeded.", None
+        if otp.attempts >= MAX_OTP_ATTEMPTS:
+            return False, "Maximum OTP verification attempts exceeded.", None
 
-    expected_hash = hash_otp_code(normalized_target, raw_code)
-    if not secrets.compare_digest(otp.code_hash, expected_hash):
-        otp.attempts += 1
-        otp.save(update_fields=["attempts", "updated_at"])
-        return False, "Invalid OTP code.", None
+        expected_hash = hash_otp_code(normalized_target, raw_code)
+        if not secrets.compare_digest(otp.code_hash, expected_hash):
+            AuthOTP.objects.filter(pk=otp.pk).update(
+                attempts=F("attempts") + 1,
+                updated_at=timezone.now(),
+            )
+            return False, "Invalid OTP code.", None
 
-    otp.consumed_at = timezone.now()
-    otp.save(update_fields=["consumed_at", "updated_at"])
-    return True, "OTP verified.", otp
+        otp.consumed_at = timezone.now()
+        otp.save(update_fields=["consumed_at", "updated_at"])
+        return True, "OTP verified.", otp

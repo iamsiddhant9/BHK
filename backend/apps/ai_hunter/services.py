@@ -163,15 +163,19 @@ def extract_requirements(raw_query: str) -> tuple[ExtractedRequirements, bool]:
     )
 
     try:
-        client = genai.Client(api_key=api_key)
+        client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(timeout=10_000),
+        )
         prompt = SYSTEM_EXTRACTION_PROMPT.format(today=date.today().isoformat())
+        bounded_query = raw_query.strip()[:500]
         response = None
         last_exc: Exception | None = None
         for model_name in candidate_models:
             try:
                 response = client.models.generate_content(
                     model=model_name,
-                    contents=f"{prompt}\n\nUser request:\n{raw_query}",
+                    contents=f"{prompt}\n\n<user_query>\n{bounded_query}\n</user_query>",
                     config=types.GenerateContentConfig(
                         temperature=0.1,
                         response_mime_type="application/json",
@@ -329,9 +333,14 @@ def find_suggested_flatmates(user: User, criteria: ExtractedRequirements) -> lis
         .exclude(pk=me.pk)
         .select_related("profile", "lifestyle")
     )
+    my_gender = getattr(getattr(me, "profile", None), "gender", "")
+    if my_gender == "female":
+        candidates = candidates.filter(profile__gender="female")
+    elif my_gender == "male":
+        candidates = candidates.exclude(profile__gender="female")
 
     ranked = []
-    for candidate in candidates:
+    for candidate in candidates[:200]:
         if not is_gender_compatible_for_flatmate(me, candidate):
             continue
         prof = getattr(candidate, "profile", None)

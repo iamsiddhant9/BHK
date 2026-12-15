@@ -1,11 +1,16 @@
 from rest_framework.permissions import BasePermission
-from rest_framework.throttling import AnonRateThrottle
+from rest_framework.throttling import SimpleRateThrottle
 
 
-class AuthRateThrottle(AnonRateThrottle):
-    """Strict rate limit for authentication and OTP endpoints."""
+class AuthRateThrottle(SimpleRateThrottle):
+    """Strict rate limit for authentication and OTP endpoints (applies to anon and authed users)."""
 
     scope = "auth"
+
+    def get_cache_key(self, request, view):
+        ident = self.get_ident(request)
+        user_part = str(request.user.pk) if request.user and request.user.is_authenticated else "anon"
+        return self.cache_format % {"scope": self.scope, "ident": f"{user_part}:{ident}"}
 
 
 class IsSeeker(BasePermission):

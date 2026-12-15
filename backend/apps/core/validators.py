@@ -3,7 +3,7 @@ import uuid
 from io import BytesIO
 
 from django.core.exceptions import ValidationError
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 ALLOWED_PIL_FORMATS = {"JPEG", "PNG", "WEBP"}
@@ -37,6 +37,29 @@ def validate_uploaded_image(uploaded_file) -> str:
 
     safe_ext = ".jpg" if img_format == "JPEG" else f".{img_format.lower()}"
     return f"{uuid.uuid4().hex}{safe_ext}"
+
+
+def sanitize_uploaded_image(uploaded_file, *, max_dimension: int = 1600) -> tuple[str, bytes]:
+    """Validate, EXIF-strip, resize, and WebP-compress an uploaded image."""
+    validate_uploaded_image(uploaded_file)
+    uploaded_file.seek(0)
+    raw_bytes = uploaded_file.read()
+    uploaded_file.seek(0)
+
+    try:
+        with Image.open(BytesIO(raw_bytes)) as img:
+            transposed = ImageOps.exif_transpose(img)
+            has_alpha = transposed.mode in {"RGBA", "LA", "PA"} or (
+                transposed.mode == "P" and "transparency" in transposed.info
+            )
+            cleaned = transposed.convert("RGBA" if has_alpha else "RGB")
+            if max(cleaned.size) > max_dimension:
+                cleaned.thumbnail((max_dimension, max_dimension), Image.Resampling.LANCZOS)
+            out = BytesIO()
+            cleaned.save(out, format="WEBP", quality=84, method=4)
+            return f"{uuid.uuid4().hex}.webp", out.getvalue()
+    except (UnidentifiedImageError, OSError) as exc:
+        raise ValidationError("Invalid or corrupted image file.") from exc
 
 
 def validate_uploaded_video(uploaded_file) -> str:

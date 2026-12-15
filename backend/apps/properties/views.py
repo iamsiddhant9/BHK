@@ -10,7 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core.permissions import IsOwnerOrAdmin
-from apps.core.validators import validate_uploaded_image, validate_uploaded_video
+from apps.core.validators import sanitize_uploaded_image, validate_uploaded_video
 
 from .filters import filter_and_sort_properties
 from .models import Locality, Property, PropertyAmenity, PropertyImage, SavedProperty
@@ -106,6 +106,11 @@ class OwnerMyPropertiesView(generics.ListAPIView):
             .order_by("-created_at")
         )
 
+    def get_serializer_context(self):
+        ctx = super().get_serializer_context()
+        ctx["saved_property_ids"] = _saved_ids_for_user(self.request.user)
+        return ctx
+
 
 class PropertyDetailView(generics.RetrieveUpdateDestroyAPIView):
     """Retrieve an active listing (or owner's own), or update/delete as owner/admin."""
@@ -183,7 +188,7 @@ class PropertyImageUploadView(APIView):
         uploaded = serializer.validated_data["image"]
 
         try:
-            safe_filename = validate_uploaded_image(uploaded)
+            safe_filename, clean_bytes = sanitize_uploaded_image(uploaded, max_dimension=1600)
         except DjangoValidationError as exc:
             return Response({"detail": exc.messages[0]}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -198,8 +203,7 @@ class PropertyImageUploadView(APIView):
             display_order=serializer.validated_data["display_order"],
             is_primary=is_primary,
         )
-        uploaded.seek(0)
-        image_obj.image.save(safe_filename, ContentFile(uploaded.read()), save=True)
+        image_obj.image.save(safe_filename, ContentFile(clean_bytes), save=True)
         return Response(
             PropertyImageSerializer(image_obj, context={"request": request}).data,
             status=status.HTTP_201_CREATED,
