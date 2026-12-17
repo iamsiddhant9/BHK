@@ -904,14 +904,13 @@ select {
   width: 46px;
   height: 46px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #fff1eb 0%, #ffe0d1 100%);
-  border: 1px solid rgba(230, 90, 36, 0.25);
+  background-color: #fff1eb;
+  border: 1px solid rgba(230, 90, 36, 0.22);
   color: var(--bhk-primary);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 6px 14px rgba(230, 90, 36, 0.12);
 }
 
 .bhk-promise-text {
