@@ -3,9 +3,7 @@ import {
   ChevronDown,
   IndianRupee,
   PhoneCall,
-  ShieldCheck,
   TrainFront,
-  Users,
   Video,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -372,7 +370,20 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
         <div className="bhk-promise-pillars">
           <div className="bhk-promise-pillar">
             <div className="bhk-promise-icon" aria-hidden="true">
-              <IndianRupee size={21} strokeWidth={2.2} />
+              <svg viewBox="0 0 36 36" width="34" height="34" fill="none">
+                <path
+                  d="M6 16.5L18 7l12 9.5V29a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V16.5Z"
+                  fill="#0f2442"
+                />
+                <path
+                  d="M13 18h10M13 22h6M19 18c2.2 0 3.6 1.2 3.6 3s-1.4 3-3.6 3h-2l4.8 4.5"
+                  stroke="#ffffff"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="28" cy="9" r="5" fill="#e65a24" />
+              </svg>
             </div>
             <div className="bhk-promise-text">
               <span>Pricing</span>
@@ -382,7 +393,17 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
 
           <div className="bhk-promise-pillar">
             <div className="bhk-promise-icon" aria-hidden="true">
-              <ShieldCheck size={21} strokeWidth={2.2} />
+              <svg viewBox="0 0 36 36" width="34" height="34" fill="none">
+                <rect x="6" y="7" width="16" height="24" rx="2.5" fill="#0f2442" />
+                <rect x="20" y="13" width="10" height="18" rx="2" fill="#e65a24" />
+                <rect x="10" y="11" width="3" height="3" rx="0.6" fill="#ffffff" />
+                <rect x="15" y="11" width="3" height="3" rx="0.6" fill="#ffffff" />
+                <rect x="10" y="17" width="3" height="3" rx="0.6" fill="#ffffff" />
+                <rect x="15" y="17" width="3" height="3" rx="0.6" fill="#ffffff" />
+                <rect x="12" y="24" width="4" height="7" rx="0.8" fill="#ffffff" />
+                <rect x="23" y="17" width="3.5" height="3" rx="0.6" fill="#ffffff" />
+                <rect x="23" y="23" width="3.5" height="3" rx="0.6" fill="#ffffff" />
+              </svg>
             </div>
             <div className="bhk-promise-text">
               <span>Trust</span>
@@ -392,7 +413,12 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
 
           <div className="bhk-promise-pillar">
             <div className="bhk-promise-icon" aria-hidden="true">
-              <Users size={21} strokeWidth={2.2} />
+              <svg viewBox="0 0 36 36" width="34" height="34" fill="none">
+                <circle cx="13" cy="12" r="4.5" fill="#e65a24" />
+                <path d="M5.5 28c0-4.4 3.4-7.5 7.5-7.5s7.5 3.1 7.5 7.5H5.5Z" fill="#e65a24" />
+                <circle cx="24" cy="13.5" r="4" fill="#0f2442" />
+                <path d="M17.5 28c.4-3.7 3.2-6.3 6.8-6.3 3.7 0 6.7 2.7 6.7 6.3H17.5Z" fill="#0f2442" />
+              </svg>
             </div>
             <div className="bhk-promise-text">
               <span>Matching</span>
