@@ -4,6 +4,7 @@ import {
   ActivityIndicator,
   Image,
   Linking,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -35,6 +36,7 @@ export default function PropertyDetailScreen() {
   const [costBreakdown, setCostBreakdown] = useState<CostSummary | null>(null);
   const [splitCount, setSplitCount] = useState(2);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -131,7 +133,15 @@ export default function PropertyDetailScreen() {
 
         <View style={styles.heroBox}>
           {activeImg ? (
-            <Image source={{ uri: activeImg.image_url }} style={styles.heroImg} />
+            <Pressable style={styles.heroBox} onPress={() => setLightboxOpen(true)}>
+              <Image source={{ uri: activeImg.image_url }} style={styles.heroImg} />
+              <View style={styles.expandBadge}>
+                <Text style={styles.expandBadgeText}>
+                  Tap for full photo
+                  {property.images.length > 1 ? ` (${activeIdx + 1}/${property.images.length})` : ''}
+                </Text>
+              </View>
+            </Pressable>
           ) : (
             <View style={styles.heroPlaceholder}>
               <Text style={styles.subtitle}>{property.title}</Text>
@@ -374,6 +384,53 @@ export default function PropertyDetailScreen() {
           </Text>
         </Pressable>
       </ScrollView>
+
+      <Modal
+        visible={lightboxOpen && Boolean(activeImg)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setLightboxOpen(false)}
+      >
+        <View style={styles.lightboxBackdrop}>
+          <SafeAreaView style={styles.lightboxSafe}>
+            <View style={styles.lightboxHeader}>
+              <Text style={styles.lightboxCounter}>
+                {activeIdx + 1} / {property.images.length}
+              </Text>
+              <Pressable style={styles.lightboxCloseBtn} onPress={() => setLightboxOpen(false)}>
+                <Text style={styles.lightboxCloseText}>✕ Close</Text>
+              </Pressable>
+            </View>
+            {activeImg && (
+              <Image
+                source={{ uri: activeImg.image_url }}
+                style={styles.lightboxImg}
+                resizeMode="contain"
+              />
+            )}
+            {property.images.length > 1 && (
+              <View style={styles.lightboxNavRow}>
+                <Pressable
+                  style={styles.lightboxNavBtn}
+                  onPress={() =>
+                    setActiveIdx(
+                      (idx) => (idx - 1 + property.images.length) % property.images.length
+                    )
+                  }
+                >
+                  <Text style={styles.lightboxNavText}>← Prev</Text>
+                </Pressable>
+                <Pressable
+                  style={styles.lightboxNavBtn}
+                  onPress={() => setActiveIdx((idx) => (idx + 1) % property.images.length)}
+                >
+                  <Text style={styles.lightboxNavText}>Next →</Text>
+                </Pressable>
+              </View>
+            )}
+          </SafeAreaView>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -396,6 +453,16 @@ const styles = StyleSheet.create({
   },
   heroBox: { height: 220, borderRadius: 16, overflow: 'hidden', backgroundColor: bhkColors.surfaceMuted },
   heroImg: { width: '100%', height: '100%' },
+  expandBadge: {
+    position: 'absolute',
+    right: 10,
+    bottom: 10,
+    backgroundColor: 'rgba(11, 18, 32, 0.78)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  expandBadgeText: { color: '#ffffff', fontSize: 11, fontWeight: '600' },
   heroPlaceholder: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   thumbRow: { flexDirection: 'row', gap: 8 },
   thumbBox: { width: 76, height: 54, borderRadius: 10, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent' },
@@ -456,4 +523,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   primaryBtnText: { color: bhkColors.onPrimary, fontSize: 15, fontWeight: '700' },
+  lightboxBackdrop: { flex: 1, backgroundColor: 'rgba(7, 13, 24, 0.96)' },
+  lightboxSafe: { flex: 1, justifyContent: 'space-between', padding: 16 },
+  lightboxHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  lightboxCounter: { color: '#ffffff', fontSize: 14, fontWeight: '700' },
+  lightboxCloseBtn: {
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 999,
+  },
+  lightboxCloseText: { color: '#ffffff', fontSize: 13, fontWeight: '700' },
+  lightboxImg: { flex: 1, width: '100%' },
+  lightboxNavRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingTop: 10 },
+  lightboxNavBtn: {
+    flex: 1,
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    paddingVertical: 11,
+    borderRadius: 10,
+  },
+  lightboxNavText: { color: '#ffffff', fontSize: 14, fontWeight: '700' },
 });

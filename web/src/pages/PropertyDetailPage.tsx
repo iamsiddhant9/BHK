@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, Maximize2, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { createPropertyEnquiry } from '../api/messaging';
@@ -25,6 +26,8 @@ export function PropertyDetailPage() {
   const [splitCount, setSplitCount] = useState(2);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [showVideoTour, setShowVideoTour] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxZoomed, setLightboxZoomed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showEnquiryForm, setShowEnquiryForm] = useState(false);
@@ -48,6 +51,8 @@ export function PropertyDetailPage() {
         setSplitCount(data.cost_summary.occupant_divisor || 1);
         setActiveImageIndex(0);
         setShowVideoTour(false);
+        setLightboxOpen(false);
+        setLightboxZoomed(false);
         setError(null);
       })
       .catch((err) => {
@@ -55,6 +60,32 @@ export function PropertyDetailPage() {
       })
       .finally(() => setLoading(false));
   }, [id]);
+
+  useEffect(() => {
+    if (!lightboxOpen || !property) return;
+    const total = property.images.length;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxOpen(false);
+        setLightboxZoomed(false);
+      } else if (e.key === 'ArrowRight' && total > 1) {
+        setLightboxZoomed(false);
+        setActiveImageIndex((idx) => (idx + 1) % total);
+      } else if (e.key === 'ArrowLeft' && total > 1) {
+        setLightboxZoomed(false);
+        setActiveImageIndex((idx) => (idx - 1 + total) % total);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [lightboxOpen, property]);
 
   const handleSplitChange = async (nextCount: number) => {
     setSplitCount(nextCount);
@@ -179,7 +210,26 @@ export function PropertyDetailPage() {
             className="bhk-detail-hero-video"
           />
         ) : activeImage ? (
-          <img src={activeImage.image_url} alt={property.title} className="bhk-detail-hero-img" />
+          <button
+            type="button"
+            className="bhk-detail-hero-btn"
+            aria-label="View full screen photo"
+            onClick={() => {
+              setLightboxZoomed(false);
+              setLightboxOpen(true);
+            }}
+          >
+            <img src={activeImage.image_url} alt={property.title} className="bhk-detail-hero-img" />
+            <span className="bhk-detail-expand-pill">
+              <Maximize2 size={14} aria-hidden="true" />
+              <span>
+                Full view
+                {property.images.length > 1
+                  ? ` (${activeImageIndex + 1}/${property.images.length})`
+                  : ''}
+              </span>
+            </span>
+          </button>
         ) : (
           <div className="bhk-property-placeholder" style={{ height: 240, borderRadius: 16 }}>
             <span>{property.title}</span>
@@ -466,6 +516,87 @@ export function PropertyDetailPage() {
             Submit report
           </button>
         </form>
+      )}
+
+      {lightboxOpen && activeImage && (
+        <div
+          className="bhk-lightbox-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full screen photo viewer"
+          onClick={() => {
+            setLightboxOpen(false);
+            setLightboxZoomed(false);
+          }}
+        >
+          <div className="bhk-lightbox-topbar" onClick={(e) => e.stopPropagation()}>
+            <span className="bhk-lightbox-counter">
+              {activeImageIndex + 1} / {property.images.length} · {property.title}
+            </span>
+            <div className="bhk-lightbox-controls">
+              <button
+                type="button"
+                className="bhk-lightbox-btn"
+                aria-label={lightboxZoomed ? 'Reset zoom' : 'Zoom in photo'}
+                onClick={() => setLightboxZoomed((prev) => !prev)}
+              >
+                {lightboxZoomed ? <ZoomOut size={18} /> : <ZoomIn size={18} />}
+              </button>
+              <button
+                type="button"
+                className="bhk-lightbox-btn"
+                aria-label="Close full screen view"
+                onClick={() => {
+                  setLightboxOpen(false);
+                  setLightboxZoomed(false);
+                }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+          </div>
+
+          <div className="bhk-lightbox-stage" onClick={(e) => e.stopPropagation()}>
+            {property.images.length > 1 && (
+              <button
+                type="button"
+                className="bhk-lightbox-nav bhk-lightbox-prev"
+                aria-label="Previous photo"
+                onClick={() => {
+                  setLightboxZoomed(false);
+                  setActiveImageIndex(
+                    (idx) => (idx - 1 + property.images.length) % property.images.length
+                  );
+                }}
+              >
+                <ChevronLeft size={24} />
+              </button>
+            )}
+
+            <div className={`bhk-lightbox-img-wrap ${lightboxZoomed ? 'zoomed' : ''}`}>
+              <img
+                src={activeImage.image_url}
+                alt={activeImage.caption || `${property.title} photo ${activeImageIndex + 1}`}
+                className="bhk-lightbox-img"
+                onClick={() => setLightboxZoomed((prev) => !prev)}
+              />
+            </div>
+
+            {property.images.length > 1 && (
+              <button
+                type="button"
+                className="bhk-lightbox-nav bhk-lightbox-next"
+                aria-label="Next photo"
+                onClick={() => {
+                  setLightboxZoomed(false);
+                  setActiveImageIndex((idx) => (idx + 1) % property.images.length);
+                }}
+              >
+                <ChevronRight size={24} />
+              </button>
+            )}
+          </div>
+        </div>
       )}
     </section>
   );
