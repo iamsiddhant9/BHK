@@ -227,6 +227,79 @@ VERIFIED_LISTING_SPECS = [
             "kharghar_aanya_12_washroom_wc.jpg",
         ],
     },
+    {
+        "owner_email": "anjali.owner@bhk.local",
+        "owner_phone": "+919820011002",
+        "owner_name": "Anjali Kulkarni",
+        "owner_org": "Kharghar & Vashi Homes",
+        "owner_localities": ["kharghar", "vashi", "cbd-belapur"],
+        "owner_bio": "Zero-brokerage landlord managing airy apartments near Kharghar and Vashi stations.",
+        "title": "Sector 20 CBD Belapur 1 BHK (Shared AC Bedroom · 1 Female Vacancy)",
+        "locality_slug": "cbd-belapur",
+        "lon": 73.0398,
+        "lat": 19.0135,
+        "property_type": Property.PropertyType.APARTMENT,
+        "rent_basis": Property.RentBasis.PER_ROOM,
+        "bhk_type": Property.BHKType.ONE_BHK,
+        "furnishing_status": Property.FurnishingStatus.FULLY_FURNISHED,
+        "monthly_rent": 10000,
+        "security_deposit": 10000,
+        "brokerage_amount": 0,
+        "maintenance_monthly": 0,
+        "electricity_arrangement": Property.ElectricityArrangement.INCLUDED,
+        "electricity_monthly_estimate": 0,
+        "wifi_monthly_estimate": 0,
+        "estimated_moving_cost": 0,
+        "available_rooms": 1,
+        "total_rooms": 1,
+        "current_occupants": 1,
+        "max_occupants": 2,
+        "preferred_tenant_type": Property.PreferredTenantType.WORKING_PROFESSIONALS,
+        "preferred_gender": Property.PreferredGender.FEMALE,
+        "address_line": "Sector 20, CBD Belapur, Navi Mumbai",
+        "approx": "Sector 20, CBD Belapur",
+        "landmark": "Sector 20, CBD Belapur, Navi Mumbai",
+        "description": (
+            "1 vacancy in a double-occupancy shared AC bedroom inside a fully furnished 1 BHK in "
+            "Sector 20, CBD Belapur, Navi Mumbai. Available immediately for a working female flatmate. "
+            "Monthly rent ₹10,000/person · Security deposit ₹10,000 · Zero brokerage (none). "
+            "Maintenance & base utilities included (only AC electricity extra). Includes maid service, "
+            "split AC, twin beds with mattresses, mirrored wardrobes, study table, refrigerator, "
+            "washing machine, RO water purifier, gas stove, and geyser. Non-veg allowed (no beef or "
+            "pork), no smoking/drinking, and keep kitchen and common spaces clean after use."
+        ),
+        "house_rules": [
+            "Females only · Working professional · 1 vacancy (shared AC bedroom, double occupancy)",
+            "Available immediately · Rent ₹10,000/person · Deposit ₹10,000 · Zero brokerage",
+            "Maintenance & utilities included (only AC electricity extra)",
+            "Non-veg allowed (no beef or pork) · No smoking or drinking",
+            "Maid is there · Keep kitchen and common space clean after use",
+        ],
+        "amenities": [
+            "ac",
+            "fridge",
+            "washing-machine",
+            "water-purifier",
+            "geyser",
+            "bed-mattress",
+            "wardrobe",
+            "study-table",
+            "modular-kitchen",
+        ],
+        "is_verified": True,
+        "images": [
+            "belapur_sec20_01_ac_bedroom.webp",
+            "belapur_sec20_02_bedroom_wardrobes.webp",
+            "belapur_sec20_03_bedroom_window.webp",
+            "belapur_sec20_04_hall_beds.webp",
+            "belapur_sec20_05_study_desk.webp",
+            "belapur_sec20_06_hall_wardrobe.webp",
+            "belapur_sec20_07_appliances.webp",
+            "belapur_sec20_08_kitchen.webp",
+            "belapur_sec20_09_bathroom_geyser.webp",
+            "belapur_sec20_10_washroom_wc.webp",
+        ],
+    },
 ]
 
 

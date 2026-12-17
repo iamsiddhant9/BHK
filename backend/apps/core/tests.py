@@ -126,6 +126,20 @@ def test_seed_verified_listings_command_is_idempotent(client, tmp_path, settings
     assert str(aanya_prop.available_from) == "2027-01-01"
     assert aanya_prop.images.count() == 12
 
+    belapur = Property.objects.filter(
+        title="Sector 20 CBD Belapur 1 BHK (Shared AC Bedroom · 1 Female Vacancy)"
+    )
+    assert belapur.count() == 1
+    belapur_prop = belapur.first()
+    assert belapur_prop is not None
+    assert belapur_prop.bhk_type == Property.BHKType.ONE_BHK
+    assert belapur_prop.preferred_gender == Property.PreferredGender.FEMALE
+    assert belapur_prop.preferred_tenant_type == Property.PreferredTenantType.WORKING_PROFESSIONALS
+    assert belapur_prop.monthly_rent == 10000
+    assert belapur_prop.security_deposit == 10000
+    assert belapur_prop.brokerage_amount == 0
+    assert belapur_prop.images.count() == 10
+
 
 @pytest.mark.django_db
 def test_seed_verified_listings_removes_legacy_fake_listings(tmp_path, settings):
@@ -161,7 +175,7 @@ def test_seed_verified_listings_removes_legacy_fake_listings(tmp_path, settings)
 
     assert not Property.objects.filter(title__in=LEGACY_FAKE_LISTING_TITLES).exists()
     assert Property.objects.filter(id=custom_real.id).exists()
-    assert Property.objects.count() == 4
+    assert Property.objects.count() == 5
 
 
 @pytest.mark.django_db
