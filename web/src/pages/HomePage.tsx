@@ -3,6 +3,8 @@ import {
   ChevronDown,
   IndianRupee,
   PhoneCall,
+  Search,
+  SlidersHorizontal,
   TrainFront,
   Video,
 } from 'lucide-react';
@@ -104,6 +106,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
   );
   const [femalesOnly, setFemalesOnly] = useState(searchParams.get('preferred_gender') === 'female');
   const [maxRent, setMaxRent] = useState(searchParams.get('max_rent') || '');
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [aboutExpanded, setAboutExpanded] = useState(false);
 
   const ownerTarget = user?.role === 'owner' || user?.role === 'admin' ? '/owner' : '/auth';
@@ -164,7 +167,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
 
   return (
     <div className="bhk-landing">
-      {/* 1. Top Search Card */}
+      {/* 1. Compact Minimal Top Search Box */}
       <section className="bhk-ref-hero-wrap" data-ready={introReady ? '1' : '0'}>
         <div className="bhk-ref-search-card">
           <div className="bhk-ref-card-top">
@@ -176,7 +179,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                 className={`bhk-ref-tab ${intent === 'flats' ? 'active' : ''}`}
                 onClick={() => setIntent('flats')}
               >
-                Find Flats
+                Flats
               </button>
               <button
                 type="button"
@@ -185,7 +188,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                 className={`bhk-ref-tab ${intent === 'flatmates' ? 'active' : ''}`}
                 onClick={() => setIntent('flatmates')}
               >
-                Find Flatmates
+                Flatmates
               </button>
               <button
                 type="button"
@@ -194,15 +197,32 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                 className={`bhk-ref-tab ${intent === 'owner' ? 'active' : ''}`}
                 onClick={() => setIntent('owner')}
               >
-                List Your Flat
+                List Flat
               </button>
             </div>
-            <span className="bhk-ref-hint">Natural language &amp; landmark search supported</span>
+            <Link to="/flats" className="bhk-ref-all-link">
+              All flats →
+            </Link>
           </div>
 
           {intent === 'flats' && (
             <form className="bhk-ref-form" onSubmit={handleFilterSearch}>
               <div className="bhk-ref-bar">
+                <div className="bhk-ref-input-wrap">
+                  <Search size={16} className="bhk-ref-search-icon" aria-hidden="true" />
+                  <label htmlFor="home-search-input" className="sr-only">
+                    Search locality, landmark, or describe requirements
+                  </label>
+                  <input
+                    id="home-search-input"
+                    type="text"
+                    className="bhk-ref-input"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search Kharghar, Belapur, 1 BHK, PG..."
+                  />
+                </div>
+
                 <label htmlFor="home-locality-select" className="sr-only">
                   Select locality
                 </label>
@@ -220,18 +240,6 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                   ))}
                 </select>
 
-                <label htmlFor="home-search-input" className="sr-only">
-                  Search locality, landmark, or describe requirements
-                </label>
-                <input
-                  id="home-search-input"
-                  type="text"
-                  className="bhk-ref-input"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Try '1 BHK in Kharghar for females'"
-                />
-
                 <div className="bhk-ref-actions">
                   <button
                     type="button"
@@ -239,72 +247,21 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                     onClick={handleAiSearch}
                     title="Parse natural language criteria with findmeflats AI Hunter"
                   >
-                    Ask AI
+                    AI Search
                   </button>
-                  <button type="submit" className="bhk-btn-primary bhk-ref-submit-btn">
-                    Search Flats
+                  <button
+                    type="submit"
+                    className="bhk-btn-primary bhk-ref-submit-btn"
+                    aria-label="Search flats"
+                  >
+                    <Search size={15} aria-hidden="true" />
+                    <span>Search</span>
                   </button>
                 </div>
               </div>
 
-              <div className="bhk-ref-filter-row">
-                <div className="bhk-ref-filter-selects">
-                  <label htmlFor="home-bhk-select" className="sr-only">
-                    BHK configuration
-                  </label>
-                  <select
-                    id="home-bhk-select"
-                    className="bhk-ref-filter-select"
-                    value={selectedBhk}
-                    onChange={(e) => setSelectedBhk(e.target.value)}
-                  >
-                    <option value="">Any BHK / PG</option>
-                    <option value="pg">PG / Hostel</option>
-                    <option value="1rk">1 RK</option>
-                    <option value="1bhk">1 BHK</option>
-                    <option value="2bhk">2 BHK</option>
-                    <option value="3bhk">3 BHK</option>
-                  </select>
-
-                  <div className="bhk-budget-slider-group">
-                    <div className="bhk-budget-slider-head">
-                      <label htmlFor="home-rent-range">Budget</label>
-                      <span>
-                        {maxRent && Number(maxRent) < 100000
-                          ? `Up to ${formatINR(Number(maxRent))}/mo`
-                          : 'Any (₹2k – ₹1L)'}
-                      </span>
-                    </div>
-                    <input
-                      id="home-rent-range"
-                      type="range"
-                      className="bhk-budget-range"
-                      min={2000}
-                      max={100000}
-                      step={1000}
-                      value={maxRent ? Math.min(100000, Math.max(2000, Number(maxRent))) : 100000}
-                      onChange={(e) => {
-                        const val = Number(e.target.value);
-                        setMaxRent(val >= 100000 ? '' : String(val));
-                      }}
-                    />
-                  </div>
-
-                  <label htmlFor="home-furnishing-select" className="sr-only">
-                    Furnishing status
-                  </label>
-                  <select
-                    id="home-furnishing-select"
-                    className="bhk-ref-filter-select"
-                    value={selectedFurnishing}
-                    onChange={(e) => setSelectedFurnishing(e.target.value)}
-                  >
-                    <option value="">Any Furnishing</option>
-                    <option value="fully_furnished">Fully Furnished</option>
-                    <option value="semi_furnished">Semi-Furnished</option>
-                    <option value="unfurnished">Unfurnished</option>
-                  </select>
-
+              <div className="bhk-ref-compact-meta">
+                <div className="bhk-ref-quick-checks">
                   <button
                     type="button"
                     aria-pressed={femalesOnly}
@@ -313,12 +270,79 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
                   >
                     Females only
                   </button>
+                  <button
+                    type="button"
+                    aria-expanded={showMoreFilters}
+                    className={`bhk-ref-filter-pill bhk-ref-filters-toggle ${showMoreFilters ? 'active' : ''}`}
+                    onClick={() => setShowMoreFilters((prev) => !prev)}
+                  >
+                    <SlidersHorizontal size={12} aria-hidden="true" />
+                    <span>Filters</span>
+                  </button>
                 </div>
-
-                <Link to="/flats" className="bhk-ref-all-link">
-                  View all flats →
-                </Link>
               </div>
+
+              {showMoreFilters && (
+                <div className="bhk-ref-filter-row">
+                  <div className="bhk-ref-filter-selects">
+                    <label htmlFor="home-bhk-select" className="sr-only">
+                      BHK configuration
+                    </label>
+                    <select
+                      id="home-bhk-select"
+                      className="bhk-ref-filter-select"
+                      value={selectedBhk}
+                      onChange={(e) => setSelectedBhk(e.target.value)}
+                    >
+                      <option value="">Any BHK / PG</option>
+                      <option value="pg">PG / Hostel</option>
+                      <option value="1rk">1 RK</option>
+                      <option value="1bhk">1 BHK</option>
+                      <option value="2bhk">2 BHK</option>
+                      <option value="3bhk">3 BHK</option>
+                    </select>
+
+                    <div className="bhk-budget-slider-group">
+                      <div className="bhk-budget-slider-head">
+                        <label htmlFor="home-rent-range">Budget</label>
+                        <span>
+                          {maxRent && Number(maxRent) < 100000
+                            ? `Up to ${formatINR(Number(maxRent))}/mo`
+                            : 'Any (₹2k – ₹1L)'}
+                        </span>
+                      </div>
+                      <input
+                        id="home-rent-range"
+                        type="range"
+                        className="bhk-budget-range"
+                        min={2000}
+                        max={100000}
+                        step={1000}
+                        value={maxRent ? Math.min(100000, Math.max(2000, Number(maxRent))) : 100000}
+                        onChange={(e) => {
+                          const val = Number(e.target.value);
+                          setMaxRent(val >= 100000 ? '' : String(val));
+                        }}
+                      />
+                    </div>
+
+                    <label htmlFor="home-furnishing-select" className="sr-only">
+                      Furnishing status
+                    </label>
+                    <select
+                      id="home-furnishing-select"
+                      className="bhk-ref-filter-select"
+                      value={selectedFurnishing}
+                      onChange={(e) => setSelectedFurnishing(e.target.value)}
+                    >
+                      <option value="">Any Furnishing</option>
+                      <option value="fully_furnished">Fully Furnished</option>
+                      <option value="semi_furnished">Semi-Furnished</option>
+                      <option value="unfurnished">Unfurnished</option>
+                    </select>
+                  </div>
+                </div>
+              )}
             </form>
           )}
 
