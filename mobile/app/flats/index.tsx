@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
@@ -181,7 +182,7 @@ export default function FlatsListScreen() {
                 onPress={() => setSavedOnly((v) => !v)}
               >
                 <Text style={[styles.refinePillText, savedOnly && styles.chipTextSelected]}>
-                  Saved
+                  Liked
                 </Text>
               </Pressable>
             )}
@@ -514,9 +515,11 @@ export default function FlatsListScreen() {
                     style={styles.bookmarkBtn}
                     onPress={() => void handleBookmark(item)}
                   >
-                    <Text style={{ color: bhkColors.textPrimary, fontSize: 16 }}>
-                      {item.is_saved ? '★' : '☆'}
-                    </Text>
+                    <Ionicons
+                      name={item.is_saved ? 'heart' : 'heart-outline'}
+                      size={18}
+                      color={item.is_saved ? bhkColors.primary : bhkColors.textPrimary}
+                    />
                   </Pressable>
                 </View>
 

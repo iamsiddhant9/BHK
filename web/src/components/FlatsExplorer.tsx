@@ -1,3 +1,4 @@
+import { Heart } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -204,7 +205,7 @@ export function FlatsExplorer({ embedded = false }: { embedded?: boolean }) {
               className={`bhk-chip ${savedOnly ? 'selected' : ''}`}
               onClick={() => setSavedOnly((v) => !v)}
             >
-              Saved
+              Liked
             </button>
           )}
           <button
@@ -442,10 +443,15 @@ export function FlatsExplorer({ embedded = false }: { embedded?: boolean }) {
                   <button
                     type="button"
                     className="bhk-bookmark-btn"
-                    aria-label={item.is_saved ? 'Remove bookmark' : 'Bookmark property'}
+                    aria-label={item.is_saved ? 'Unlike property' : 'Like property'}
                     onClick={() => void handleBookmark(item)}
                   >
-                    {item.is_saved ? '★' : '☆'}
+                    <Heart
+                      size={16}
+                      strokeWidth={2.1}
+                      fill={item.is_saved ? '#e65a24' : 'none'}
+                      color={item.is_saved ? '#e65a24' : 'currentColor'}
+                    />
                   </button>
                 </div>
 

@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
@@ -125,9 +126,11 @@ export default function PropertyDetailScreen() {
           </Pressable>
           <Text style={styles.topTitle}>Property details</Text>
           <Pressable style={styles.circleBtn} onPress={() => void handleBookmark()}>
-            <Text style={{ fontSize: 16, color: bhkColors.textPrimary }}>
-              {property.is_saved ? '★' : '☆'}
-            </Text>
+            <Ionicons
+              name={property.is_saved ? 'heart' : 'heart-outline'}
+              size={18}
+              color={property.is_saved ? bhkColors.primary : bhkColors.textPrimary}
+            />
           </Pressable>
         </View>
 

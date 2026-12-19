@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Maximize2, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Heart, Maximize2, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { createPropertyEnquiry } from '../api/messaging';
@@ -191,10 +191,15 @@ export function PropertyDetailPage() {
         <button
           type="button"
           className="bhk-icon-circle"
-          aria-label="Bookmark property"
+          aria-label={property.is_saved ? 'Unlike property' : 'Like property'}
           onClick={() => void handleBookmark()}
         >
-          {property.is_saved ? '★' : '☆'}
+          <Heart
+            size={17}
+            strokeWidth={2.1}
+            fill={property.is_saved ? '#e65a24' : 'none'}
+            color={property.is_saved ? '#e65a24' : 'currentColor'}
+          />
         </button>
       </div>
 
