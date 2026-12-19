@@ -121,7 +121,16 @@ export default function PropertyDetailScreen() {
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.topBar}>
-          <Pressable style={styles.circleBtn} onPress={() => router.back()}>
+          <Pressable
+            style={styles.circleBtn}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/flats');
+              }
+            }}
+          >
             <Text style={{ fontSize: 16 }}>←</Text>
           </Pressable>
           <Text style={styles.topTitle}>Property details</Text>

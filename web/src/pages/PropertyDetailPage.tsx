@@ -176,6 +176,15 @@ export function PropertyDetailPage() {
     }
   };
 
+  const handleBack = () => {
+    const idx = (window.history.state as { idx?: number } | null)?.idx;
+    if (typeof idx === 'number' && idx > 0) {
+      navigate(-1);
+      return;
+    }
+    navigate('/flats');
+  };
+
   return (
     <section className="bhk-detail-shell">
       <div className="bhk-detail-topbar">
@@ -183,7 +192,7 @@ export function PropertyDetailPage() {
           type="button"
           className="bhk-icon-circle"
           aria-label="Go back"
-          onClick={() => navigate(-1)}
+          onClick={handleBack}
         >
           ←
         </button>
