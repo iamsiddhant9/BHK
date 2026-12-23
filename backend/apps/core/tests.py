@@ -189,3 +189,46 @@ def test_custom_domain_cors_preflight_allowed(client):
         )
         assert resp.status_code == 200
         assert resp.headers.get("Access-Control-Allow-Origin") == origin
+
+
+@pytest.mark.django_db
+def test_public_media_proxy_serves_property_images_and_blocks_traversal(client, tmp_path, settings):
+    from django.core.files.base import ContentFile
+    from django.core.files.storage import default_storage
+
+    settings.MEDIA_ROOT = tmp_path
+    saved_name = default_storage.save("properties/2026/12/sample.webp", ContentFile(b"RIFFWEBPBYTES"))
+
+    ok_resp = client.get(f"/api/v1/media/{saved_name}")
+    assert ok_resp.status_code == 200
+    assert ok_resp["Content-Type"] == "image/webp"
+    assert "immutable" in ok_resp["Cache-Control"]
+    assert b"".join(ok_resp.streaming_content) == b"RIFFWEBPBYTES"
+
+    range_resp = client.get(f"/api/v1/media/{saved_name}", HTTP_RANGE="bytes=0-3")
+    assert range_resp.status_code == 206
+    assert range_resp["Content-Range"] == "bytes 0-3/13"
+    assert range_resp.content == b"RIFF"
+
+    assert client.get("/api/v1/media/../settings.py").status_code == 404
+    assert client.get("/api/v1/media/private/secret.txt").status_code == 404
+
+
+def test_build_media_url_proxies_r2_dev_domains(settings):
+    from types import SimpleNamespace
+
+    from apps.core.storage import build_media_url
+
+    settings.USE_S3_STORAGE = True
+    settings.AWS_S3_CUSTOM_DOMAIN = "pub-10b7b54f74484c8a82bcf3fd0b46a4e9.r2.dev"
+    fake_file = SimpleNamespace(
+        name="properties/2026/12/room.webp",
+        url="https://pub-10b7b54f74484c8a82bcf3fd0b46a4e9.r2.dev/properties/2026/12/room.webp",
+    )
+    assert build_media_url(fake_file) == "/api/v1/media/properties/2026/12/room.webp"
+
+    settings.AWS_S3_CUSTOM_DOMAIN = "media.findmeflats.tech"
+    assert (
+        build_media_url(fake_file)
+        == "https://pub-10b7b54f74484c8a82bcf3fd0b46a4e9.r2.dev/properties/2026/12/room.webp"
+    )

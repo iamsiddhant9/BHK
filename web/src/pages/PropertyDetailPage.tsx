@@ -233,7 +233,12 @@ export function PropertyDetailPage() {
               setLightboxOpen(true);
             }}
           >
-            <img src={activeImage.image_url} alt={property.title} className="bhk-detail-hero-img" />
+            <img
+              src={activeImage.image_url}
+              alt={property.title}
+              className="bhk-detail-hero-img"
+              referrerPolicy="no-referrer"
+            />
             <span className="bhk-detail-expand-pill">
               <Maximize2 size={14} aria-hidden="true" />
               <span>
@@ -272,7 +277,11 @@ export function PropertyDetailPage() {
                 setActiveImageIndex(index);
               }}
             >
-              <img src={img.image_url} alt={img.caption || `Photo ${index + 1}`} />
+              <img
+                src={img.image_url}
+                alt={img.caption || `Photo ${index + 1}`}
+                referrerPolicy="no-referrer"
+              />
             </button>
           ))}
         </div>
@@ -592,6 +601,7 @@ export function PropertyDetailPage() {
                 src={activeImage.image_url}
                 alt={activeImage.caption || `${property.title} photo ${activeImageIndex + 1}`}
                 className="bhk-lightbox-img"
+                referrerPolicy="no-referrer"
                 onClick={() => setLightboxZoomed((prev) => !prev)}
               />
             </div>

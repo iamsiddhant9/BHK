@@ -3,6 +3,7 @@ from rest_framework import serializers
 from apps.accounts.models import User
 from apps.compatibility.models import LifestylePreference
 from apps.compatibility.services import CompatibilityResult
+from apps.core.storage import build_media_url
 
 from .models import FlatmateInterest, FlatmateMatch
 
@@ -47,11 +48,7 @@ def serialize_seeker_card(
     """Serialize privacy-safe seeker discovery card (never exposes email or phone)."""
     profile = getattr(target_user, "profile", None)
     lifestyle = getattr(target_user, "lifestyle", None)
-    avatar_url = None
-    if profile and profile.avatar:
-        avatar_url = (
-            request.build_absolute_uri(profile.avatar.url) if request else profile.avatar.url
-        )
+    avatar_url = build_media_url(profile.avatar if profile else None, request=request)
 
     return {
         "id": str(target_user.id),

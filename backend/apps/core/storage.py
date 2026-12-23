@@ -169,3 +169,25 @@ class CloudinaryMediaStorage(Storage):
         mime, _ = mimetypes.guess_type(clean)
         resource_type = "video" if (mime or "").startswith("video/") else "image"
         return f"https://res.cloudinary.com/{cloud_name}/{resource_type}/upload/{clean}"
+
+
+def build_media_url(field_file, request=None) -> str | None:
+    """Return a browser-reliable URL for uploaded media, proxying .r2.dev S3 buckets via /api/v1/media/."""
+    if not field_file or not getattr(field_file, "name", ""):
+        return None
+
+    clean_name = str(field_file.name).lstrip("/")
+    use_s3 = bool(getattr(settings, "USE_S3_STORAGE", False))
+    custom_domain = (getattr(settings, "AWS_S3_CUSTOM_DOMAIN", "") or "").strip().lower()
+    use_proxy = bool(getattr(settings, "USE_MEDIA_PROXY", False)) or (
+        use_s3 and (not custom_domain or custom_domain.endswith(".r2.dev"))
+    )
+
+    if use_proxy and clean_name.startswith(("properties/", "avatars/")):
+        relative_url = f"/api/v1/media/{clean_name}"
+        return request.build_absolute_uri(relative_url) if request else relative_url
+
+    raw_url = field_file.url
+    if raw_url.startswith(("http://", "https://")):
+        return raw_url
+    return request.build_absolute_uri(raw_url) if request else raw_url

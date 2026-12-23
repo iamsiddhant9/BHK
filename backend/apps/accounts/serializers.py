@@ -5,6 +5,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
 from rest_framework import serializers
 
+from apps.core.storage import build_media_url
 from apps.properties.models import Locality
 
 from .models import AuthOTP, User, UserProfile
@@ -38,12 +39,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
         read_only_fields = ["avatar_url", "is_verified", "updated_at"]
 
     def get_avatar_url(self, obj: UserProfile) -> str | None:
-        if not obj.avatar:
-            return None
-        request = self.context.get("request")
-        if request:
-            return request.build_absolute_uri(obj.avatar.url)
-        return obj.avatar.url
+        return build_media_url(obj.avatar, request=self.context.get("request"))
 
     def validate_preferred_localities(self, value: list[str]) -> list[str]:
         if not isinstance(value, list):

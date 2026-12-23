@@ -1,9 +1,18 @@
+import mimetypes
+import posixpath
+import re
+
 import redis
 from django.conf import settings
+from django.core.files.storage import default_storage
 from django.db import connection
+from django.http import FileResponse, HttpResponse
 from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+ALLOWED_MEDIA_PREFIXES = ("properties/", "avatars/")
+RANGE_RE = re.compile(r"^bytes=(\d*)-(\d*)$")
 
 
 class HealthCheckView(APIView):
@@ -62,3 +71,66 @@ class HealthCheckView(APIView):
             },
             status=http_status,
         )
+
+
+class PublicMediaView(APIView):
+    """Stream property photos, videos, and avatars through the API domain for reliable ISP delivery."""
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+
+    def get(self, request, media_path: str):
+        raw = (media_path or "").replace("\\", "/").strip()
+        if not raw or "\x00" in raw:
+            return HttpResponse(status=404)
+
+        normalized = posixpath.normpath(raw.lstrip("/"))
+        if normalized.startswith(("../", "/")) or normalized in {".", ".."}:
+            return HttpResponse(status=404)
+        if not normalized.startswith(ALLOWED_MEDIA_PREFIXES):
+            return HttpResponse(status=404)
+
+        try:
+            if not default_storage.exists(normalized):
+                return HttpResponse(status=404)
+            file_handle = default_storage.open(normalized, "rb")
+        except Exception:
+            return HttpResponse(status=404)
+
+        content_type, _ = mimetypes.guess_type(normalized)
+        if not content_type:
+            content_type = "image/webp" if normalized.lower().endswith(".webp") else "application/octet-stream"
+
+        range_header = (request.META.get("HTTP_RANGE") or "").strip()
+        if range_header:
+            match = RANGE_RE.match(range_header)
+            try:
+                total_size = default_storage.size(normalized)
+            except Exception:
+                total_size = None
+            if match and total_size:
+                start_str, end_str = match.groups()
+                start = int(start_str) if start_str else 0
+                end = int(end_str) if end_str else total_size - 1
+                end = min(end, total_size - 1)
+                if 0 <= start <= end < total_size:
+                    try:
+                        file_handle.seek(start)
+                        chunk = file_handle.read(end - start + 1)
+                    finally:
+                        file_handle.close()
+                    resp = HttpResponse(chunk, status=206, content_type=content_type)
+                    resp["Content-Range"] = f"bytes {start}-{end}/{total_size}"
+                    resp["Content-Length"] = str(len(chunk))
+                    resp["Accept-Ranges"] = "bytes"
+                    resp["Cache-Control"] = "public, max-age=31536000, immutable"
+                    resp["Access-Control-Allow-Origin"] = "*"
+                    resp["X-Content-Type-Options"] = "nosniff"
+                    return resp
+
+        resp = FileResponse(file_handle, content_type=content_type)
+        resp["Accept-Ranges"] = "bytes"
+        resp["Cache-Control"] = "public, max-age=31536000, immutable"
+        resp["Access-Control-Allow-Origin"] = "*"
+        resp["X-Content-Type-Options"] = "nosniff"
+        return resp

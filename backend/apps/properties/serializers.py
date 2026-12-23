@@ -4,6 +4,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from apps.calculator.services import compute_property_cost_summary
+from apps.core.storage import build_media_url
 
 from .models import Locality, Property, PropertyAmenity, PropertyImage, SavedProperty
 
@@ -40,10 +41,7 @@ class PropertyImageSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "image_url", "created_at"]
 
     def get_image_url(self, obj: PropertyImage) -> str:
-        request = self.context.get("request")
-        if request:
-            return request.build_absolute_uri(obj.image.url)
-        return obj.image.url
+        return build_media_url(obj.image, request=self.context.get("request")) or ""
 
 
 class PropertyImageUploadSerializer(serializers.Serializer):
@@ -147,12 +145,7 @@ class PropertyListSerializer(serializers.ModelSerializer):
         return compute_property_cost_summary(obj).to_dict()
 
     def get_video_url(self, obj: Property) -> str | None:
-        if not obj.video:
-            return None
-        request = self.context.get("request")
-        if request:
-            return request.build_absolute_uri(obj.video.url)
-        return obj.video.url
+        return build_media_url(obj.video, request=self.context.get("request"))
 
     def get_owner_summary(self, obj: Property) -> dict:
         profile = getattr(obj.owner, "profile", None)

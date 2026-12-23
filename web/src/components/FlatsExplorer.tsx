@@ -41,6 +41,7 @@ export function FlatsExplorer({ embedded = false }: { embedded?: boolean }) {
   const [showFilters, setShowFilters] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   const isAiMode = searchParams.get('ai') === '1';
   const q = searchParams.get('q') || '';
@@ -424,11 +425,16 @@ export function FlatsExplorer({ embedded = false }: { embedded?: boolean }) {
             return (
               <article key={item.id} className="bhk-property-card">
                 <div className="bhk-property-media">
-                  {primaryImg ? (
+                  {primaryImg && !failedImages[primaryImg.id] ? (
                     <img
                       src={primaryImg.image_url}
                       alt={item.title}
                       className="bhk-property-img"
+                      referrerPolicy="no-referrer"
+                      decoding="async"
+                      onError={() =>
+                        setFailedImages((prev) => ({ ...prev, [primaryImg.id]: true }))
+                      }
                     />
                   ) : (
                     <div className="bhk-property-placeholder">

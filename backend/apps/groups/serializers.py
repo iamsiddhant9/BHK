@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.core.storage import build_media_url
 from apps.properties.models import Locality, Property
 from apps.properties.serializers import PropertyListSerializer
 
@@ -32,10 +33,7 @@ class FlatGroupMemberSerializer(serializers.ModelSerializer):
 
     def get_avatar_url(self, obj: FlatGroupMember) -> str | None:
         profile = getattr(obj.user, "profile", None)
-        if not profile or not profile.avatar:
-            return None
-        request = self.context.get("request")
-        return request.build_absolute_uri(profile.avatar.url) if request else profile.avatar.url
+        return build_media_url(profile.avatar if profile else None, request=self.context.get("request"))
 
 
 class FlatGroupShortlistSerializer(serializers.ModelSerializer):
