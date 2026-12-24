@@ -253,6 +253,11 @@ def test_seed_verified_listings_command_is_idempotent(client, tmp_path, settings
     assert soniya_props[0]["owner_name"] == "Soniya"
     assert soniya_props[0]["owner_phone"] == "+91 86006 95460"
 
+    list_resp = client.get("/api/v1/properties/")
+    assert list_resp.status_code == 200
+    listed_titles = [item["title"] for item in list_resp.json()["results"]]
+    assert listed_titles[-1] == "Sector 35 Kharghar 2 BHK (2 Private Rooms · Males Only)"
+
 
 @pytest.mark.django_db
 def test_seed_verified_listings_removes_legacy_fake_listings(tmp_path, settings):

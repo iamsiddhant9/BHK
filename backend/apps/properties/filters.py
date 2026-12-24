@@ -1,10 +1,10 @@
 from django.contrib.gis.db.models.functions import Distance
 from django.contrib.gis.geos import Point
 from django.contrib.gis.measure import D
-from django.db.models import Q, QuerySet
+from django.db.models import BooleanField, Case, Exists, OuterRef, Q, QuerySet, Value, When
 from django.utils import timezone
 
-from .models import Property
+from .models import Property, PropertyImage
 
 SORT_MAPPING = {
     "newest": "-created_at",
@@ -115,12 +115,26 @@ def filter_and_sort_properties(
         except (TypeError, ValueError):
             pass
 
+    queryset = queryset.annotate(
+        _has_media=Case(
+            When(
+                Exists(PropertyImage.objects.filter(property_id=OuterRef("pk")))
+                | (Q(video__isnull=False) & ~Q(video="")),
+                then=Value(True),
+            ),
+            default=Value(False),
+            output_field=BooleanField(),
+        )
+    )
+
     ordering_key = (params.get("ordering") or "").strip()
     if ordering_key == "distance" and has_geo:
-        queryset = queryset.order_by("distance", "-last_confirmed_at")
+        queryset = queryset.order_by("distance", "-_has_media", "-last_confirmed_at")
+    elif ordering_key in {"rent_asc", "rent_desc"}:
+        queryset = queryset.order_by(SORT_MAPPING[ordering_key], "-_has_media", "-created_at")
     elif ordering_key in SORT_MAPPING:
-        queryset = queryset.order_by(SORT_MAPPING[ordering_key], "-created_at")
+        queryset = queryset.order_by("-_has_media", SORT_MAPPING[ordering_key], "-created_at")
     else:
-        queryset = queryset.order_by("-is_verified", "-last_confirmed_at", "-created_at")
+        queryset = queryset.order_by("-_has_media", "-is_verified", "-last_confirmed_at", "-created_at")
 
     return queryset.distinct()
