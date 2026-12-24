@@ -762,10 +762,11 @@ select {
   border-color: var(--bhk-navy);
 }
 
+.bhk-btn-primary.bhk-ref-submit-btn,
 .bhk-ref-submit-btn {
   border-radius: 999px;
-  padding: 9px 20px;
-  font-size: 13px;
+  padding: 10px 22px;
+  font-size: 13.5px;
   font-weight: 700;
   white-space: nowrap;
   display: inline-flex;
@@ -775,9 +776,26 @@ select {
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
+.bhk-btn-primary.bhk-ref-submit-btn:hover,
 .bhk-ref-submit-btn:hover {
   transform: translateY(-1px);
   box-shadow: 0 8px 18px rgba(230, 90, 36, 0.32);
+}
+
+.bhk-ref-filter-select {
+  border: 1px solid rgba(15, 36, 66, 0.12);
+  background-color: #ffffff;
+  color: var(--bhk-navy);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.bhk-ref-filter-select:focus {
+  border-color: var(--bhk-primary);
 }
 
 .bhk-ref-compact-meta {
@@ -1091,6 +1109,10 @@ select {
   font-weight: 700;
   color: var(--bhk-navy);
   letter-spacing: -0.01em;
+}
+
+.bhk-hero-mobile-actions {
+  display: none;
 }
 
 .bhk-bento-grid {
@@ -1800,62 +1822,35 @@ select {
 
   .bhk-ref-search-card {
     width: 100%;
-    padding: 13px;
+    padding: 12px;
     margin-top: 0;
-    border-radius: 24px;
-  }
-
-  .bhk-ref-tabs {
-    flex: 1;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .bhk-ref-tab {
-    padding: 6px 6px;
-    font-size: 12px;
-    white-space: nowrap;
-    text-align: center;
+    border-radius: 26px;
   }
 
   .bhk-ref-bar {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 6px;
-    padding: 8px;
-    border-radius: 22px;
+    padding: 5px 5px 5px 12px;
+    border-radius: 999px;
   }
 
   .bhk-ref-input-wrap {
-    flex: 1 1 100%;
-    padding-left: 8px;
-    border-bottom: 1px solid var(--bhk-border-subtle);
+    flex: 1;
+    min-width: 0;
+    padding-left: 0;
+    border-bottom: none;
   }
 
   .bhk-ref-input {
     width: 100%;
-    height: 38px;
-    padding: 6px 6px 6px 0;
-  }
-
-  .bhk-ref-locality-wrap {
-    flex: 1;
-    border-left: none;
-    padding-left: 6px;
-  }
-
-  .bhk-ref-locality {
-    width: 100%;
-    min-width: 96px;
     height: 36px;
-    padding: 4px 6px 4px 2px;
+    padding: 4px 4px 4px 0;
+    font-size: 13.5px;
   }
 
-  .bhk-ref-actions {
-    padding-top: 0;
-  }
-
-  .bhk-search-quick-jumps {
-    width: 100%;
+  .bhk-btn-primary.bhk-ref-submit-btn {
+    padding: 9px 17px;
+    font-size: 13px;
   }
 
   .bhk-spacious-flats-grid {
@@ -1864,24 +1859,91 @@ select {
   }
 
   .bhk-promise-showcase {
-    padding: 22px 14px 24px;
-    border-radius: 22px;
+    padding: 24px 16px 24px;
+    border-radius: 24px;
     gap: 18px;
   }
 
+  .bhk-hero-editorial-head {
+    text-align: left;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .bhk-promise-eyebrow {
+    text-align: left;
+  }
+
+  .bhk-search-stage-title {
+    font-size: 26px;
+    line-height: 1.15;
+  }
+
   .bhk-hero-editorial-sub {
-    font-size: 13.5px;
+    font-size: 14px;
   }
 
   .bhk-promise-pillars {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    padding: 14px 0 16px;
+    gap: 10px;
+    padding: 14px 0;
   }
 
   .bhk-bento-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    display: none;
+  }
+
+  .bhk-hero-mobile-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bhk-hero-mobile-link {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    background: #ffffff;
+    border: 1px solid rgba(15, 36, 66, 0.1);
+    border-radius: 16px;
+    padding: 13px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .bhk-hero-mobile-link:hover {
+    border-color: var(--bhk-primary);
+    background: #fffcf8;
+  }
+
+  .bhk-hero-mobile-link strong {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--bhk-navy);
+    line-height: 1.25;
+  }
+
+  .bhk-hero-mobile-link span {
+    display: block;
+    font-size: 12.5px;
+    color: var(--bhk-text-secondary);
+    margin-top: 2px;
+  }
+
+  .bhk-hero-mobile-cta {
+    color: var(--bhk-primary);
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .bhk-bento-col {
