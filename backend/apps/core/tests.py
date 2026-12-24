@@ -218,6 +218,41 @@ def test_seed_verified_listings_command_is_idempotent(client, tmp_path, settings
     assert saish_props[0]["owner_name"] == "Saish"
     assert saish_props[0]["owner_phone"] == "+91 90229 17574"
 
+    saptarangi = Property.objects.filter(
+        title="Sector 3 Kharghar Saptarangi 1 BHK (1 Female Vacancy)"
+    )
+    assert saptarangi.count() == 1
+    saptarangi_prop = saptarangi.first()
+    assert saptarangi_prop is not None
+    assert saptarangi_prop.bhk_type == Property.BHKType.ONE_BHK
+    assert saptarangi_prop.furnishing_status == Property.FurnishingStatus.UNFURNISHED
+    assert saptarangi_prop.preferred_gender == Property.PreferredGender.FEMALE
+    assert saptarangi_prop.monthly_rent == 16000
+    assert saptarangi_prop.security_deposit == 30000
+    assert saptarangi_prop.brokerage_amount == 16000
+    assert saptarangi_prop.max_occupants == 4
+    assert str(saptarangi_prop.available_from) == "2027-01-01"
+    assert saptarangi_prop.images.count() == 5
+    assert bool(saptarangi_prop.video)
+
+    saptarangi_public = client.get(f"/api/v1/properties/{saptarangi_prop.id}/")
+    assert saptarangi_public.status_code == 200
+    saptarangi_payload = saptarangi_public.json()
+    assert saptarangi_payload["cost_summary"]["monthly_rent_share"] == 4000
+    assert saptarangi_payload["cost_summary"]["deposit_share"] == 7500
+    assert saptarangi_payload["cost_summary"]["brokerage_share"] == 4000
+    assert saptarangi_payload["owner_summary"]["full_name"] == "Verified property owner"
+    assert saptarangi_payload["owner_summary"]["contact_phone"] == "+91 96992 01559"
+    assert "Soniya" not in saptarangi_public.content.decode("utf-8")
+    assert "86006" not in saptarangi_public.content.decode("utf-8")
+
+    soniya_props_resp = api_client.get("/api/v1/moderation/admin/properties/?q=Soniya")
+    assert soniya_props_resp.status_code == 200
+    soniya_props = soniya_props_resp.json()["results"]
+    assert len(soniya_props) == 1
+    assert soniya_props[0]["owner_name"] == "Soniya"
+    assert soniya_props[0]["owner_phone"] == "+91 86006 95460"
+
 
 @pytest.mark.django_db
 def test_seed_verified_listings_removes_legacy_fake_listings(tmp_path, settings):
@@ -253,7 +288,7 @@ def test_seed_verified_listings_removes_legacy_fake_listings(tmp_path, settings)
 
     assert not Property.objects.filter(title__in=LEGACY_FAKE_LISTING_TITLES).exists()
     assert Property.objects.filter(id=custom_real.id).exists()
-    assert Property.objects.count() == 7
+    assert Property.objects.count() == 8
 
 
 @pytest.mark.django_db

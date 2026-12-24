@@ -426,6 +426,66 @@ VERIFIED_LISTING_SPECS = [
         "is_verified": True,
         "images": [],
     },
+    {
+        "owner_email": "soniya.owner@bhk.local",
+        "owner_phone": "+91 86006 95460",
+        "owner_name": "Soniya",
+        "owner_gender": UserProfile.Gender.FEMALE,
+        "owner_org": "Saptarangi Sector 3 Kharghar",
+        "owner_localities": ["kharghar"],
+        "owner_bio": "Contact for verified female flatshare at Saptarangi Building, Sector 3, Kharghar.",
+        "title": "Sector 3 Kharghar Saptarangi 1 BHK (1 Female Vacancy)",
+        "locality_slug": "kharghar",
+        "lon": 73.0644,
+        "lat": 19.0268,
+        "property_type": Property.PropertyType.APARTMENT,
+        "rent_basis": Property.RentBasis.ENTIRE_FLAT,
+        "bhk_type": Property.BHKType.ONE_BHK,
+        "furnishing_status": Property.FurnishingStatus.UNFURNISHED,
+        "monthly_rent": 16000,
+        "security_deposit": 30000,
+        "brokerage_amount": 16000,
+        "maintenance_monthly": 0,
+        "electricity_arrangement": Property.ElectricityArrangement.ACTUAL_METER,
+        "electricity_monthly_estimate": 0,
+        "wifi_monthly_estimate": 0,
+        "estimated_moving_cost": 0,
+        "available_rooms": 1,
+        "total_rooms": 1,
+        "current_occupants": 3,
+        "max_occupants": 4,
+        "preferred_tenant_type": Property.PreferredTenantType.ANY,
+        "preferred_gender": Property.PreferredGender.FEMALE,
+        "available_from": date(2027, 1, 1),
+        "address_line": "Saptarangi Building, Sector 3, Kharghar, Navi Mumbai",
+        "approx": "Saptarangi Building, Sector 3, Kharghar",
+        "landmark": "5 mins walk from Kharghar Railway Station, Bharti Vidyapeeth & NIFT College",
+        "description": (
+            "Urgent female occupancy: looking for 1 female flatmate for an unfurnished 1 BHK flat "
+            "at Saptarangi Building, Sector 3, Kharghar (2 in hall, 2 in bedroom · 4 total). "
+            "Total rent ₹16,000/month divided by 4 (₹4,000/person) · Deposit ₹7,500/person · "
+            "Brokerage ₹4,000/person. Possession from 1st January. Well-ventilated flat with "
+            "scenic view in a well-maintained gated society, 5 minutes walking distance from "
+            "Kharghar Railway Station, Bharti Vidyapeeth, and NIFT College."
+        ),
+        "house_rules": [
+            "Females only (Urgent female occupancy · 1 flatmate required)",
+            "Unfurnished 1 BHK · 2 in hall, 2 in bedroom (divided by 4)",
+            "Rent ₹4,000/person (Total ₹16,000) · Deposit ₹7,500 · Brokerage ₹4,000",
+            "Possession from 1st January · Gated society with scenic view",
+            "5 mins walk to Kharghar Station, Bharti Vidyapeeth & NIFT College",
+        ],
+        "amenities": [],
+        "is_verified": True,
+        "video": "kharghar_saptarangi_tour.mp4",
+        "images": [
+            "kharghar_saptarangi_01_bedroom.webp",
+            "kharghar_saptarangi_02_kitchen_view.webp",
+            "kharghar_saptarangi_03_kitchen_stove.webp",
+            "kharghar_saptarangi_04_washroom.webp",
+            "kharghar_saptarangi_05_fridge_corner.webp",
+        ],
+    },
 ]
 
 
