@@ -188,6 +188,36 @@ def test_seed_verified_listings_command_is_idempotent(client, tmp_path, settings
     assert len(anjali_props) == 4
     assert all(item["owner_phone"] == "+919820011002" for item in anjali_props)
 
+    sec35 = Property.objects.filter(
+        title="Sector 35 Kharghar 2 BHK (2 Private Rooms · Males Only)"
+    )
+    assert sec35.count() == 1
+    sec35_prop = sec35.first()
+    assert sec35_prop is not None
+    assert sec35_prop.bhk_type == Property.BHKType.TWO_BHK
+    assert sec35_prop.preferred_gender == Property.PreferredGender.MALE
+    assert sec35_prop.preferred_tenant_type == Property.PreferredTenantType.STUDENTS
+    assert sec35_prop.monthly_rent == 14000
+    assert sec35_prop.security_deposit == 30000
+    assert sec35_prop.available_rooms == 2
+    assert sec35_prop.images.count() == 0
+    assert not bool(sec35_prop.video)
+
+    sec35_public = client.get(f"/api/v1/properties/{sec35_prop.id}/")
+    assert sec35_public.status_code == 200
+    sec35_payload = sec35_public.json()
+    assert sec35_payload["owner_summary"]["full_name"] == "Verified property owner"
+    assert sec35_payload["owner_summary"]["contact_phone"] == "+91 96992 01559"
+    assert "Saish" not in sec35_public.content.decode("utf-8")
+    assert "90229" not in sec35_public.content.decode("utf-8")
+
+    saish_props_resp = api_client.get("/api/v1/moderation/admin/properties/?q=Saish")
+    assert saish_props_resp.status_code == 200
+    saish_props = saish_props_resp.json()["results"]
+    assert len(saish_props) == 1
+    assert saish_props[0]["owner_name"] == "Saish"
+    assert saish_props[0]["owner_phone"] == "+91 90229 17574"
+
 
 @pytest.mark.django_db
 def test_seed_verified_listings_removes_legacy_fake_listings(tmp_path, settings):
@@ -223,7 +253,7 @@ def test_seed_verified_listings_removes_legacy_fake_listings(tmp_path, settings)
 
     assert not Property.objects.filter(title__in=LEGACY_FAKE_LISTING_TITLES).exists()
     assert Property.objects.filter(id=custom_real.id).exists()
-    assert Property.objects.count() == 6
+    assert Property.objects.count() == 7
 
 
 @pytest.mark.django_db

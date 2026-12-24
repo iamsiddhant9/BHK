@@ -378,6 +378,54 @@ VERIFIED_LISTING_SPECS = [
             "kharghar_sec7_10_utility_washing_machine.webp",
         ],
     },
+    {
+        "owner_email": "saish.owner@bhk.local",
+        "owner_phone": "+91 90229 17574",
+        "owner_name": "Saish",
+        "owner_gender": UserProfile.Gender.MALE,
+        "owner_org": "Sector 35 Kharghar Homes",
+        "owner_localities": ["kharghar"],
+        "owner_bio": "Owner contact for verified male flatshare in Sector 35, Kharghar.",
+        "title": "Sector 35 Kharghar 2 BHK (2 Private Rooms · Males Only)",
+        "locality_slug": "kharghar",
+        "lon": 73.0680,
+        "lat": 19.0670,
+        "property_type": Property.PropertyType.APARTMENT,
+        "rent_basis": Property.RentBasis.PER_ROOM,
+        "bhk_type": Property.BHKType.TWO_BHK,
+        "furnishing_status": Property.FurnishingStatus.SEMI_FURNISHED,
+        "monthly_rent": 14000,
+        "security_deposit": 30000,
+        "brokerage_amount": 0,
+        "maintenance_monthly": 0,
+        "electricity_arrangement": Property.ElectricityArrangement.ACTUAL_METER,
+        "electricity_monthly_estimate": 0,
+        "wifi_monthly_estimate": 0,
+        "estimated_moving_cost": 0,
+        "available_rooms": 2,
+        "total_rooms": 2,
+        "current_occupants": 0,
+        "max_occupants": 2,
+        "preferred_tenant_type": Property.PreferredTenantType.STUDENTS,
+        "preferred_gender": Property.PreferredGender.MALE,
+        "address_line": "Sector 35, Kharghar, Navi Mumbai",
+        "approx": "Sector 35, Kharghar",
+        "landmark": "Sector 35, Kharghar, Navi Mumbai",
+        "description": (
+            "Looking for 2 male flatmates (students preferred) for 2 private rooms in a 2 BHK flat "
+            "in Sector 35, Kharghar, Navi Mumbai. Available immediately. Monthly rent ₹14,000 per room · "
+            "Security deposit ₹30,000. Non-veg food allowed; no drinking or smoking. "
+            "Photos/video walkthrough not uploaded yet — contact on the listed number for details or a visit."
+        ),
+        "house_rules": [
+            "Males preferred · Students preferred · 2 private room vacancies",
+            "Available immediately · Rent ₹14,000/room · Deposit ₹30,000",
+            "Non-veg allowed · No drinking or smoking",
+        ],
+        "amenities": [],
+        "is_verified": True,
+        "images": [],
+    },
 ]
 
 
@@ -425,8 +473,8 @@ def _get_or_create_listing_owner(spec: dict) -> User:
             user=user,
             defaults={
                 "full_name": spec["owner_name"],
-                "gender": UserProfile.Gender.FEMALE,
-                "occupation": UserProfile.Occupation.WORKING_PROFESSIONAL,
+                "gender": spec.get("owner_gender", UserProfile.Gender.FEMALE),
+                "occupation": spec.get("owner_occupation", UserProfile.Occupation.WORKING_PROFESSIONAL),
                 "organization_name": spec["owner_org"],
                 "preferred_localities": spec["owner_localities"],
                 "bio": spec["owner_bio"],
