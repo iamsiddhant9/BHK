@@ -388,6 +388,8 @@ export interface AdminManagedProperty {
   id: string;
   title: string;
   owner_email: string;
+  owner_name?: string;
+  owner_phone?: string | null;
   locality_name: string;
   bhk_type: string;
   monthly_rent: number;

@@ -480,7 +480,7 @@ class AdminPropertyListView(APIView):
         avail = (request.query_params.get("status") or "").strip()
         verified = (request.query_params.get("verified") or "").strip().lower()
 
-        qs = Property.objects.select_related("owner", "locality").annotate(
+        qs = Property.objects.select_related("owner", "owner__profile", "locality").annotate(
             enquiries_count=Count("enquiries", distinct=True),
             saved_count=Count("saved_by", distinct=True),
         )
@@ -488,6 +488,8 @@ class AdminPropertyListView(APIView):
             qs = qs.filter(
                 Q(title__icontains=q)
                 | Q(owner__email__icontains=q)
+                | Q(owner__phone_number__icontains=q)
+                | Q(owner__profile__full_name__icontains=q)
                 | Q(locality__name__icontains=q)
             )
         if avail in set(Property.AvailabilityStatus.values):
@@ -495,23 +497,28 @@ class AdminPropertyListView(APIView):
         if verified in {"true", "false"}:
             qs = qs.filter(is_verified=(verified == "true"))
 
-        results = [
-            {
-                "id": str(prop.id),
-                "title": prop.title,
-                "owner_email": prop.owner.email,
-                "locality_name": prop.locality.name,
-                "bhk_type": prop.bhk_type,
-                "monthly_rent": prop.monthly_rent,
-                "availability_status": prop.availability_status,
-                "is_verified": prop.is_verified,
-                "enquiries_count": prop.enquiries_count,
-                "saved_count": prop.saved_count,
-                "expires_at": prop.expires_at.isoformat() if prop.expires_at else None,
-                "created_at": prop.created_at.isoformat(),
-            }
-            for prop in qs.order_by("-created_at")[:150]
-        ]
+        results = []
+        for prop in qs.order_by("-created_at")[:150]:
+            profile = getattr(prop.owner, "profile", None)
+            owner_name = (profile.full_name if profile and profile.full_name else "").strip()
+            results.append(
+                {
+                    "id": str(prop.id),
+                    "title": prop.title,
+                    "owner_email": prop.owner.email,
+                    "owner_name": owner_name or prop.owner.email.split("@")[0],
+                    "owner_phone": prop.owner.phone_number,
+                    "locality_name": prop.locality.name,
+                    "bhk_type": prop.bhk_type,
+                    "monthly_rent": prop.monthly_rent,
+                    "availability_status": prop.availability_status,
+                    "is_verified": prop.is_verified,
+                    "enquiries_count": prop.enquiries_count,
+                    "saved_count": prop.saved_count,
+                    "expires_at": prop.expires_at.isoformat() if prop.expires_at else None,
+                    "created_at": prop.created_at.isoformat(),
+                }
+            )
         return Response({"results": results})
 
 
@@ -522,7 +529,10 @@ class AdminPropertyManageView(APIView):
 
     @extend_schema(request=AdminPropertyManageSerializer, responses={200: dict})
     def patch(self, request, property_id):
-        prop = get_object_or_404(Property.objects.select_related("owner", "locality"), pk=property_id)
+        prop = get_object_or_404(
+            Property.objects.select_related("owner", "owner__profile", "locality"),
+            pk=property_id,
+        )
         serializer = AdminPropertyManageSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
@@ -541,11 +551,15 @@ class AdminPropertyManageView(APIView):
             update_fields.extend(["availability_status", "last_confirmed_at", "expires_at"])
 
         prop.save(update_fields=list(dict.fromkeys(update_fields)))
+        profile = getattr(prop.owner, "profile", None)
+        owner_name = (profile.full_name if profile and profile.full_name else "").strip()
         return Response(
             {
                 "id": str(prop.id),
                 "title": prop.title,
                 "owner_email": prop.owner.email,
+                "owner_name": owner_name or prop.owner.email.split("@")[0],
+                "owner_phone": prop.owner.phone_number,
                 "locality_name": prop.locality.name,
                 "bhk_type": prop.bhk_type,
                 "monthly_rent": prop.monthly_rent,

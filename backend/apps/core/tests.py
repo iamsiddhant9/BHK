@@ -140,6 +140,54 @@ def test_seed_verified_listings_command_is_idempotent(client, tmp_path, settings
     assert belapur_prop.brokerage_amount == 0
     assert belapur_prop.images.count() == 10
 
+    sec7 = Property.objects.filter(
+        title="Sector 7 Kharghar 2 BHK (Double Sharing Rooms · 4 Female Vacancies)"
+    )
+    assert sec7.count() == 1
+    sec7_prop = sec7.first()
+    assert sec7_prop is not None
+    assert sec7_prop.bhk_type == Property.BHKType.TWO_BHK
+    assert sec7_prop.preferred_gender == Property.PreferredGender.FEMALE
+    assert sec7_prop.preferred_tenant_type == Property.PreferredTenantType.ANY
+    assert sec7_prop.monthly_rent == 14000
+    assert sec7_prop.security_deposit == 25250
+    assert sec7_prop.brokerage_amount == 0
+    assert sec7_prop.available_rooms == 4
+    assert str(sec7_prop.available_from) == "2027-01-01"
+    assert sec7_prop.images.count() == 10
+    assert bool(sec7_prop.video)
+
+    sec7_public = client.get(f"/api/v1/properties/{sec7_prop.id}/")
+    assert sec7_public.status_code == 200
+    sec7_payload = sec7_public.json()
+    assert sec7_payload["owner_summary"]["full_name"] == "Verified property owner"
+    assert sec7_payload["owner_summary"]["contact_phone"] == "+91 96992 01559"
+    assert "Khushi" not in sec7_public.content.decode("utf-8")
+    assert "81034" not in sec7_public.content.decode("utf-8")
+
+    from apps.accounts.models import User
+
+    admin_user = User.objects.create_superuser(
+        email="admin.check@example.com",
+        password="AdminCheckPassword123!",
+    )
+    from rest_framework.test import APIClient
+
+    api_client = APIClient()
+    api_client.force_authenticate(user=admin_user)
+    admin_props_resp = api_client.get("/api/v1/moderation/admin/properties/?q=Khushi")
+    assert admin_props_resp.status_code == 200
+    admin_props = admin_props_resp.json()["results"]
+    assert len(admin_props) == 1
+    assert admin_props[0]["owner_name"] == "Khushi Chotainyi"
+    assert admin_props[0]["owner_phone"] == "+91 81034 03222"
+
+    anjali_props_resp = api_client.get("/api/v1/moderation/admin/properties/?q=Anjali")
+    assert anjali_props_resp.status_code == 200
+    anjali_props = anjali_props_resp.json()["results"]
+    assert len(anjali_props) == 4
+    assert all(item["owner_phone"] == "+919820011002" for item in anjali_props)
+
 
 @pytest.mark.django_db
 def test_seed_verified_listings_removes_legacy_fake_listings(tmp_path, settings):
@@ -175,7 +223,7 @@ def test_seed_verified_listings_removes_legacy_fake_listings(tmp_path, settings)
 
     assert not Property.objects.filter(title__in=LEGACY_FAKE_LISTING_TITLES).exists()
     assert Property.objects.filter(id=custom_real.id).exists()
-    assert Property.objects.count() == 5
+    assert Property.objects.count() == 6
 
 
 @pytest.mark.django_db

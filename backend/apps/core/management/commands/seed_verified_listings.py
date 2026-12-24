@@ -300,6 +300,84 @@ VERIFIED_LISTING_SPECS = [
             "belapur_sec20_10_washroom_wc.webp",
         ],
     },
+    {
+        "owner_email": "khushi.chotainyi.owner@bhk.local",
+        "owner_phone": "+91 81034 03222",
+        "owner_name": "Khushi Chotainyi",
+        "owner_org": "Sector 7 Kharghar Homes",
+        "owner_localities": ["kharghar"],
+        "owner_bio": "Owner contact for verified female flatshare in Sector 7, Kharghar.",
+        "title": "Sector 7 Kharghar 2 BHK (Double Sharing Rooms · 4 Female Vacancies)",
+        "locality_slug": "kharghar",
+        "lon": 73.0655,
+        "lat": 19.0350,
+        "property_type": Property.PropertyType.APARTMENT,
+        "rent_basis": Property.RentBasis.PER_ROOM,
+        "bhk_type": Property.BHKType.TWO_BHK,
+        "furnishing_status": Property.FurnishingStatus.FULLY_FURNISHED,
+        "monthly_rent": 14000,
+        "security_deposit": 25250,
+        "brokerage_amount": 0,
+        "maintenance_monthly": 0,
+        "electricity_arrangement": Property.ElectricityArrangement.ACTUAL_METER,
+        "electricity_monthly_estimate": 0,
+        "wifi_monthly_estimate": 0,
+        "estimated_moving_cost": 0,
+        "available_rooms": 4,
+        "total_rooms": 2,
+        "current_occupants": 2,
+        "max_occupants": 6,
+        "preferred_tenant_type": Property.PreferredTenantType.ANY,
+        "preferred_gender": Property.PreferredGender.FEMALE,
+        "available_from": date(2027, 1, 1),
+        "address_line": "Sector 7, Kharghar, Navi Mumbai",
+        "approx": "Sector 7, Kharghar",
+        "landmark": "Sector 7, Kharghar, Navi Mumbai",
+        "description": (
+            "Looking for 4 female flatmates for double-sharing rooms in Sector 7, Kharghar, "
+            "Navi Mumbai. Available from 1st Jan'27. Monthly rent ₹14,000/person for double occupancy "
+            "(₹28,000/month for single occupancy) · Security deposit ₹25,250/person (₹1.5L total) · "
+            "Zero brokerage (none) · Electricity not included. Includes AC bedrooms and "
+            "living/dining space, beds with mattresses, wardrobes, study desk & chair, modular kitchen "
+            "with piped gas & stove, refrigerator, RO water purifier, washing machine, 2 western washrooms "
+            "with geysers, and a spacious terrace balcony. Students & working professionals welcome; "
+            "any food preference (veg/non-veg); no smoking/drinking; cleanliness preferred."
+        ),
+        "house_rules": [
+            "Females only · 4 vacancies (Double sharing room · Available from 1st Jan'27)",
+            "Rent ₹14,000/person (Double occupancy) · ₹28,000 (Single occupancy)",
+            "Security deposit ₹25,250/person (₹1.5L total) · Zero brokerage (No brokerage)",
+            "Electricity not included (as per actual meter)",
+            "Students & working professionals (any) · Veg & Non-veg both welcome",
+            "No smoking or drinking · Cleanliness preferred",
+        ],
+        "amenities": [
+            "ac",
+            "fridge",
+            "washing-machine",
+            "water-purifier",
+            "geyser",
+            "modular-kitchen",
+            "gas-pipeline",
+            "wardrobe",
+            "bed-mattress",
+            "study-table",
+        ],
+        "is_verified": True,
+        "video": "kharghar_sec7_tour.mp4",
+        "images": [
+            "kharghar_sec7_01_living_dining.webp",
+            "kharghar_sec7_02_bedroom_one.webp",
+            "kharghar_sec7_03_wardrobe_bedroom.webp",
+            "kharghar_sec7_04_washroom_one.webp",
+            "kharghar_sec7_05_kitchen_appliances.webp",
+            "kharghar_sec7_06_bedroom_two_ac.webp",
+            "kharghar_sec7_07_bedroom_two_desk.webp",
+            "kharghar_sec7_08_washroom_two.webp",
+            "kharghar_sec7_09_terrace_balcony.webp",
+            "kharghar_sec7_10_utility_washing_machine.webp",
+        ],
+    },
 ]
 
 

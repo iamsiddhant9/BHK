@@ -559,6 +559,11 @@ export function AdminPage() {
                           <td>
                             <strong>{u.full_name}</strong>
                             <div style={{ fontSize: 12, color: 'var(--bhk-text-secondary)' }}>{u.email}</div>
+                            {u.phone_number && (
+                              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--bhk-text-primary)' }}>
+                                {u.phone_number}
+                              </div>
+                            )}
                           </td>
                           <td><span className="bhk-tag-warm">{u.role}</span></td>
                           <td style={{ fontSize: 12 }}>{u.auth_method || 'Password'}</td>
@@ -703,6 +708,11 @@ export function AdminPage() {
                           <td>
                             <strong>{u.full_name}</strong>
                             <div style={{ fontSize: 12, color: 'var(--bhk-text-secondary)' }}>{u.email}</div>
+                            {u.phone_number && (
+                              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--bhk-text-primary)' }}>
+                                {u.phone_number}
+                              </div>
+                            )}
                           </td>
                           <td><span className="bhk-tag-warm">{u.role}</span></td>
                           <td style={{ fontSize: 12 }}>{u.auth_method || 'Password'}</td>
@@ -914,6 +924,11 @@ export function AdminPage() {
                           <td>
                             <strong>{u.full_name}</strong>
                             <div style={{ fontSize: 12, color: 'var(--bhk-text-secondary)' }}>{u.email}</div>
+                            {u.phone_number && (
+                              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--bhk-text-primary)' }}>
+                                {u.phone_number}
+                              </div>
+                            )}
                           </td>
                           <td><span className="bhk-tag-warm">{u.role}</span></td>
                           <td style={{ fontSize: 12 }}>{u.auth_method || 'Password'}</td>
@@ -987,6 +1002,11 @@ export function AdminPage() {
                           <td>
                             <strong>{u.full_name}</strong>
                             <div style={{ fontSize: 12, color: 'var(--bhk-text-secondary)' }}>{u.email}</div>
+                            {u.phone_number && (
+                              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--bhk-text-primary)' }}>
+                                {u.phone_number}
+                              </div>
+                            )}
                           </td>
                           <td>
                             <select
@@ -1054,8 +1074,8 @@ export function AdminPage() {
                 <div className="bhk-admin-filter-row">
                   <input
                     className="bhk-input"
-                    style={{ maxWidth: 280 }}
-                    placeholder="Search title, locality, or owner email..."
+                    style={{ maxWidth: 300 }}
+                    placeholder="Search title, locality, owner name, phone, or email..."
                     value={propSearch}
                     onChange={(e) => setPropSearch(e.target.value)}
                   />
@@ -1094,7 +1114,19 @@ export function AdminPage() {
                               {p.locality_name} · {p.bhk_type.toUpperCase()}
                             </div>
                           </td>
-                          <td style={{ fontSize: 12 }}>{p.owner_email}</td>
+                          <td style={{ fontSize: 12 }}>
+                            <div style={{ fontWeight: 700, color: 'var(--bhk-text-primary)' }}>
+                              {p.owner_name || p.owner_email}
+                            </div>
+                            {p.owner_phone && (
+                              <div style={{ fontWeight: 600, color: 'var(--bhk-text-primary)', marginTop: 2 }}>
+                                <a href={`tel:${p.owner_phone}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                                  {p.owner_phone}
+                                </a>
+                              </div>
+                            )}
+                            <div style={{ color: 'var(--bhk-text-muted)', marginTop: 2 }}>{p.owner_email}</div>
+                          </td>
                           <td>INR {p.monthly_rent.toLocaleString('en-IN')}</td>
                           <td><span className="bhk-tag-warm">{p.availability_status}</span></td>
                           <td>
