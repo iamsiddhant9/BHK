@@ -423,7 +423,14 @@ export function FlatsExplorer({ embedded = false }: { embedded?: boolean }) {
             const primaryImg = item.images.find((i) => i.is_primary) || item.images[0];
             const reason = 'recommendation_reason' in item ? item.recommendation_reason : null;
             return (
-              <article key={item.id} className="bhk-property-card">
+              <article
+                key={item.id}
+                className="bhk-property-card"
+                onClick={(e) => {
+                  if ((e.target as HTMLElement).closest('a, button')) return;
+                  navigate(`/flats/${item.id}`);
+                }}
+              >
                 <div className="bhk-property-media">
                   {primaryImg && !failedImages[primaryImg.id] ? (
                     <img
@@ -450,7 +457,10 @@ export function FlatsExplorer({ embedded = false }: { embedded?: boolean }) {
                     type="button"
                     className="bhk-bookmark-btn"
                     aria-label={item.is_saved ? 'Unlike property' : 'Like property'}
-                    onClick={() => void handleBookmark(item)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void handleBookmark(item);
+                    }}
                   >
                     <Heart
                       size={16}
