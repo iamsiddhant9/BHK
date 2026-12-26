@@ -22,6 +22,7 @@ import seawoodsImg from '../assets/localities/seawoods.webp';
 import vashiImg from '../assets/localities/vashi.webp';
 import { formatINR } from '../api/properties';
 import { useAuth } from '../context/AuthContext';
+import { FEATURED_TESTIMONIALS } from '../data/testimonials';
 
 const NEIGHBOURHOODS = [
   { slug: 'nerul', name: 'Nerul', hint: 'Terna & D.Y. Patil', image: nerulImg },
@@ -656,6 +657,35 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
             </dd>
           </div>
         </dl>
+      </section>
+
+      {/* 6. Community Testimonials */}
+      <section className="bhk-testimonials-section" aria-label="User testimonials">
+        <div className="bhk-section-header">
+          <div>
+            <h2 className="bhk-section-title">What students and flatmates say</h2>
+            <p className="bhk-section-sub">
+              Real experiences from students and working professionals finding flats across Kharghar
+            </p>
+          </div>
+          <Link to="/reviews" className="bhk-ref-all-link">
+            All reviews →
+          </Link>
+        </div>
+
+        <div className="bhk-testimonials-grid">
+          {FEATURED_TESTIMONIALS.map((item) => (
+            <figure key={item.id} className="bhk-testimonial-card">
+              <blockquote className="bhk-testimonial-quote">“{item.quote}”</blockquote>
+              <figcaption className="bhk-testimonial-author">
+                <strong>{item.name}</strong>
+                <span>
+                  {item.role} · {item.area}
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </section>
 
       {/* 7. Honest FAQ */}

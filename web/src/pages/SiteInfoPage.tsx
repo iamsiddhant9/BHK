@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FEATURED_TESTIMONIALS } from '../data/testimonials';
 
 type InfoKind = 'about' | 'reviews' | 'privacy' | 'terms';
 
@@ -257,35 +258,39 @@ export function SiteInfoPage({ kind }: { kind: InfoKind }) {
           </form>
 
           <div className="bhk-reviews-feed">
-            {reviews.length === 0 ? (
-              <div className="bhk-info-card">
-                <h2>Community Reviews</h2>
-                <p>
-                  No reviews posted on this browser yet. After you visit a listed flat or connect
-                  with a flatmate, add your experience here or drop feedback on{' '}
-                  <a href="tel:+919699201559">+91 96992 01559</a>.
-                </p>
-              </div>
-            ) : (
-              reviews.map((rev) => (
-                <article key={rev.id} className="bhk-info-card">
-                  <div className="bhk-review-head">
-                    <div>
-                      <strong>{rev.name}</strong>
-                      <span>
-                        {rev.role} &bull; {rev.area}
-                      </span>
-                    </div>
-                    <span className="bhk-review-stars" aria-label={`${rev.rating} out of 5 stars`}>
-                      {'★'.repeat(rev.rating)}
-                      {'☆'.repeat(5 - rev.rating)}
+            {reviews.map((rev) => (
+              <article key={rev.id} className="bhk-info-card">
+                <div className="bhk-review-head">
+                  <div>
+                    <strong>{rev.name}</strong>
+                    <span>
+                      {rev.role} &bull; {rev.area}
                     </span>
                   </div>
-                  <p>{rev.text}</p>
-                  <small className="bhk-review-date">{rev.createdAt}</small>
-                </article>
-              ))
-            )}
+                  <span className="bhk-review-stars" aria-label={`${rev.rating} out of 5 stars`}>
+                    {'★'.repeat(rev.rating)}
+                    {'☆'.repeat(5 - rev.rating)}
+                  </span>
+                </div>
+                <p>{rev.text}</p>
+                <small className="bhk-review-date">{rev.createdAt}</small>
+              </article>
+            ))}
+
+            {FEATURED_TESTIMONIALS.map((item) => (
+              <article key={item.id} className="bhk-info-card">
+                <div className="bhk-review-head">
+                  <div>
+                    <strong>{item.name}</strong>
+                    <span>
+                      {item.role} &bull; {item.area}
+                    </span>
+                  </div>
+                  <span className="bhk-tag-warm">Verified User</span>
+                </div>
+                <p>“{item.quote}”</p>
+              </article>
+            ))}
           </div>
         </div>
       </div>

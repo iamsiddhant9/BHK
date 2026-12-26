@@ -1720,6 +1720,57 @@ select {
   color: var(--bhk-navy);
 }
 
+.bhk-testimonials-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bhk-testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.bhk-testimonial-card {
+  margin: 0;
+  background: #ffffff;
+  border: 1px solid var(--bhk-border);
+  border-top: 2px solid var(--bhk-navy);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bhk-testimonial-quote {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--bhk-navy);
+}
+
+.bhk-testimonial-author {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bhk-border-subtle);
+}
+
+.bhk-testimonial-author strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--bhk-navy);
+}
+
+.bhk-testimonial-author span {
+  font-size: 12.5px;
+  color: var(--bhk-text-secondary);
+}
+
 .bhk-faq-section {
   display: flex;
   flex-direction: column;
@@ -1996,6 +2047,7 @@ select {
   }
 
   .bhk-pro-pillars,
+  .bhk-testimonials-grid,
   .bhk-faq-grid,
   .bhk-home-about-card {
     grid-template-columns: minmax(0, 1fr);
