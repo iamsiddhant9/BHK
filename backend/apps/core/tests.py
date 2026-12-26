@@ -272,6 +272,35 @@ def test_seed_verified_listings_command_is_idempotent(client, tmp_path, settings
     assert sec3_hall_public.status_code == 200
     assert sec3_hall_public.json()["owner_summary"]["contact_phone"] == "+91 96992 01559"
 
+    sneh = Property.objects.filter(
+        title="Sector 3 Kharghar 2 BHK (Hall Double Sharing · 2 Female Vacancies)"
+    )
+    assert sneh.count() == 1
+    sneh_prop = sneh.first()
+    assert sneh_prop is not None
+    assert sneh_prop.bhk_type == Property.BHKType.TWO_BHK
+    assert sneh_prop.preferred_gender == Property.PreferredGender.FEMALE
+    assert sneh_prop.monthly_rent == 8500
+    assert sneh_prop.security_deposit == 20000
+    assert sneh_prop.brokerage_amount == 8500
+    assert sneh_prop.available_rooms == 2
+    assert str(sneh_prop.available_from) == "2027-01-07"
+    assert sneh_prop.images.count() == 9
+    assert bool(sneh_prop.video)
+
+    sneh_public = client.get(f"/api/v1/properties/{sneh_prop.id}/")
+    assert sneh_public.status_code == 200
+    assert sneh_public.json()["owner_summary"]["contact_phone"] == "+91 96992 01559"
+    assert "Sneh" not in sneh_public.content.decode("utf-8")
+    assert "94078" not in sneh_public.content.decode("utf-8")
+
+    sneh_admin_resp = api_client.get("/api/v1/moderation/admin/properties/?q=Sneh")
+    assert sneh_admin_resp.status_code == 200
+    sneh_admin = sneh_admin_resp.json()["results"]
+    assert len(sneh_admin) == 1
+    assert sneh_admin[0]["owner_name"] == "Sneh"
+    assert sneh_admin[0]["owner_phone"] == "+91 94078 78408"
+
     list_resp = client.get("/api/v1/properties/")
     assert list_resp.status_code == 200
     listed_titles = [item["title"] for item in list_resp.json()["results"]]
@@ -312,7 +341,7 @@ def test_seed_verified_listings_removes_legacy_fake_listings(tmp_path, settings)
 
     assert not Property.objects.filter(title__in=LEGACY_FAKE_LISTING_TITLES).exists()
     assert Property.objects.filter(id=custom_real.id).exists()
-    assert Property.objects.count() == 9
+    assert Property.objects.count() == 10
 
 
 @pytest.mark.django_db
