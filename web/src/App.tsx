@@ -21,22 +21,31 @@ const SiteInfoPage = lazy(() =>
   import('./pages/SiteInfoPage').then((m) => ({ default: m.SiteInfoPage }))
 );
 
-function RouteLoader() {
+function LoadingStage({ label, fullScreen = false }: { label: string; fullScreen?: boolean }) {
   return (
     <div
-      style={{
-        minHeight: '50vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: 'var(--bhk-text-secondary)',
-        fontSize: 14,
-      }}
+      className={`bhk-loading-stage ${fullScreen ? 'is-fullscreen' : ''}`}
       role="status"
+      aria-live="polite"
     >
-      Loading...
+      <div className="bhk-loading-orbit" aria-hidden="true">
+        <span className="bhk-loading-ring bhk-loading-ring-a" />
+        <span className="bhk-loading-ring bhk-loading-ring-b" />
+        <span className="bhk-loading-core" />
+      </div>
+      <div className="bhk-loading-meta">
+        <strong>findmeflats</strong>
+        <span>{label}</span>
+      </div>
+      <div className="bhk-loading-bar" aria-hidden="true">
+        <span />
+      </div>
     </div>
   );
+}
+
+function RouteLoader() {
+  return <LoadingStage label="Preparing page..." />;
 }
 
 function AppRoutes() {
@@ -53,19 +62,7 @@ function AppRoutes() {
       {!introDone && <BrandIntroOverlay onFinish={() => setIntroDone(true)} />}
 
       {isLoading ? (
-        <div
-          style={{
-            minHeight: '100vh',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'var(--bhk-text-secondary)',
-            fontSize: 14,
-          }}
-          role="status"
-        >
-          Loading findmeflats...
-        </div>
+        <LoadingStage label="Loading Navi Mumbai flats & flatmates..." fullScreen />
       ) : (
         <Suspense fallback={<RouteLoader />}>
           <Routes>
