@@ -4502,19 +4502,6 @@ select {
   color: rgba(255, 255, 255, 0.8);
 }
 
-.bhk-intro-area-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: rgba(230, 90, 36, 0.2);
-  border: 1px solid rgba(230, 90, 36, 0.55);
-  color: #ffb89c;
-  font-size: 12px;
-  font-weight: 700;
-  animation: bhkIntroPillPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 .bhk-intro-track {
   width: min(240px, 68vw);
   height: 3px;
@@ -4729,17 +4716,6 @@ select {
   100% {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes bhkIntroPillPop {
-  0% {
-    opacity: 0;
-    transform: translateY(4px) scale(0.92);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 

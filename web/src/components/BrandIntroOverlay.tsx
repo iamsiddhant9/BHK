@@ -2,11 +2,9 @@ import { useEffect, useState } from 'react';
 import logoDarkStage from '../assets/logo-dark-stage.png';
 
 const INTRO_STORAGE_KEY = 'bhk_intro_played';
-const LOCALITIES = ['Kharghar', 'Nerul', 'Seawoods', 'CBD Belapur', 'Vashi'];
 
 export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
   const [exiting, setExiting] = useState(false);
-  const [areaIdx, setAreaIdx] = useState(0);
 
   const dismiss = () => {
     try {
@@ -23,10 +21,6 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const areaTimer = window.setInterval(() => {
-      setAreaIdx((prev) => (prev + 1) % LOCALITIES.length);
-    }, 420);
-
     const exitDelay = reduced ? 320 : 1850;
     const doneDelay = reduced ? 600 : 2380;
 
@@ -34,7 +28,6 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
     const finishTimer = window.setTimeout(dismiss, doneDelay);
 
     return () => {
-      window.clearInterval(areaTimer);
       window.clearTimeout(exitTimer);
       window.clearTimeout(finishTimer);
     };
@@ -67,10 +60,7 @@ export function BrandIntroOverlay({ onFinish }: { onFinish: () => void }) {
         </div>
 
         <div className="bhk-intro-caption">
-          <span className="bhk-intro-tagline">Verified flats &amp; flatmates</span>
-          <span key={LOCALITIES[areaIdx]} className="bhk-intro-area-pill">
-            {LOCALITIES[areaIdx]}
-          </span>
+          <span className="bhk-intro-tagline">Verified flats &amp; flatmates in Navi Mumbai</span>
         </div>
 
         <div className="bhk-intro-track" aria-hidden="true">
