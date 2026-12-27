@@ -496,7 +496,7 @@ export function FlatsExplorer({ embedded = false }: { embedded?: boolean }) {
                       {formatFurnishingLabel(item.furnishing_status)}
                     </span>
                     <span className="bhk-tag-warm">
-                      {item.available_rooms} {item.available_rooms === 1 ? 'room' : 'rooms'} open
+                      {item.available_rooms} {item.available_rooms === 1 ? 'room' : 'rooms'} vacant
                     </span>
                     {(item.preferred_gender === 'female' || item.preferred_gender === 'male') && (
                       <strong className="bhk-tag-gender">
