@@ -84,9 +84,9 @@ export function SiteInfoPage({ kind }: { kind: InfoKind }) {
           <p className="bhk-info-lead">
             Finding a room or reliable flatmates near Kharghar, Nerul, Seawoods, Vashi, CBD Belapur,
             Sanpada, or Juinagar shouldn&apos;t require trusting blurry screenshots or surprise
-            broker fees. Two college students built findmeflats to share real room walkthrough
-            videos, transparent per-person rent &amp; deposit splits, and gender-safe flatmate
-            matches.
+            broker fees. Two Navi Mumbai college students, Niraj Patil and Siddhant Sonarkar,
+            built findmeflats to share real room walkthrough videos, transparent per-person rent
+            &amp; deposit splits, and gender-safe flatmate matches.
           </p>
           <div className="bhk-info-actions">
             <Link to="/flats" className="bhk-btn-primary">

@@ -112,8 +112,9 @@ export function Layout() {
                 <img src={logoHorizontal} alt="findmeflats." className="bhk-footer-logo-img" />
               </Link>
               <p className="bhk-footer-tagline">
-                Built by 2 Navi Mumbai college students — real walkthrough videos, transparent
-                per-person rent splits, and gender-safe flatmate matching.
+                Built by Niraj Patil and Siddhant Sonarkar (2 Navi Mumbai college students) — real
+                walkthrough videos, transparent per-person rent splits, and gender-safe flatmate
+                matching.
               </p>
               <div className="bhk-footer-contact-stack">
                 <a href="tel:+919699201559" className="bhk-footer-contact-pill">

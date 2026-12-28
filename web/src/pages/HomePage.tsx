@@ -623,8 +623,9 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
             <p>
               Searching around Kharghar and Nerul campuses often means sorting through scattered
               WhatsApp forwards, unclear deposits, and unverified photos. Created by two Navi Mumbai
-              college students, <strong>findmeflats</strong> brings real walkthrough videos, clear
-              per-person cost splits, and safe flatmate matching into one reliable space.
+              college students, Niraj Patil and Siddhant Sonarkar, <strong>findmeflats</strong>{' '}
+              brings real walkthrough videos, clear per-person cost splits, and safe flatmate
+              matching into one reliable space.
             </p>
             <div className="bhk-home-about-actions">
               <Link to="/about" className="bhk-pro-link-primary">
@@ -640,7 +641,7 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
         <dl className="bhk-home-about-facts">
           <div className="bhk-home-about-fact">
             <dt>Team</dt>
-            <dd>2 Navi Mumbai students</dd>
+            <dd>Niraj Patil &amp; Siddhant Sonarkar</dd>
           </div>
           <div className="bhk-home-about-fact">
             <dt>Coverage</dt>
