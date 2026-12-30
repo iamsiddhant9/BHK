@@ -161,3 +161,62 @@ def test_ai_flat_hunter_suggested_flatmates_respects_female_only_rule():
 
     m_suggestions = find_suggested_flatmates(m1, criteria)
     assert m_suggestions == []
+
+
+@pytest.mark.django_db
+def test_ai_parse_listing_extracts_whatsapp_template_and_guards_role(client):
+    from apps.accounts.services import issue_jwt_tokens_for_user
+
+    seeker = User.objects.create_user(
+        email="parse_seeker@example.com", password="StrongPassword!123", role="seeker"
+    )
+    owner = User.objects.create_user(
+        email="parse_owner@example.com", password="StrongPassword!123", role="owner"
+    )
+    seeker_token = issue_jwt_tokens_for_user(seeker)["access"]
+    owner_token = issue_jwt_tokens_for_user(owner)["access"]
+
+    sample_text = (
+        "Location: Sector 3, Kharghar near Bharati Vidyapeeth College\n"
+        "Flat type: 2 BHK, fully furnished\n"
+        "Vacancies: 2\n"
+        "Monthly rent per person: 8500\n"
+        "Deposit: 20,000\n"
+        "Brokerage: none\n"
+        "Preferred gender: female\n"
+        "Ready to move immediately. Fridge, geyser, wifi and washing machine included. No smoking."
+    )
+
+    forbidden = client.post(
+        reverse("ai-parse-listing"),
+        data={"description": sample_text},
+        content_type="application/json",
+        HTTP_AUTHORIZATION=f"Bearer {seeker_token}",
+    )
+    assert forbidden.status_code == 403
+
+    with patch("apps.ai_hunter.services.settings.GEMINI_API_KEY", ""):
+        resp = client.post(
+            reverse("ai-parse-listing"),
+            data={"description": sample_text},
+            content_type="application/json",
+            HTTP_AUTHORIZATION=f"Bearer {owner_token}",
+        )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["used_fallback"] is True
+    extracted = body["extracted"]
+    assert extracted["locality_slug"] == "kharghar"
+    assert extracted["bhk_type"] == "2bhk"
+    assert extracted["furnishing_status"] == "fully_furnished"
+    assert extracted["monthly_rent"] == 8500
+    assert extracted["rent_basis"] == "per_room"
+    assert extracted["security_deposit"] == 20000
+    assert extracted["brokerage_amount"] == 0
+    assert extracted["preferred_gender"] == "female"
+    assert extracted["available_rooms"] == 2
+    assert set(["fridge", "geyser", "wifi", "washing-machine"]).issubset(
+        set(extracted["amenity_slugs"])
+    )
+    assert "No smoking or drinking" in extracted["house_rules"]

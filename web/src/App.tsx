@@ -97,6 +97,14 @@ function AppRoutes() {
                 }
               />
               <Route
+                path="/add-listing"
+                element={
+                  <ProtectedRoute allowedRoles={['owner', 'admin']}>
+                    <OwnerPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/admin"
                 element={
                   <ProtectedRoute allowedRoles={['admin']}>

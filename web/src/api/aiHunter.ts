@@ -53,3 +53,47 @@ export async function runAIFlatHunter(query: string): Promise<AIFlatHunterRespon
   }
   return (await resp.json()) as AIFlatHunterResponse;
 }
+
+export interface ExtractedListingDraft {
+  title: string | null;
+  locality_slug: string | null;
+  address_line: string | null;
+  nearby_landmark: string | null;
+  bhk_type: 'pg' | '1rk' | '1bhk' | '2bhk' | '3bhk' | '4bhk_plus' | null;
+  property_type: 'apartment' | 'independent_house' | 'villa' | 'pg_coliving' | null;
+  furnishing_status: 'unfurnished' | 'semi_furnished' | 'fully_furnished' | null;
+  monthly_rent: number | null;
+  rent_basis: 'per_room' | 'entire_flat' | null;
+  security_deposit: number | null;
+  maintenance_monthly: number | null;
+  brokerage_amount: number | null;
+  electricity_arrangement: 'actual_meter' | 'included' | 'shared_split' | null;
+  available_rooms: number | null;
+  total_rooms: number | null;
+  max_occupants: number | null;
+  preferred_gender: 'any' | 'male' | 'female' | null;
+  preferred_tenant_type: 'any' | 'students' | 'working_professionals' | 'family' | null;
+  available_from: string | null;
+  house_rules: string[];
+  amenity_slugs: string[];
+}
+
+export interface AIParseListingResponse {
+  used_fallback: boolean;
+  extracted: ExtractedListingDraft;
+}
+
+export async function parseListingWithAI(description: string): Promise<AIParseListingResponse> {
+  const resp = await authorizedFetch('/ai/parse-listing/', {
+    method: 'POST',
+    body: JSON.stringify({ description }),
+  });
+  if (!resp.ok) {
+    const err = (await resp.json().catch(() => ({}))) as {
+      detail?: string;
+      description?: string[];
+    };
+    throw new Error(err.description?.[0] || err.detail || 'Could not extract listing details.');
+  }
+  return (await resp.json()) as AIParseListingResponse;
+}

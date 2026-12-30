@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { formatDuration } from '../components/AdminCharts';
-import { runAIFlatHunter } from './aiHunter';
+import { parseListingWithAI, runAIFlatHunter } from './aiHunter';
+import { clearStoredTokens, setStoredTokens } from './client';
 import { fetchCostBreakdown, sendPageTelemetry } from './moderation';
 
 describe('AI Flat Hunter and Rental Cost API clients', () => {
@@ -80,5 +81,55 @@ describe('AI Flat Hunter and Rental Cost API clients', () => {
     expect(formatDuration(45)).toBe('45s');
     expect(formatDuration(135)).toBe('2m 15s');
     fetchSpy.mockRestore();
+  });
+
+  it('extracts structured listing fields from an owner description', async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+      clear: () => store.clear(),
+    });
+    setStoredTokens({ access: 'test-access', refresh: 'test-refresh' });
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        used_fallback: false,
+        extracted: {
+          title: '2 BHK in Sector 3, Kharghar',
+          locality_slug: 'kharghar',
+          address_line: 'Sector 3, Kharghar',
+          nearby_landmark: 'Bharati Vidyapeeth College',
+          bhk_type: '2bhk',
+          property_type: 'apartment',
+          furnishing_status: 'fully_furnished',
+          monthly_rent: 8500,
+          rent_basis: 'per_room',
+          security_deposit: 20000,
+          maintenance_monthly: null,
+          brokerage_amount: 0,
+          electricity_arrangement: null,
+          available_rooms: 2,
+          total_rooms: 2,
+          max_occupants: 2,
+          preferred_gender: 'female',
+          preferred_tenant_type: 'students',
+          available_from: null,
+          house_rules: ['No smoking or drinking'],
+          amenity_slugs: ['fridge', 'geyser', 'wifi'],
+        },
+      }),
+    } as Response);
+
+    const res = await parseListingWithAI('2BHK Sector 3 Kharghar girls 8500 per person');
+    expect(res.extracted.locality_slug).toBe('kharghar');
+    expect(res.extracted.monthly_rent).toBe(8500);
+    expect(res.extracted.preferred_gender).toBe('female');
+    expect(String(fetchSpy.mock.calls[0][0])).toContain('/ai/parse-listing/');
+    fetchSpy.mockRestore();
+    clearStoredTokens();
+    vi.unstubAllGlobals();
   });
 });

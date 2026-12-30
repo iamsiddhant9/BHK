@@ -4,11 +4,17 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
+from apps.core.permissions import IsOwnerOrAdmin
 from apps.properties.models import SavedProperty
 from apps.properties.serializers import PropertyListSerializer
 
 from .models import AISearchQuery
-from .services import extract_requirements, find_suggested_flatmates, search_and_rank_properties
+from .services import (
+    extract_listing_from_description,
+    extract_requirements,
+    find_suggested_flatmates,
+    search_and_rank_properties,
+)
 
 
 class AIHunterRateThrottle(AnonRateThrottle):
@@ -90,3 +96,29 @@ class AISearchHistoryView(APIView):
     def get(self, request):
         queries = AISearchQuery.objects.filter(user=request.user).order_by("-created_at")[:15]
         return Response({"results": AISearchQueryHistorySerializer(queries, many=True).data})
+
+
+class AIParseListingRequestSerializer(serializers.Serializer):
+    description = serializers.CharField(min_length=8, max_length=4000)
+
+
+class AIParseListingView(APIView):
+    """Extract structured property fields from an owner's description using Gemini + fallback."""
+
+    permission_classes = [IsOwnerOrAdmin]
+    throttle_classes = [AIHunterRateThrottle]
+
+    @extend_schema(request=AIParseListingRequestSerializer, responses={200: dict})
+    def post(self, request):
+        serializer = AIParseListingRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        raw_desc = serializer.validated_data["description"].strip()
+
+        draft, used_fallback = extract_listing_from_description(raw_desc)
+        return Response(
+            {
+                "used_fallback": used_fallback,
+                "extracted": draft.model_dump(mode="json"),
+            },
+            status=status.HTTP_200_OK,
+        )
