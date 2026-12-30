@@ -1,4 +1,4 @@
-import { Clock3, MapPin, MessageSquareHeart, PhoneCall, ShieldCheck, Star } from 'lucide-react';
+import { Clock3, MapPin, MessageSquareHeart, PhoneCall, ShieldCheck, Star, User } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import logoHorizontal from '../assets/logo-horizontal.png';
@@ -80,9 +80,10 @@ export function Layout() {
   ];
 
   const mobileNavItems = navItems.filter((item) => item.to !== '/about');
+  const isHomeRoute = pathname === '/';
 
   return (
-    <div className="bhk-app-shell">
+    <div className={`bhk-app-shell ${isHomeRoute ? 'bhk-home-shell' : ''}`}>
       <header className="bhk-navbar">
         <div className="bhk-navbar-inner">
           <div className="bhk-brand-group">
@@ -90,6 +91,20 @@ export function Layout() {
               <img src={logoHorizontal} alt="findmeflats." className="bhk-logo-img" />
             </Link>
             <span className="bhk-badge-pill">Navi Mumbai</span>
+          </div>
+
+          <div className="bhk-nav-mobile-right">
+            <Link to="/map" className="bhk-nav-loc-indicator" aria-label="Explore Navi Mumbai map">
+              <MapPin size={13} strokeWidth={2} aria-hidden="true" />
+              <span>Navi Mumbai</span>
+            </Link>
+            <Link
+              to={user ? '/profile' : '/auth'}
+              className="bhk-nav-profile-btn"
+              aria-label={user ? 'Account profile' : 'Sign in'}
+            >
+              <User size={17} strokeWidth={1.8} aria-hidden="true" />
+            </Link>
           </div>
 
           <nav className="bhk-nav-links" aria-label="Primary navigation">
