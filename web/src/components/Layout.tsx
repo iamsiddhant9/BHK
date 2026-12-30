@@ -13,6 +13,13 @@ function TabIcon({ kind }: { kind: string }) {
           <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" />
         </svg>
       );
+    case 'Map':
+      return (
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z" />
+          <circle cx="12" cy="11" r="2.2" />
+        </svg>
+      );
     case 'Flats':
       return (
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
@@ -64,7 +71,7 @@ export function Layout() {
 
   const navItems = [
     { to: '/', label: 'Home' },
-    { to: '/flats', label: 'Flats' },
+    { to: '/map', label: 'Map' },
     { to: '/matches', label: 'Flatmates' },
     { to: '/about', label: 'About Us' },
     ...(user?.role === 'owner' ? [{ to: '/owner', label: 'Owner' }] : []),

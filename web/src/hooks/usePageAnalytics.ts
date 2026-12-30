@@ -31,6 +31,7 @@ function resolvePageName(pathname: string): string {
   if (pathname.startsWith('/flats/') && pathname.length > '/flats/'.length) return 'Property Detail';
   const map: Record<string, string> = {
     '/flats': 'Flats Discovery',
+    '/map': 'Map View',
     '/matches': 'Flatmates & Chats',
     '/chats': 'Chats & Groups',
     '/owner': 'Owner Studio',

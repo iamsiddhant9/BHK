@@ -70,6 +70,7 @@ function AppRoutes() {
               <Route path="/" element={<HomePage introReady={introDone} />} />
               <Route path="/auth" element={<AuthPage />} />
               <Route path="/flats" element={<FlatsPage />} />
+              <Route path="/map" element={<FlatsPage initialViewMode="map" />} />
               <Route path="/flats/:id" element={<PropertyDetailPage />} />
               <Route
                 path="/matches"

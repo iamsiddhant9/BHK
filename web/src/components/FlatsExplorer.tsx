@@ -22,7 +22,13 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { NaviMumbaiListingsMap } from './PropertyMap';
 
-export function FlatsExplorer({ embedded = false }: { embedded?: boolean }) {
+export function FlatsExplorer({
+  embedded = false,
+  initialViewMode = 'list',
+}: {
+  embedded?: boolean;
+  initialViewMode?: 'list' | 'map';
+}) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -40,8 +46,12 @@ export function FlatsExplorer({ embedded = false }: { embedded?: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
-  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
+  const [viewMode, setViewMode] = useState<'list' | 'map'>(initialViewMode);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setViewMode(initialViewMode);
+  }, [initialViewMode]);
 
   const isAiMode = searchParams.get('ai') === '1';
   const q = searchParams.get('q') || '';
@@ -172,7 +182,9 @@ export function FlatsExplorer({ embedded = false }: { embedded?: boolean }) {
               All verified flats &amp; PGs in Navi Mumbai
             </h2>
           ) : (
-            <h1 style={{ margin: '0 0 4px', fontSize: 24 }}>Recommended flats</h1>
+            <h1 style={{ margin: '0 0 4px', fontSize: 24 }}>
+              {viewMode === 'map' ? 'Navi Mumbai Map View' : 'Recommended flats'}
+            </h1>
           )}
           <p style={{ margin: 0, fontSize: 13, color: 'var(--bhk-text-secondary)' }}>
             {loading
