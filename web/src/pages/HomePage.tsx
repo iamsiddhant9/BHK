@@ -21,6 +21,7 @@ import sanpadaImg from '../assets/localities/sanpada.webp';
 import seawoodsImg from '../assets/localities/seawoods.webp';
 import vashiImg from '../assets/localities/vashi.webp';
 import { formatINR } from '../api/properties';
+import { MobileHomeView } from '../components/MobileHomeView';
 import { useAuth } from '../context/AuthContext';
 import { FEATURED_TESTIMONIALS } from '../data/testimonials';
 
@@ -152,7 +153,17 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
   };
 
   return (
-    <div className="bhk-landing">
+    <>
+      <div className="bhk-mobile-home">
+        <MobileHomeView
+          neighbourhoods={NEIGHBOURHOODS}
+          faqs={LANDING_FAQS}
+          testimonials={FEATURED_TESTIMONIALS}
+          initialQuery={searchParams.get('q') || ''}
+        />
+      </div>
+      <div className="bhk-desktop-home">
+        <div className="bhk-landing">
       {/* 1. Authentic Hero Section (The FindMeFlats Promise + Curvy Search + Real Photo Showcase) */}
       <section
         className="bhk-promise-showcase bhk-hero-showcase"
@@ -728,6 +739,8 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
           </Link>
         </div>
       </section>
-    </div>
+        </div>
+      </div>
+    </>
   );
 }
