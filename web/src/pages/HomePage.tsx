@@ -21,6 +21,7 @@ import sanpadaImg from '../assets/localities/sanpada.webp';
 import seawoodsImg from '../assets/localities/seawoods.webp';
 import vashiImg from '../assets/localities/vashi.webp';
 import { formatINR } from '../api/properties';
+import { FlatsExplorer } from '../components/FlatsExplorer';
 import { MobileHomeView } from '../components/MobileHomeView';
 import { useAuth } from '../context/AuthContext';
 import { FEATURED_TESTIMONIALS } from '../data/testimonials';
@@ -473,10 +474,10 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
         <div className="bhk-section-header">
           <div>
             <h2 className="bhk-section-title">Explore Navi Mumbai neighbourhoods</h2>
-            <p className="bhk-section-sub">Pick an area to browse active listings in Flats</p>
+            <p className="bhk-section-sub">Pick an area to filter active flats below or open the map</p>
           </div>
-          <Link to="/flats" className="bhk-ref-head-link">
-            View all flats →
+          <Link to="/map" className="bhk-ref-head-link">
+            Open map view →
           </Link>
         </div>
 
@@ -513,6 +514,9 @@ export function HomePage({ introReady = true }: { introReady?: boolean }) {
           ))}
         </div>
       </section>
+
+      {/* 3b. Live Verified Flats Feed directly on Home Page */}
+      <FlatsExplorer embedded />
 
       {/* 4. Verification Standards & Local Shortcuts — Clean Editorial Layout (Collapsible on Mobile) */}
       <section

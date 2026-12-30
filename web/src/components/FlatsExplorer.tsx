@@ -1,4 +1,4 @@
-import { Heart } from 'lucide-react';
+import { Heart, MapPin, Phone, Play } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -77,6 +77,15 @@ export function FlatsExplorer({
   }, []);
 
   useEffect(() => {
+    if (
+      embedded &&
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(max-width: 820px)').matches
+    ) {
+      setLoading(false);
+      return;
+    }
     let active = true;
     setLoading(true);
     setError(null);
@@ -464,6 +473,12 @@ export function FlatsExplorer({
                   )}
 
                   {item.is_verified && <span className="bhk-verified-overlay">✓ Verified</span>}
+                  {item.video_url ? (
+                    <span className="bhk-video-overlay">
+                      <Play size={11} fill="currentColor" aria-hidden="true" />
+                      Video tour
+                    </span>
+                  ) : null}
 
                   <button
                     type="button"
@@ -486,11 +501,13 @@ export function FlatsExplorer({
                 <div className="bhk-property-body">
                   <div className="bhk-property-top-row">
                     <div>
-                      <h3 className="bhk-property-title">
-                        {formatBhkLabel(item.bhk_type)} • {item.locality.name}
-                      </h3>
+                      <h3 className="bhk-property-title">{item.title}</h3>
                       <p className="bhk-property-sub">
-                        {item.nearby_landmark || item.display_address}
+                        <MapPin size={12} aria-hidden="true" />
+                        <span>
+                          {formatBhkLabel(item.bhk_type)} • {item.locality.name} ·{' '}
+                          {item.nearby_landmark || item.display_address}
+                        </span>
                       </p>
                     </div>
                     <div className="bhk-property-price-col">
@@ -510,6 +527,21 @@ export function FlatsExplorer({
                     <span className="bhk-tag-warm">
                       {item.available_rooms} {item.available_rooms === 1 ? 'room' : 'rooms'} vacant
                     </span>
+                    <span className="bhk-tag-warm">
+                      Deposit{' '}
+                      {item.cost_summary.deposit_share > 0
+                        ? formatINR(item.cost_summary.deposit_share)
+                        : '—'}
+                    </span>
+                    <span
+                      className={`bhk-tag-warm ${
+                        item.cost_summary.brokerage_share <= 0 ? 'is-zero-brok' : ''
+                      }`}
+                    >
+                      {item.cost_summary.brokerage_share <= 0
+                        ? '₹0 brokerage'
+                        : `Brokerage ${formatINR(item.cost_summary.brokerage_share)}`}
+                    </span>
                     {(item.preferred_gender === 'female' || item.preferred_gender === 'male') && (
                       <strong className="bhk-tag-gender">
                         {item.preferred_gender === 'female' ? 'For Females' : 'For Males'}
@@ -524,25 +556,22 @@ export function FlatsExplorer({
                     </div>
                   )}
 
-                  <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 10 }}>
+                  <div className="bhk-property-actions" style={{ marginTop: 'auto' }}>
                     <a
                       href={`tel:${(item.owner_summary.contact_phone || DEFAULT_CONTACT_PHONE).replace(/\s+/g, '')}`}
-                      style={{ color: 'var(--bhk-primary)' }}
+                      className="bhk-btn-outline"
+                      style={{ flex: 1, gap: 6 }}
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      Call to enquire: {item.owner_summary.contact_phone || DEFAULT_CONTACT_PHONE}
+                      <Phone size={14} aria-hidden="true" />
+                      <span>{item.owner_summary.contact_phone || DEFAULT_CONTACT_PHONE}</span>
                     </a>
-                  </div>
-
-                  <div className="bhk-property-actions">
-                    <Link to={`/flats/${item.id}`} className="bhk-btn-outline" style={{ flex: 1 }}>
-                      View details
-                    </Link>
                     <Link
                       to={`/flats/${item.id}`}
                       className="bhk-btn-primary"
                       style={{ flex: 1, padding: '10px 14px' }}
                     >
-                      Schedule visit
+                      View details →
                     </Link>
                   </div>
                 </div>

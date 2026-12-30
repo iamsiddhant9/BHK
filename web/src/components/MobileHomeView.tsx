@@ -1,8 +1,9 @@
-import { Heart, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Heart, MapPin, Phone, Play, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import heroLiving from '../assets/hero-living.webp';
 import {
+  DEFAULT_CONTACT_PHONE,
   fetchProperties,
   formatBhkLabel,
   formatFurnishingLabel,
@@ -109,6 +110,7 @@ export function MobileHomeView({
   const [items, setItems] = useState<PropertyItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [activePill, setActivePill] = useState<QuickPill>('all');
@@ -343,8 +345,8 @@ export function MobileHomeView({
           <span className="bhk-m-sec-count">
             {loading ? 'Loading...' : `${filteredItems.length} live`}
           </span>
-          <Link to="/flats" className="bhk-m-sec-link">
-            All flats →
+          <Link to="/map" className="bhk-m-sec-link">
+            Map view →
           </Link>
         </div>
       </div>
@@ -379,10 +381,21 @@ export function MobileHomeView({
         ) : (
           filteredItems.map((item) => {
             const rentShare = getRentPerPerson(item);
-            const cover = getCardCoverUrl(item, neighbourhoods);
+            const depositShare = item.cost_summary?.deposit_share ?? 0;
+            const brokerageShare = item.cost_summary?.brokerage_share ?? 0;
+            const phone = item.owner_summary?.contact_phone || DEFAULT_CONTACT_PHONE;
+            const locFallback =
+              neighbourhoods.find(
+                (n) =>
+                  n.slug.toLowerCase() === (item.locality?.slug || '').toLowerCase() ||
+                  n.name.toLowerCase() === (item.locality?.name || '').toLowerCase()
+              )?.image || heroLiving;
+            const cover = failedImages[item.id]
+              ? locFallback
+              : getCardCoverUrl(item, neighbourhoods);
             const subtitle = `${formatBhkLabel(item.bhk_type)} · ${formatFurnishingLabel(
               item.furnishing_status
-            )} · ${item.display_address || item.locality?.name || 'Navi Mumbai'}`;
+            )} · ${item.nearby_landmark || item.display_address || item.locality?.name || 'Navi Mumbai'}`;
 
             return (
               <article
@@ -391,7 +404,14 @@ export function MobileHomeView({
                 onClick={() => navigate(`/flats/${item.id}`)}
               >
                 <div className="bhk-m-card-img">
-                  <img src={cover} alt={item.title} loading="lazy" />
+                  <img
+                    src={cover}
+                    alt={item.title}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={() => setFailedImages((prev) => ({ ...prev, [item.id]: true }))}
+                  />
+                  <div className="bhk-m-img-scrim" aria-hidden="true" />
                   <div className="bhk-m-badges">
                     {item.is_verified && (
                       <span className="bhk-m-badge bhk-m-badge-v">✓ Verified</span>
@@ -416,15 +436,56 @@ export function MobileHomeView({
                       aria-hidden="true"
                     />
                   </button>
-                </div>
-                <div className="bhk-m-card-info">
-                  <div className="bhk-m-card-text">
-                    <h3 className="bhk-m-card-name">{item.title}</h3>
-                    <p className="bhk-m-card-meta">{subtitle}</p>
+                  <div className="bhk-m-media-meta">
+                    <span className="bhk-m-media-pill">
+                      {item.available_rooms} {item.available_rooms === 1 ? 'room' : 'rooms'} vacant
+                    </span>
+                    {item.video_url ? (
+                      <span className="bhk-m-media-pill bhk-m-media-video">
+                        <Play size={11} fill="currentColor" aria-hidden="true" />
+                        Video tour
+                      </span>
+                    ) : null}
                   </div>
-                  <div className="bhk-m-card-price">
-                    {formatINR(rentShare)}
-                    <small>/person</small>
+                </div>
+
+                <div className="bhk-m-card-body">
+                  <div className="bhk-m-card-info">
+                    <div className="bhk-m-card-text">
+                      <h3 className="bhk-m-card-name">{item.title}</h3>
+                      <p className="bhk-m-card-meta">
+                        <MapPin size={12} aria-hidden="true" />
+                        <span>{subtitle}</span>
+                      </p>
+                    </div>
+                    <div className="bhk-m-card-price">
+                      {formatINR(rentShare)}
+                      <small>/person</small>
+                    </div>
+                  </div>
+
+                  <div className="bhk-m-card-foot">
+                    <div className="bhk-m-cost-pills">
+                      <span className="bhk-m-cost-chip">
+                        Deposit {depositShare > 0 ? formatINR(depositShare) : '—'}
+                      </span>
+                      <span
+                        className={`bhk-m-cost-chip ${brokerageShare <= 0 ? 'is-zero' : ''}`}
+                      >
+                        {brokerageShare <= 0
+                          ? '₹0 brokerage'
+                          : `Brok. ${formatINR(brokerageShare)}`}
+                      </span>
+                    </div>
+                    <a
+                      href={`tel:${phone.replace(/\s+/g, '')}`}
+                      className="bhk-m-call-btn"
+                      onClick={(e) => e.stopPropagation()}
+                      aria-label={`Call ${phone}`}
+                    >
+                      <Phone size={12} aria-hidden="true" />
+                      <span>Call</span>
+                    </a>
                   </div>
                 </div>
               </article>
