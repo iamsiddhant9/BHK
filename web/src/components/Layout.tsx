@@ -71,7 +71,7 @@ export function Layout() {
 
   const navItems = [
     { to: '/', label: 'Home' },
-    { to: '/map', label: 'Map' },
+    { to: '/flats', label: 'Flats' },
     { to: '/matches', label: 'Flatmates' },
     { to: '/about', label: 'About Us' },
     ...(user?.role === 'owner' ? [{ to: '/owner', label: 'Owner' }] : []),
@@ -94,7 +94,7 @@ export function Layout() {
           </div>
 
           <div className="bhk-nav-mobile-right">
-            <Link to="/map" className="bhk-nav-loc-indicator" aria-label="Explore Navi Mumbai map">
+            <Link to="/flats" className="bhk-nav-loc-indicator" aria-label="Browse Navi Mumbai flats">
               <MapPin size={13} strokeWidth={2} aria-hidden="true" />
               <span>Navi Mumbai</span>
             </Link>
